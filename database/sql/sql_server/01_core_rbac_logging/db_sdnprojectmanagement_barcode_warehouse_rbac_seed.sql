@@ -43,8 +43,7 @@ BEGIN
     SELECT @MasterAppId, m.name, m.slug, m.description, @now2, @now2
     FROM (VALUES
         (N'Master Barang & Barcode', N'barcode-items',      N'Master katalog SKU barang, multi-barcode & UOM'),
-        (N'Kategori Barang',         N'barcode-categories', N'Master kategori barang gudang'),
-        (N'Users & Role Access',     N'barcode-users',      N'Manajemen user & role operator Barcode Warehouse')
+        (N'Kategori Barang',         N'barcode-categories', N'Master kategori barang gudang')
     ) AS m(name, slug, description)
     WHERE NOT EXISTS (
         SELECT 1 FROM dbo.module existing WHERE existing.app_id = @MasterAppId AND existing.slug = m.slug
@@ -73,12 +72,7 @@ FROM (VALUES
     (N'master',            N'barcode-categories', N'master.barcode-categories.create'),
     (N'master',            N'barcode-categories', N'master.barcode-categories.update'),
     (N'master',            N'barcode-categories', N'master.barcode-categories.delete'),
-    (N'master',            N'barcode-categories', N'master.barcode-categories.restore'),
-    (N'master',            N'barcode-users',      N'master.barcode-users.view'),
-    (N'master',            N'barcode-users',      N'master.barcode-users.create'),
-    (N'master',            N'barcode-users',      N'master.barcode-users.update'),
-    (N'master',            N'barcode-users',      N'master.barcode-users.delete'),
-    (N'master',            N'barcode-users',      N'master.barcode-users.restore')
+    (N'master',            N'barcode-categories', N'master.barcode-categories.restore')
 ) AS p(app_slug, mod_slug, perm_name)
 INNER JOIN dbo.app a ON a.slug = p.app_slug
 INNER JOIN dbo.module m ON m.app_id = a.id AND m.slug = p.mod_slug

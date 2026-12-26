@@ -11,14 +11,14 @@ Aplikasi manajemen proyek internal SDN berbasis Laravel 12 dengan arsitektur mod
 2. **Monitoring** (`/monitoring/*`)
    - `dashboard` (agregasi live + **Sync dari Workspace** tanpa FK), `servers`, `traffic`, `database`, `domains` (Live Ping, Scan All SSL, `#deleteDomainImpactModal` + Cascade Hard Delete), serta **System & Audit Logs**: `logs/models` (`log_models`), `logs/services` (`log_services`), `logs/logins` (`log_logins`) lengkap dengan grafik Chart.js.
 3. **Master** (`/master/*`)
-   - `dashboard` (Chart.js Analytics Dashboard), `role`, `permission`, `module`, `app`, `users`, `active-authorization`, `sla-tier` (**Master SLA Tier**), **Project RBAC**: `project-role`, `project-module`, `project-permission`, `project-active-authorization`, serta section terpisah **Master Barcode Warehouse** (`barcode-items`, `barcode-categories`, `barcode-users`)
+   - `dashboard` (Chart.js Analytics Dashboard), `role`, `permission`, `module`, `app`, `users`, `active-authorization`, `sla-tier` (**Master SLA Tier**), **Project RBAC**: `project-role`, `project-module`, `project-permission`, `project-active-authorization`, serta section terpisah **Master Barcode Warehouse** (`barcode-items`, `barcode-categories`)
    - Pemisahan route di `routes/web.php`:
      - `[FE]` View Halaman & Partial Async (`/master/{menu}`, `/master/{menu}/async`)
      - `[BE - SERVICE]` Mutasi Data (`/master/api-data/{menu}...`) via Full AJAX CRUD (`AppApi.bindCrud` & `Controller::crudResponse`)
 4. **Setting** (`/setting/*`)
    - `general`, `account`, `account-security`, `kanban`, `notifications`, `integrations`, `security`
 5. **Barcode Warehouse — UI Statis** (`/barcode-warehouse/*`)
-   - `scanner` (Quantum Barcode & Camera Terminal IN/OUT), `dashboard` (Dashboard Inventory), `scans` (Manage Data Scan), `mutations` (Log Mutasi Stok), dengan master menu (`items`, `categories`, `users`) ditempatkan di section terpisah pada modul `Master`, controller terpisah di `app/Http/Controllers/BarcodeWarehouse/`, serta RBAC App/Module/Permission melalui `BarcodeWarehouseRbacSeeder` (`super admin`).
+   - `scanner` (Quantum Barcode & Camera Terminal IN/OUT), `dashboard` (Dashboard Inventory), `scans` (Manage Data Scan), `mutations` (Log Mutasi Stok), dengan master menu (`items`, `categories`) ditempatkan di section terpisah pada modul `Master`, controller terpisah di `app/Http/Controllers/BarcodeWarehouse/`, serta RBAC App/Module/Permission melalui `BarcodeWarehouseRbacSeeder` (`super admin`).
 
 ## Blueprint Standar Fitur Baru
 Setiap pembuatan fitur, method, controller, service, model, dan view baru wajib mengikuti standar berikut:

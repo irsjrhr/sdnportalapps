@@ -39,8 +39,7 @@ BEGIN
         SELECT v_master_app_id, m.name, m.slug, m.description, v_now, v_now
         FROM (VALUES
             ('Master Barang & Barcode', 'barcode-items',      'Master katalog SKU barang, multi-barcode & UOM'),
-            ('Kategori Barang',         'barcode-categories', 'Master kategori barang gudang'),
-            ('Users & Role Access',     'barcode-users',      'Manajemen user & role operator Barcode Warehouse')
+            ('Kategori Barang',         'barcode-categories', 'Master kategori barang gudang')
         ) AS m(name, slug, description)
         WHERE NOT EXISTS (
             SELECT 1 FROM public.module existing WHERE existing.app_id = v_master_app_id AND existing.slug = m.slug
@@ -69,12 +68,7 @@ BEGIN
         ('master',            'barcode-categories', 'master.barcode-categories.create'),
         ('master',            'barcode-categories', 'master.barcode-categories.update'),
         ('master',            'barcode-categories', 'master.barcode-categories.delete'),
-        ('master',            'barcode-categories', 'master.barcode-categories.restore'),
-        ('master',            'barcode-users',      'master.barcode-users.view'),
-        ('master',            'barcode-users',      'master.barcode-users.create'),
-        ('master',            'barcode-users',      'master.barcode-users.update'),
-        ('master',            'barcode-users',      'master.barcode-users.delete'),
-        ('master',            'barcode-users',      'master.barcode-users.restore')
+        ('master',            'barcode-categories', 'master.barcode-categories.restore')
     ) AS p(app_slug, mod_slug, perm_name)
     INNER JOIN public.app a ON a.slug = p.app_slug
     INNER JOIN public.module m ON m.app_id = a.id AND m.slug = p.mod_slug

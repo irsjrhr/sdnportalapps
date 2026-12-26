@@ -27,7 +27,7 @@ $appPermissionsMap = [
 'master.module.view', 'master.app.view', 'master.active-authorization.view', 'master.sla-tier.view',
 'master.project-role.view', 'master.project-module.view', 'master.project-permission.view',
 'master.project-active-authorization.view', 'master.barcode-items.view',
-'master.barcode-categories.view', 'master.barcode-users.view',
+'master.barcode-categories.view',
 ],
 'workspace' => [
 'workspace.kanban-project.view', 'workspace.dashboard.view', 'workspace.kanban-task.view',
@@ -301,13 +301,6 @@ $sidebarMenu = [
 'icon' => 'fa-solid fa-tags',
 'active' => $currentPage === 'barcode-categories',
 'permission' => 'master.barcode-categories.view',
-],
-[
-'title' => 'Users & Role Access',
-'url' => route('barcode-warehouse.users'),
-'icon' => 'fa-solid fa-users-gear',
-'active' => $currentPage === 'barcode-users',
-'permission' => 'master.barcode-users.view',
 ],
 ],
 ],

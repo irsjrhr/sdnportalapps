@@ -6,7 +6,6 @@ use App\Http\Controllers\BarcodeWarehouse\ItemsController as BarcodeWarehouseIte
 use App\Http\Controllers\BarcodeWarehouse\MutationsController as BarcodeWarehouseMutationsController;
 use App\Http\Controllers\BarcodeWarehouse\ScannerController as BarcodeWarehouseScannerController;
 use App\Http\Controllers\BarcodeWarehouse\ScansController as BarcodeWarehouseScansController;
-use App\Http\Controllers\BarcodeWarehouse\UsersController as BarcodeWarehouseUsersController;
 use App\Http\Controllers\Master\ActiveAuthorizationController;
 use App\Http\Controllers\Master\AppController;
 use App\Http\Controllers\Master\DashboardController as MasterDashboardController;
@@ -714,9 +713,6 @@ Route::middleware('auth')->group(function () {
     Route::get('/barcode-warehouse/categories', [BarcodeWarehouseCategoriesController::class, 'index'])
         ->can('master.barcode-categories.view')
         ->name('barcode-warehouse.categories');
-    Route::get('/barcode-warehouse/users', [BarcodeWarehouseUsersController::class, 'index'])
-        ->can('master.barcode-users.view')
-        ->name('barcode-warehouse.users');
     //++++++ END OF BARCODE WAREHOUSE (UI STATIS)
 });
 
