@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\AuthServices\BusinessClass;
 
-use App\Models\User;
+use App\Models\Master\User;
 use App\Services\Core\Pattern\BaseBusinessService;
 use App\Services\Core\Pattern\ResponseContract;
 use Illuminate\Support\Facades\Cache;

@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Master;
 
 use App\Http\Controllers\Controller;
-use App\Models\Role;
+use App\Models\Master\Role;
 use App\Services\MasterServices\FaceCade\RoleFacade;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -51,7 +51,7 @@ class RoleController extends Controller
     public function store(Request $request): RedirectResponse|JsonResponse
     {
         $validated = $request->validate([
-            'name' => 'required|string|max:255|unique:db_sdnprojectmanagement.roles,name',
+            'name' => 'required|string|max:255|unique:pqsql-dbsdnprojectmanagement.roles,name',
             'guard_name' => 'nullable|string|max:50',
         ]);
 
@@ -67,7 +67,7 @@ class RoleController extends Controller
     public function update(Request $request, Role $role): RedirectResponse|JsonResponse
     {
         $validated = $request->validate([
-            'name' => 'required|string|max:255|unique:db_sdnprojectmanagement.roles,name,'.$role->id,
+            'name' => 'required|string|max:255|unique:pqsql-dbsdnprojectmanagement.roles,name,'.$role->id,
         ]);
 
         $validated['role_id'] = $role->id;

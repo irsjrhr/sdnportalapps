@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Services\MasterServices\BusinessClass;
 
-use App\Models\App;
-use App\Models\Module;
-use App\Models\Permission;
-use App\Models\Role;
-use App\Models\User;
+use App\Models\Master\App;
+use App\Models\Master\Module;
+use App\Models\Master\Permission;
+use App\Models\Master\Role;
+use App\Models\Master\User;
 use App\Services\Core\Pattern\BaseBusinessService;
 use App\Services\Core\Pattern\ResponseContract;
 

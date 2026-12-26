@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Services\WorkspaceServices;
 
-use App\Models\User;
-use App\Models\WorkspaceBoard;
-use App\Models\WorkspaceProject;
-use App\Models\WorkspaceProjectModelHasRole;
-use App\Models\WorkspaceProjectPermission;
-use App\Models\WorkspaceProjectRole;
+use App\Models\Master\User;
+use App\Models\Workspace\WorkspaceBoard;
+use App\Models\Workspace\WorkspaceProject;
+use App\Models\Workspace\WorkspaceProjectModelHasRole;
+use App\Models\Workspace\WorkspaceProjectPermission;
+use App\Models\Workspace\WorkspaceProjectRole;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -63,11 +63,11 @@ class ProjectAuthorizationService
     public static function hasProjectTable(string $table): bool
     {
         try {
-            if (Schema::connection('db_sdnprojectmanagement')->hasTable($table)) {
+            if (Schema::connection('pqsql-dbsdnprojectmanagement')->hasTable($table)) {
                 return true;
             }
 
-            $row = DB::connection('db_sdnprojectmanagement')
+            $row = DB::connection('pqsql-dbsdnprojectmanagement')
                 ->selectOne("SELECT OBJECT_ID(?, N'U') AS obj_id", ['dbo.' . ltrim($table, 'dbo.')]);
 
             return $row !== null && ! empty($row->obj_id);

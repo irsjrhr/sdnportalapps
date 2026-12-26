@@ -1,5 +1,12 @@
 <?php
 
+use App\Http\Controllers\BarcodeWarehouse\CategoriesController as BarcodeWarehouseCategoriesController;
+use App\Http\Controllers\BarcodeWarehouse\DashboardController as BarcodeWarehouseDashboardController;
+use App\Http\Controllers\BarcodeWarehouse\ItemsController as BarcodeWarehouseItemsController;
+use App\Http\Controllers\BarcodeWarehouse\MutationsController as BarcodeWarehouseMutationsController;
+use App\Http\Controllers\BarcodeWarehouse\ScannerController as BarcodeWarehouseScannerController;
+use App\Http\Controllers\BarcodeWarehouse\ScansController as BarcodeWarehouseScansController;
+use App\Http\Controllers\BarcodeWarehouse\UsersController as BarcodeWarehouseUsersController;
 use App\Http\Controllers\Master\ActiveAuthorizationController;
 use App\Http\Controllers\Master\AppController;
 use App\Http\Controllers\Master\DashboardController as MasterDashboardController;
@@ -16,8 +23,10 @@ use App\Http\Controllers\Monitoring\DashboardController as MonitoringDashboardCo
 use App\Http\Controllers\Monitoring\DatabaseController;
 use App\Http\Controllers\Monitoring\DomainsController;
 use App\Http\Controllers\Monitoring\LogController as MonitoringLogController;
+use App\Http\Controllers\Monitoring\NetworkDashboardController;
 use App\Http\Controllers\Monitoring\ServersController;
 use App\Http\Controllers\Monitoring\TrafficController;
+use App\Http\Controllers\StartingController;
 use App\Http\Controllers\Setting\AccountController;
 use App\Http\Controllers\Setting\AccountSecurityController;
 use App\Http\Controllers\Setting\GeneralController;
@@ -51,10 +60,11 @@ Route::middleware('auth')->group(function () {
     // SECTION FE (View Halaman, Partial Async & Download) - Tanpa Middleware Permission
     // =========================================================================
 
-    // ++++++ ROOT REDIRECT
+    // ++++++ ROOT & STARTING HUB (BEBAS AUTORISASI MODUL)
     // [FE - PAGE]
-    Route::get('/', fn() => redirect()->route('workspace.kanban-project'));
-    //++++++ END OF ROOT REDIRECT
+    Route::get('/', fn() => redirect()->route('starting.index'));
+    Route::get('/starting', [StartingController::class, 'index'])->name('starting.index');
+    //++++++ END OF ROOT & STARTING HUB
 
     // -------------------------------------------------------------------------
     // [App: Workspace]
@@ -322,11 +332,23 @@ Route::middleware('auth')->group(function () {
     Route::get('/monitoring/dashboard', [MonitoringDashboardController::class, 'index'])->can('monitoring.dashboard.view')->name('monitoring.dashboard');
     Route::get('/monitoring/dashboard/async', [MonitoringDashboardController::class, 'indexAsync'])->can('monitoring.dashboard.view')->name('monitoring.dashboard.async');
 
-    Route::get('/monitoring/servers', [ServersController::class, 'index'])->can('monitoring.servers.view')->name('monitoring.servers');
-    Route::get('/monitoring/servers/async', [ServersController::class, 'indexAsync'])->can('monitoring.servers.view')->name('monitoring.servers.async');
+    // ++++++ MONITORING - NETWORK MODULE (DASHBOARD, SERVERS, TRAFFIC, DOMAINS)
+    Route::get('/monitoring/network', fn() => redirect()->route('monitoring.network.dashboard'))->name('monitoring.network');
+    Route::get('/monitoring/network/dashboard', [NetworkDashboardController::class, 'index'])->can('monitoring.dashboard.view')->name('monitoring.network.dashboard');
+    Route::get('/monitoring/network/dashboard/async', [NetworkDashboardController::class, 'indexAsync'])->can('monitoring.dashboard.view')->name('monitoring.network.dashboard.async');
+    Route::get('/monitoring/network/servers', [ServersController::class, 'index'])->can('monitoring.servers.view')->name('monitoring.servers');
+    Route::get('/monitoring/network/servers/async', [ServersController::class, 'indexAsync'])->can('monitoring.servers.view')->name('monitoring.servers.async');
 
-    Route::get('/monitoring/traffic', [TrafficController::class, 'index'])->can('monitoring.traffic.view')->name('monitoring.traffic');
-    Route::get('/monitoring/traffic/async', [TrafficController::class, 'indexAsync'])->can('monitoring.traffic.view')->name('monitoring.traffic.async');
+    Route::get('/monitoring/network/traffic', [TrafficController::class, 'index'])->can('monitoring.traffic.view')->name('monitoring.traffic');
+    Route::get('/monitoring/network/traffic/async', [TrafficController::class, 'indexAsync'])->can('monitoring.traffic.view')->name('monitoring.traffic.async');
+
+    Route::get('/monitoring/network/domains', [DomainsController::class, 'index'])->can('monitoring.domains.view')->name('monitoring.domains');
+    Route::get('/monitoring/network/domains/async', [DomainsController::class, 'indexAsync'])->can('monitoring.domains.view')->name('monitoring.domains.async');
+
+    // Legacy redirects ke /monitoring/network/*
+    Route::get('/monitoring/servers', fn() => redirect()->route('monitoring.servers'));
+    Route::get('/monitoring/traffic', fn() => redirect()->route('monitoring.traffic'));
+    Route::get('/monitoring/domains', fn() => redirect()->route('monitoring.domains'));
 
     Route::get('/monitoring/database', [DatabaseController::class, 'index'])->can('monitoring.database.view')->name('monitoring.database');
     Route::get('/monitoring/database/dashboard', [DatabaseController::class, 'index'])->defaults('section', 'dashboard')->can('monitoring.database.view')->name('monitoring.database.dashboard');
@@ -335,9 +357,6 @@ Route::middleware('auth')->group(function () {
     Route::get('/monitoring/database/sp-templates', [DatabaseController::class, 'index'])->defaults('section', 'sp-templates')->can('monitoring.database.view')->name('monitoring.database.sp-templates');
     Route::get('/monitoring/database/async', [DatabaseController::class, 'indexAsync'])->can('monitoring.database.view')->name('monitoring.database.async');
     Route::get('/monitoring/database/export', [DatabaseController::class, 'export'])->can('monitoring.database.view')->name('monitoring.database.export');
-
-    Route::get('/monitoring/domains', [DomainsController::class, 'index'])->can('monitoring.domains.view')->name('monitoring.domains');
-    Route::get('/monitoring/domains/async', [DomainsController::class, 'indexAsync'])->can('monitoring.domains.view')->name('monitoring.domains.async');
 
     // ++++++ MONITORING - LOGS (LOG MODEL, LOG SERVICES, LOG LOGIN)
     Route::get('/monitoring/logs/models', [MonitoringLogController::class, 'models'])->can('monitoring.logs.models.view')->name('monitoring.logs.models');
@@ -526,6 +545,7 @@ Route::middleware('auth')->group(function () {
     Route::put('/monitoring/api-data/domains/{id}', [DomainsController::class, 'update'])->name('monitoring.domains.update');
     Route::delete('/monitoring/api-data/domains/{id}', [DomainsController::class, 'destroy'])->name('monitoring.domains.destroy');
     Route::post('/monitoring/api-data/domains/{id}/ping', [DomainsController::class, 'ping'])->name('monitoring.domains.ping');
+    Route::post('/monitoring/api-data/domains/{id}/whois', [DomainsController::class, 'whois'])->name('monitoring.domains.whois');
     Route::post('/monitoring/api-data/domains/scan-ssl', [DomainsController::class, 'scanSsl'])->name('monitoring.domains.scan-ssl');
 
     Route::post('/monitoring/api-data/servers', [ServersController::class, 'store'])->name('monitoring.servers.store');
@@ -674,6 +694,30 @@ Route::middleware('auth')->group(function () {
     Route::put('/master/api-data/sla-tier/{id}', [SlaTierController::class, 'update'])->name('master.sla-tier.update');
     Route::delete('/master/api-data/sla-tier/{id}', [SlaTierController::class, 'destroy'])->name('master.sla-tier.destroy');
     //++++++ END OF MASTER - SLA TIER (API-DATA)
+
+    // ++++++ BARCODE WAREHOUSE (UI STATIS)
+    Route::get('/barcode-warehouse/scanner', [BarcodeWarehouseScannerController::class, 'index'])
+        ->can('barcode-warehouse.scanner.view')
+        ->name('barcode-warehouse.scanner');
+    Route::get('/barcode-warehouse/dashboard', [BarcodeWarehouseDashboardController::class, 'index'])
+        ->can('barcode-warehouse.dashboard.view')
+        ->name('barcode-warehouse.dashboard');
+    Route::get('/barcode-warehouse/scans', [BarcodeWarehouseScansController::class, 'index'])
+        ->can('barcode-warehouse.scans.view')
+        ->name('barcode-warehouse.scans');
+    Route::get('/barcode-warehouse/mutations', [BarcodeWarehouseMutationsController::class, 'index'])
+        ->can('barcode-warehouse.mutations.view')
+        ->name('barcode-warehouse.mutations');
+    Route::get('/barcode-warehouse/items', [BarcodeWarehouseItemsController::class, 'index'])
+        ->can('master.barcode-items.view')
+        ->name('barcode-warehouse.items');
+    Route::get('/barcode-warehouse/categories', [BarcodeWarehouseCategoriesController::class, 'index'])
+        ->can('master.barcode-categories.view')
+        ->name('barcode-warehouse.categories');
+    Route::get('/barcode-warehouse/users', [BarcodeWarehouseUsersController::class, 'index'])
+        ->can('master.barcode-users.view')
+        ->name('barcode-warehouse.users');
+    //++++++ END OF BARCODE WAREHOUSE (UI STATIS)
 });
 
 require __DIR__ . '/auth.php';

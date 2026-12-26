@@ -3,10 +3,10 @@
 namespace App\Http\Controllers\Workspace\Documentation;
 
 use App\Http\Controllers\Controller;
-use App\Models\WorkspaceCmsTemplate;
-use App\Models\WorkspaceDocument;
-use App\Models\WorkspaceDocumentComment;
-use App\Models\WorkspaceDocumentTemplate;
+use App\Models\Workspace\WorkspaceCmsTemplate;
+use App\Models\Workspace\WorkspaceDocument;
+use App\Models\Workspace\WorkspaceDocumentComment;
+use App\Models\Workspace\WorkspaceDocumentTemplate;
 use App\Services\WorkspaceServices\BusinessClass\DocumentService;
 use App\Services\WorkspaceServices\FaceCade\DocumentCommentFacade;
 use App\Services\WorkspaceServices\ProjectAuthorizationService;

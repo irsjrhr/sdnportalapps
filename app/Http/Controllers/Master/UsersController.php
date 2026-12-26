@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Master;
 
 use App\Http\Controllers\Controller;
-use App\Models\User;
+use App\Models\Master\User;
 use App\Services\MasterServices\FaceCade\UserFacade;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -54,10 +54,10 @@ class UsersController extends Controller
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'username' => 'nullable|string|max:255|unique:db_sdnprojectmanagement.users,username',
-            'email' => 'required|email|max:255|unique:db_sdnprojectmanagement.users,email',
+            'username' => 'nullable|string|max:255|unique:pqsql-dbsdnprojectmanagement.users,username',
+            'email' => 'required|email|max:255|unique:pqsql-dbsdnprojectmanagement.users,email',
             'password' => 'required|string|min:8',
-            'role' => 'nullable|string|exists:db_sdnprojectmanagement.roles,name',
+            'role' => 'nullable|string|exists:pqsql-dbsdnprojectmanagement.roles,name',
         ]);
 
         $res = UserFacade::execute('store', $validated);
@@ -73,10 +73,10 @@ class UsersController extends Controller
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'username' => 'nullable|string|max:255|unique:db_sdnprojectmanagement.users,username,'.$user->id,
-            'email' => 'required|email|max:255|unique:db_sdnprojectmanagement.users,email,'.$user->id,
+            'username' => 'nullable|string|max:255|unique:pqsql-dbsdnprojectmanagement.users,username,'.$user->id,
+            'email' => 'required|email|max:255|unique:pqsql-dbsdnprojectmanagement.users,email,'.$user->id,
             'password' => 'nullable|string|min:8',
-            'role' => 'nullable|string|exists:db_sdnprojectmanagement.roles,name',
+            'role' => 'nullable|string|exists:pqsql-dbsdnprojectmanagement.roles,name',
         ]);
 
         $validated['user_id'] = $user->id;

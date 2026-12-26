@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Services\MonitoringServices\BusinessClass;
 
-use App\Models\MonitoringDomain;
-use App\Models\MonitoringTrafficEndpoint;
+use App\Models\Monitoring\MonitoringDomain;
+use App\Models\Monitoring\MonitoringTrafficEndpoint;
 use App\Services\Core\Pattern\BaseBusinessService;
 use App\Services\Core\Pattern\ResponseContract;
 use Illuminate\Support\Facades\Http;
@@ -15,7 +15,7 @@ class MonitoringTrafficService extends BaseBusinessService
 {
     public function get_filters(): array
     {
-        $domains = Schema::connection('db_sdnprojectmanagement')->hasTable('monitoring_domains')
+        $domains = Schema::connection('pqsql-dbsdnprojectmanagement')->hasTable('monitoring_domains')
             ? MonitoringDomain::where('is_active', true)->orderBy('fqdn')->get(['id', 'slug', 'fqdn', 'app_label'])
             : collect();
 
@@ -26,7 +26,7 @@ class MonitoringTrafficService extends BaseBusinessService
 
     public function get_data(): array
     {
-        if (! Schema::connection('db_sdnprojectmanagement')->hasTable('monitoring_traffic_endpoints')) {
+        if (! Schema::connection('pqsql-dbsdnprojectmanagement')->hasTable('monitoring_traffic_endpoints')) {
             return ResponseContract::bad_request('Tabel monitoring_traffic_endpoints belum tersedia di database. Jalankan SQL DDL 07_monitoring terlebih dahulu.');
         }
 
@@ -40,13 +40,40 @@ class MonitoringTrafficService extends BaseBusinessService
             ->orderByDesc('requests_24h')
             ->get();
 
+        $topByRequests = $endpoints->take(10)->values()->map(fn ($ep) => [
+            'label' => strtoupper((string) $ep->method) . ' ' . $ep->endpoint_path,
+            'requests_24h' => (int) $ep->requests_24h,
+            'avg_latency_ms' => (int) $ep->avg_latency_ms,
+        ]);
+
+        $topByLatency = $endpoints->sortByDesc('avg_latency_ms')->take(10)->values()->map(fn ($ep) => [
+            'label' => strtoupper((string) $ep->method) . ' ' . $ep->endpoint_path,
+            'avg_latency_ms' => (int) $ep->avg_latency_ms,
+        ]);
+
+        $avg2xx = $endpoints->count() > 0 ? round((float) $endpoints->avg('status_2xx_pct'), 2) : 100.0;
+        $avg4xx = $endpoints->count() > 0 ? round((float) $endpoints->avg('status_4xx_pct'), 2) : 0.0;
+        $avg5xx = $endpoints->count() > 0 ? round((float) $endpoints->avg('status_5xx_pct'), 2) : 0.0;
+
         return ResponseContract::success_ok('Data traffic endpoints dimuat.', [
             'endpoints' => $endpoints,
             'metrics' => [
-                'avg2xxPct' => $endpoints->count() > 0 ? round((float) $endpoints->avg('status_2xx_pct'), 2) : 100.0,
-                'avg4xxPct' => $endpoints->count() > 0 ? round((float) $endpoints->avg('status_4xx_pct'), 2) : 0.0,
-                'avg5xxPct' => $endpoints->count() > 0 ? round((float) $endpoints->avg('status_5xx_pct'), 2) : 0.0,
+                'totalEndpoints' => $endpoints->count(),
+                'totalRequests24h' => (int) $endpoints->sum('requests_24h'),
+                'avgLatencyMs' => $endpoints->count() > 0 ? (int) round((float) $endpoints->avg('avg_latency_ms')) : 0,
+                'avg2xxPct' => $avg2xx,
+                'avg4xxPct' => $avg4xx,
+                'avg5xxPct' => $avg5xx,
                 'bandwidthGb24h' => round((float) $endpoints->sum('bandwidth_gb_24h'), 2),
+            ],
+            'charts' => [
+                'topByRequests' => $topByRequests,
+                'topByLatency' => $topByLatency,
+                'statusDistribution' => [
+                    ['label' => '2xx Success (%)', 'total' => $avg2xx],
+                    ['label' => '4xx Client Err (%)', 'total' => $avg4xx],
+                    ['label' => '5xx Server Err (%)', 'total' => $avg5xx],
+                ],
             ],
         ]);
     }
@@ -164,7 +191,7 @@ class MonitoringTrafficService extends BaseBusinessService
 
         $elapsedMs = max(1, (int) round((microtime(true) - $start) * 1000));
         $newRequests = (int) $ep->requests_24h + 1;
-        $hasLastCols = Schema::connection('db_sdnprojectmanagement')->hasColumns(
+        $hasLastCols = Schema::connection('pqsql-dbsdnprojectmanagement')->hasColumns(
             'monitoring_traffic_endpoints',
             ['last_request_headers', 'last_request_payload', 'last_response_status', 'last_response_body', 'last_tested_at']
         );

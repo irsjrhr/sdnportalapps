@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Services\MonitoringServices\BusinessClass;
 
-use App\Models\MonitoringDomain;
-use App\Models\MonitoringServer;
+use App\Models\Monitoring\MonitoringDomain;
+use App\Models\Monitoring\MonitoringServer;
 use App\Services\Core\Pattern\BaseBusinessService;
 use App\Services\Core\Pattern\ResponseContract;
 use Illuminate\Support\Facades\Schema;
@@ -14,7 +14,7 @@ class MonitoringServerService extends BaseBusinessService
 {
     public function get_filters(): array
     {
-        $domains = Schema::connection('db_sdnprojectmanagement')->hasTable('monitoring_domains')
+        $domains = Schema::connection('pqsql-dbsdnprojectmanagement')->hasTable('monitoring_domains')
             ? MonitoringDomain::where('is_active', true)->orderBy('fqdn')->get(['id', 'slug', 'fqdn', 'app_label'])
             : collect();
 
@@ -25,7 +25,7 @@ class MonitoringServerService extends BaseBusinessService
 
     public function get_data(): array
     {
-        if (! Schema::connection('db_sdnprojectmanagement')->hasTable('monitoring_servers')) {
+        if (! Schema::connection('pqsql-dbsdnprojectmanagement')->hasTable('monitoring_servers')) {
             return ResponseContract::bad_request('Tabel monitoring_servers belum tersedia di database. Jalankan SQL DDL 07_monitoring terlebih dahulu.');
         }
 
@@ -39,13 +39,44 @@ class MonitoringServerService extends BaseBusinessService
             ->orderBy('node_name')
             ->get();
 
+        $onlineCount = $servers->where('status', 'online')->count();
+        $degradedCount = $servers->whereIn('status', ['degraded', 'maintenance'])->count();
+        $offlineCount = $servers->filter(fn ($s) => ! in_array($s->status, ['online', 'degraded', 'maintenance'], true))->count();
+
+        $utilizationByNode = $servers->take(10)->values()->map(fn ($s) => [
+            'label' => $s->node_name,
+            'cpu_usage_pct' => round((float) $s->cpu_usage_pct, 1),
+            'ram_usage_pct' => round((float) $s->ram_usage_pct, 1),
+        ]);
+
+        $specsByRegion = $servers
+            ->groupBy(fn ($s) => $s->region ?: 'Default')
+            ->map(fn ($items, $region) => [
+                'label' => (string) $region,
+                'vcpu' => (int) $items->sum('vcpu'),
+                'ram_gb' => (int) $items->sum('ram_gb'),
+            ])
+            ->values();
+
         return ResponseContract::success_ok('Data server monitoring dimuat.', [
             'servers' => $servers,
             'metrics' => [
                 'totalNodes' => $servers->count(),
+                'onlineNodes' => $onlineCount,
                 'totalVcpu' => (int) $servers->sum('vcpu'),
                 'totalRamGb' => (int) $servers->sum('ram_gb'),
                 'totalStorageTb' => round((float) $servers->sum('storage_tb'), 2),
+                'avgCpuPct' => $servers->count() > 0 ? round((float) $servers->avg('cpu_usage_pct'), 1) : 0.0,
+                'avgRamPct' => $servers->count() > 0 ? round((float) $servers->avg('ram_usage_pct'), 1) : 0.0,
+            ],
+            'charts' => [
+                'utilizationByNode' => $utilizationByNode,
+                'specsByRegion' => $specsByRegion,
+                'statusBreakdown' => [
+                    ['label' => 'Online', 'total' => $onlineCount],
+                    ['label' => 'Degraded / Maint.', 'total' => $degradedCount],
+                    ['label' => 'Offline', 'total' => $offlineCount],
+                ],
             ],
         ]);
     }

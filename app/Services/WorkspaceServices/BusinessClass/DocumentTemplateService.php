@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Services\WorkspaceServices\BusinessClass;
 
-use App\Models\WorkspaceCmsTemplate;
-use App\Models\WorkspaceDocumentTemplate;
-use App\Models\WorkspaceDocumentType;
-use App\Models\WorkspaceDocumentTypeHasTemplate;
+use App\Models\Workspace\WorkspaceCmsTemplate;
+use App\Models\Workspace\WorkspaceDocumentTemplate;
+use App\Models\Workspace\WorkspaceDocumentType;
+use App\Models\Workspace\WorkspaceDocumentTypeHasTemplate;
 use App\Services\Core\Pattern\BaseBusinessService;
 use App\Services\Core\Pattern\ResponseContract;
 use Illuminate\Support\Facades\DB;
@@ -178,7 +178,7 @@ class DocumentTemplateService extends BaseBusinessService
                 $contentBody = '<h1>' . e((string) $this->getPayloadValue('title')) . '</h1><p>Tulis kerangka template di sini...</p>';
             }
 
-            $template = DB::connection('db_sdnprojectmanagement')->transaction(function () use (
+            $template = DB::connection('pqsql-dbsdnprojectmanagement')->transaction(function () use (
                 $codeInput, $contentBody, $docTypes, $isDefault, $sortOrder, $userId
             ) {
                 $tpl = WorkspaceCmsTemplate::create([
@@ -286,7 +286,7 @@ class DocumentTemplateService extends BaseBusinessService
                 $updateData['content_body'] = DocumentService::sanitizeCmsHtml((string) $contentBodyInput);
             }
 
-            DB::connection('db_sdnprojectmanagement')->transaction(function () use (
+            DB::connection('pqsql-dbsdnprojectmanagement')->transaction(function () use (
                 $template, $updateData, $docTypes, $isDefault, $sortOrder
             ) {
                 $template->update($updateData);
@@ -368,7 +368,7 @@ class DocumentTemplateService extends BaseBusinessService
             $userId = $this->getPayloadValue('user_id') ?: auth()->id();
             $docTypes = $source->documentTypes->pluck('slug')->all();
 
-            $copy = DB::connection('db_sdnprojectmanagement')->transaction(function () use ($source, $newCode, $userId, $docTypes) {
+            $copy = DB::connection('pqsql-dbsdnprojectmanagement')->transaction(function () use ($source, $newCode, $userId, $docTypes) {
                 $tpl = WorkspaceCmsTemplate::create([
                     'template_code' => $newCode,
                     'title' => $source->title . ' (Copy)',

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Services\WorkspaceServices\BusinessClass;
 
-use App\Models\User;
-use App\Models\WorkspaceDocument;
-use App\Models\WorkspaceDocumentComment;
-use App\Models\WorkspaceDocumentTemplate;
+use App\Models\Master\User;
+use App\Models\Workspace\WorkspaceDocument;
+use App\Models\Workspace\WorkspaceDocumentComment;
+use App\Models\Workspace\WorkspaceDocumentTemplate;
 use App\Services\Core\Pattern\BaseBusinessService;
 use App\Services\Core\Pattern\ResponseContract;
 use App\Services\WorkspaceServices\ProjectAuthorizationService;
@@ -26,7 +26,7 @@ class DocumentCommentService extends BaseBusinessService
     {
         if (self::$hasCommentsTable === null) {
             try {
-                self::$hasCommentsTable = Schema::connection('db_sdnprojectmanagement')
+                self::$hasCommentsTable = Schema::connection('pqsql-dbsdnprojectmanagement')
                     ->hasTable('workspace_document_comments');
             } catch (\Throwable) {
                 self::$hasCommentsTable = false;
@@ -245,7 +245,7 @@ class DocumentCommentService extends BaseBusinessService
         $targetType = $comment->target_type;
         $targetId = (int) $comment->target_id;
 
-        DB::connection('db_sdnprojectmanagement')->transaction(function () use ($comment) {
+        DB::connection('pqsql-dbsdnprojectmanagement')->transaction(function () use ($comment) {
             foreach ($comment->replies()->get() as $reply) {
                 $reply->delete();
             }

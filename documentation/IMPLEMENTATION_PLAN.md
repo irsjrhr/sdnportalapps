@@ -6,13 +6,13 @@ Dokumen ini menjadi panduan implementasi bertahap dari kondisi mockup + autentik
 - **Struktur Modular**: 33 controller terpisah per menu (`Master` + `PermissionModuleController`, `Monitoring`, `Setting`, `Workspace`, `Workspace\Documentation`) + view `index.blade.php` & `index_async.blade.php` pada modul Master.
 - **Database Utama**: `db_sdnprojectmanagement` dikonfigurasi sebagai koneksi default di `config/database.php`.
 - **Autentikasi & RBAC**: Login (`@sdn.id` LDAP + lokal), Forgot Password 3 tahap (OTP + Reset Password), Spatie RBAC (`roles`, `permissions`, `module`, `model_has_roles` dengan aturan 1 User = 1 Role, `model_has_permissions`, `role_has_permissions`), serta CRUD modul Master (`Dashboard`, `Role` + `createrolepermission`, `Permission`, `Permission Module`, `Users`) sudah terimplementasi.
-- **Dokumentasi & Standar AI**: `.agents/rules/`, `.ai/brain/`, dan `documentation/` (BRD, FSD, ERD, Flowchart, Implementation Plan) serta skrip SQL di `database/sql/` sudah tersedia.
+- **Dokumentasi & Standar AI**: `.agents/rules/`, `.ai/brain/`, dan `documentation/` (BRD, FSD, ERD, Flowchart, Implementation Plan) serta skrip SQL di `database/sql/sql_server/` sudah tersedia.
 
 ---
 
 ## Fase 1 — Penguatan Fondasi Database & RBAC (Minggu 1)
 1. **Eksekusi DDL & Verifikasi Koneksi `db_sdnprojectmanagement`**
-   - Jalankan `database/sql/db_sdnprojectmanagement_auth_rbac_ddl.sql` pada SQL Server `db_sdnprojectmanagement`.
+   - Jalankan `database/sql/sql_server/db_sdnprojectmanagement_auth_rbac_ddl.sql` pada SQL Server `db_sdnprojectmanagement`.
    - Set `DB_CONNECTION=db_sdnprojectmanagement` dan `AUTH_DB_DATABASE=db_sdnprojectmanagement` pada `.env` environment target.
 2. **Seeding Role & Permission Awal**
    - Definisikan permission per modul/menu (misal: `dashboard.kanban-project.view`, `master.users.manage`, `monitoring.domains.view`, `setting.security.manage`).

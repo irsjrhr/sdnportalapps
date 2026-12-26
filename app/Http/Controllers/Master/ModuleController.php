@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Master;
 
 use App\Http\Controllers\Controller;
-use App\Models\Module;
+use App\Models\Master\Module;
 use App\Services\MasterServices\FaceCade\ModuleFacade;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -114,7 +114,7 @@ class ModuleController extends Controller
         };
 
         return [
-            'app_id' => 'nullable|integer|exists:db_sdnprojectmanagement.app,id',
+            'app_id' => 'nullable|integer|exists:pqsql-dbsdnprojectmanagement.app,id',
             'name' => ['required', 'string', 'max:100', $uniquePerApp('name', 'Nama')],
             'slug' => ['nullable', 'string', 'max:100', $uniquePerApp('slug', 'Slug')],
             'description' => 'nullable|string|max:255',

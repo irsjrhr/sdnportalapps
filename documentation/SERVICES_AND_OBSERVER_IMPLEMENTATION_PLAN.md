@@ -19,7 +19,7 @@ Dokumen ini merinci rencana implementasi arsitektur **3-Tier Services Pipeline**
 ## 2. Tahapan Implementasi
 
 ### Fase A — Persiapan Tabel Log (`db_sdnprojectmanagement`)
-- Review dan jalankan `database/sql/db_sdnprojectmanagement_logging_ddl.sql` pada SQL Server `db_sdnprojectmanagement` untuk membuat:
+- Review dan jalankan `database/sql/sql_server/db_sdnprojectmanagement_logging_ddl.sql` pada SQL Server `db_sdnprojectmanagement` untuk membuat:
   1. `dbo.log_services`
   2. `dbo.log_models`
 

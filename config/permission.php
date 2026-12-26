@@ -1,7 +1,7 @@
 <?php
 
-use App\Models\Permission;
-use App\Models\Role;
+use App\Models\Master\Permission;
+use App\Models\Master\Role;
 use Spatie\Permission\DefaultTeamResolver;
 
 return [

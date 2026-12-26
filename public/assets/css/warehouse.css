@@ -1,0 +1,120 @@
+/**
+ * ==============================================================================
+ * SDN BARCODE WAREHOUSE - DASHBOARD, TABLES & FILTER CONTROLS
+ * Location: /assets/css/warehouse.css
+ * ==============================================================================
+ */
+
+/* KPI & Summary Cards */
+.view-wrapper .card {
+    border-color: var(--border-color) !important;
+    transition: box-shadow var(--transition-fast, 0.2s), border-color var(--transition-fast, 0.2s);
+}
+
+.view-wrapper .card:hover {
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05) !important;
+}
+
+/* Warehouse Tables */
+.view-wrapper .table {
+    --bs-table-hover-bg: #f8fafc;
+    border-color: var(--border-color);
+}
+
+.view-wrapper .table thead th {
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    vertical-align: middle;
+    border-bottom-width: 1px;
+    padding-top: 0.7rem;
+    padding-bottom: 0.7rem;
+}
+
+.view-wrapper .table tbody td {
+    padding-top: 0.7rem;
+    padding-bottom: 0.7rem;
+    vertical-align: middle;
+}
+
+.view-wrapper .table tfoot td {
+    padding-top: 0.65rem;
+    padding-bottom: 0.65rem;
+}
+
+/* Filter Control Card (Manage Data Scan) */
+.filter-control-card {
+    border: 1px solid #e2e8f0;
+    border-radius: 18px;
+    background: #ffffff;
+    box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04);
+}
+
+.trashed-pill-group {
+    background: #f1f5f9;
+    padding: 4px;
+    border-radius: 12px;
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.trashed-pill-btn {
+    border: none;
+    background: transparent;
+    color: #475569;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 9px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all var(--transition-fast, 0.2s);
+    cursor: pointer;
+}
+
+.trashed-pill-btn:hover {
+    color: #0f172a;
+}
+
+.trashed-pill-btn.active {
+    background: #ffffff;
+    color: #4338ca;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.1);
+}
+
+.trashed-pill-btn.active-deleted {
+    background: #fee2e2;
+    color: #b91c1c;
+    box-shadow: 0 1px 4px rgba(185, 28, 28, 0.12);
+}
+
+.date-preset-btn {
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    color: #475569;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all var(--transition-fast, 0.2s);
+}
+
+.date-preset-btn:hover,
+.date-preset-btn.active {
+    background: #eef2ff;
+    border-color: #6366f1;
+    color: #4338ca;
+}
+
+@media (max-width: 767.98px) {
+    .project-header {
+        padding: 1rem !important;
+    }
+
+    .view-wrapper {
+        padding: 1rem !important;
+    }
+}

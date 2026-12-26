@@ -71,8 +71,8 @@ class AuthenticatedSessionController extends Controller
         // Regenerasi ID sesi untuk mencegah session fixation
         $request->session()->regenerate();
 
-        // Tentukan URL tujuan redirect (intended URL atau default ke kanban-project)
-        $intended = redirect()->intended(route('workspace.kanban-project'))->getTargetUrl();
+        // Tentukan URL tujuan redirect (intended URL atau default ke Starting Hub)
+        $intended = redirect()->intended(route('starting.index'))->getTargetUrl();
 
         // Jika request AJAX/JSON, kirim payload sukses dan URL redirect untuk animasi curtain
         if ($request->ajax() || $request->wantsJson()) {
@@ -86,7 +86,7 @@ class AuthenticatedSessionController extends Controller
         }
 
         // Redirect ke halaman tujuan untuk request form biasa
-        return redirect()->intended(route('workspace.kanban-project'));
+        return redirect()->intended(route('starting.index'));
     }
 
     /**

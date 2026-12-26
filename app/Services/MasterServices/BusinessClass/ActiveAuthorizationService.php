@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Services\MasterServices\BusinessClass;
 
-use App\Models\App;
-use App\Models\Role;
-use App\Models\User;
+use App\Models\Master\App;
+use App\Models\Master\Role;
+use App\Models\Master\User;
 use App\Services\Core\Pattern\BaseBusinessService;
 use App\Services\Core\Pattern\ResponseContract;
 use Illuminate\Support\Facades\DB;
@@ -39,7 +39,7 @@ class ActiveAuthorizationService extends BaseBusinessService
         $perPage = in_array($perPage, [10, 15, 25, 50, 100], true) ? $perPage : 15;
         $page = max(1, (int) $this->getPayloadValue('page', 1));
 
-        $baseQuery = DB::connection('db_sdnprojectmanagement')
+        $baseQuery = DB::connection('pqsql-dbsdnprojectmanagement')
             ->table('users as u')
             ->join('model_has_roles as mr', function ($join) {
                 $join->on('u.id', '=', 'mr.model_id')

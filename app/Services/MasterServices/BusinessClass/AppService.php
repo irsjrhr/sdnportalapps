@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\MasterServices\BusinessClass;
 
-use App\Models\App;
+use App\Models\Master\App;
 use App\Services\Core\Pattern\BaseBusinessService;
 use App\Services\Core\Pattern\ResponseContract;
 use Illuminate\Support\Str;

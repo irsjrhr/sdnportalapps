@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace App\Services\WorkspaceServices\BusinessClass;
 
-use App\Models\User;
-use App\Models\WorkspaceBoardLink;
-use App\Models\WorkspaceDocument;
-use App\Models\WorkspaceMessage;
-use App\Models\WorkspaceProject;
-use App\Models\WorkspaceProjectGithubConfig;
-use App\Models\WorkspaceProjectModelHasRole;
-use App\Models\WorkspaceSlaPolicy;
-use App\Models\WorkspaceTask;
+use App\Models\Master\User;
+use App\Models\Workspace\WorkspaceBoardLink;
+use App\Models\Workspace\WorkspaceDocument;
+use App\Models\Workspace\WorkspaceMessage;
+use App\Models\Workspace\WorkspaceProject;
+use App\Models\Workspace\WorkspaceProjectGithubConfig;
+use App\Models\Workspace\WorkspaceProjectModelHasRole;
+use App\Models\Workspace\WorkspaceSlaPolicy;
+use App\Models\Workspace\WorkspaceTask;
 use App\Services\Core\Pattern\BaseBusinessService;
 use App\Services\Core\Pattern\ResponseContract;
 use App\Services\WorkspaceServices\ProjectAuthorizationService;

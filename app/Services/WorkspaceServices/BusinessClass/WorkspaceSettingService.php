@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\WorkspaceServices\BusinessClass;
 
-use App\Models\WorkspaceSetting;
+use App\Models\Workspace\WorkspaceSetting;
 use App\Services\Core\Pattern\BaseBusinessService;
 use App\Services\Core\Pattern\ResponseContract;
 

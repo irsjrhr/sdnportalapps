@@ -447,9 +447,28 @@ $(document).ready(function () {
         bindEvents() {
             const self = this;
 
-            // Sidebar Toggle Mobile
+            // Sidebar Toggle Mobile & Tablet
+            const closeResponsiveSidebar = function () {
+                $('#nav_project_sidebar, #sidebarRail, #sidebarBackdrop').removeClass('show');
+            };
+
             $('#sidebarToggleBtn').on('click', function () {
-                $('#sidebar, #sidebarRail').toggleClass('show');
+                const isOpen = $('#nav_project_sidebar').hasClass('show');
+                $('#nav_project_sidebar, #sidebarRail, #sidebarBackdrop').toggleClass('show', !isOpen);
+            });
+
+            $('#sidebarBackdrop, #sidebarCloseBtn').on('click', closeResponsiveSidebar);
+
+            $(document).on('keydown', function (e) {
+                if (e.key === 'Escape') {
+                    closeResponsiveSidebar();
+                }
+            });
+
+            $(window).on('resize', function () {
+                if (window.innerWidth >= 992) {
+                    closeResponsiveSidebar();
+                }
             });
 
             // Rail Navigation Active State Toggle

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Services\MonitoringServices\BusinessClass;
 
-use App\Models\LogLogin;
-use App\Models\LogModel;
-use App\Models\LogService;
+use App\Models\Logging\LogLogin;
+use App\Models\Logging\LogModel;
+use App\Models\Logging\LogService;
 use App\Services\Core\Pattern\BaseBusinessService;
 use App\Services\Core\Pattern\ResponseContract;
 use Illuminate\Support\Facades\DB;
@@ -19,7 +19,7 @@ class MonitoringLogService extends BaseBusinessService
      */
     public function get_model_logs(): array
     {
-        if (! Schema::connection('db_sdnprojectmanagement')->hasTable('log_models')) {
+        if (! Schema::connection('pqsql-dbsdnprojectmanagement')->hasTable('log_models')) {
             return ResponseContract::bad_request('Tabel log_models belum tersedia di database.');
         }
 
@@ -72,7 +72,7 @@ class MonitoringLogService extends BaseBusinessService
      */
     public function get_service_logs(): array
     {
-        if (! Schema::connection('db_sdnprojectmanagement')->hasTable('log_services')) {
+        if (! Schema::connection('pqsql-dbsdnprojectmanagement')->hasTable('log_services')) {
             return ResponseContract::bad_request('Tabel log_services belum tersedia di database.');
         }
 
@@ -131,7 +131,7 @@ class MonitoringLogService extends BaseBusinessService
      */
     public function get_login_logs(): array
     {
-        if (! Schema::connection('db_sdnprojectmanagement')->hasTable('log_logins')) {
+        if (! Schema::connection('pqsql-dbsdnprojectmanagement')->hasTable('log_logins')) {
             return ResponseContract::bad_request('Tabel log_logins belum tersedia di database. Jalankan SQL DDL 07_monitoring/db_sdnprojectmanagement_monitoring_logs_ddl.sql terlebih dahulu.');
         }
 

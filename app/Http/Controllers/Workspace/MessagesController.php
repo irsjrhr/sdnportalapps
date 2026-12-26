@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Workspace;
 
 use App\Http\Controllers\Controller;
-use App\Models\WorkspaceMessage;
+use App\Models\Workspace\WorkspaceMessage;
 use App\Services\WorkspaceServices\FaceCade\MessageFacade;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -60,9 +60,9 @@ class MessagesController extends Controller
     public function store(Request $request): RedirectResponse|JsonResponse
     {
         $validated = $request->validate([
-            'receiver_id' => 'nullable|integer|exists:db_sdnprojectmanagement.users,id',
-            'project_id' => 'nullable|integer|exists:db_sdnprojectmanagement.workspace_projects,id',
-            'task_id' => 'nullable|integer|exists:db_sdnprojectmanagement.workspace_project_tasks,id',
+            'receiver_id' => 'nullable|integer|exists:pqsql-dbsdnprojectmanagement.users,id',
+            'project_id' => 'nullable|integer|exists:pqsql-dbsdnprojectmanagement.workspace_projects,id',
+            'task_id' => 'nullable|integer|exists:pqsql-dbsdnprojectmanagement.workspace_project_tasks,id',
             'body' => 'required|string|max:4000',
         ]);
 

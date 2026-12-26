@@ -1,0 +1,41 @@
+<?php
+
+namespace App\Models\Workspace;
+
+
+use App\Models\Master\User;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class WorkspaceBoard extends Model
+{
+    protected $connection = 'pqsql-dbsdnprojectmanagement';
+
+    protected $table = 'workspace_boards';
+
+    protected $fillable = [
+        'code',
+        'name',
+        'description',
+        'bg_pattern',
+        'sticky_notes_json',
+        'drawings_json',
+        'created_by',
+    ];
+
+    protected $casts = [
+        'sticky_notes_json' => 'array',
+        'drawings_json' => 'array',
+    ];
+
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function links(): HasMany
+    {
+        return $this->hasMany(WorkspaceBoardLink::class, 'board_id');
+    }
+}

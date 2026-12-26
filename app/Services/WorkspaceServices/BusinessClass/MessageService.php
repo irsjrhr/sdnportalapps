@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Services\WorkspaceServices\BusinessClass;
 
-use App\Models\User;
-use App\Models\WorkspaceMessage;
-use App\Models\WorkspaceProject;
-use App\Models\WorkspaceTask;
+use App\Models\Master\User;
+use App\Models\Workspace\WorkspaceMessage;
+use App\Models\Workspace\WorkspaceProject;
+use App\Models\Workspace\WorkspaceTask;
 use App\Services\Core\Pattern\BaseBusinessService;
 use App\Services\Core\Pattern\ResponseContract;
 
@@ -75,7 +75,7 @@ class MessageService extends BaseBusinessService
         $projectId = $this->getPayloadValue('project_id') ? (int) $this->getPayloadValue('project_id') : null;
 
         if (! $receiverId && $projectId) {
-            $receiverId = (int) (\App\Models\WorkspaceProject::where('id', $projectId)->value('lead_user_id') ?: $senderId);
+            $receiverId = (int) (\App\Models\Workspace\WorkspaceProject::where('id', $projectId)->value('lead_user_id') ?: $senderId);
         }
 
         if (! $receiverId) {

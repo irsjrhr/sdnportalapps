@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Master;
 
 use App\Http\Controllers\Controller;
-use App\Models\App;
+use App\Models\Master\App;
 use App\Services\MasterServices\FaceCade\AppFacade;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -50,8 +50,8 @@ class AppController extends Controller
     public function store(Request $request): RedirectResponse|JsonResponse
     {
         $validated = $request->validate([
-            'name' => 'required|string|max:100|unique:db_sdnprojectmanagement.app,name',
-            'slug' => 'nullable|string|max:100|unique:db_sdnprojectmanagement.app,slug',
+            'name' => 'required|string|max:100|unique:pqsql-dbsdnprojectmanagement.app,name',
+            'slug' => 'nullable|string|max:100|unique:pqsql-dbsdnprojectmanagement.app,slug',
             'description' => 'nullable|string|max:255',
             'is_active' => 'nullable|boolean',
         ]);
@@ -69,8 +69,8 @@ class AppController extends Controller
     public function update(Request $request, App $app): RedirectResponse|JsonResponse
     {
         $validated = $request->validate([
-            'name' => 'required|string|max:100|unique:db_sdnprojectmanagement.app,name,'.$app->id,
-            'slug' => 'nullable|string|max:100|unique:db_sdnprojectmanagement.app,slug,'.$app->id,
+            'name' => 'required|string|max:100|unique:pqsql-dbsdnprojectmanagement.app,name,'.$app->id,
+            'slug' => 'nullable|string|max:100|unique:pqsql-dbsdnprojectmanagement.app,slug,'.$app->id,
             'description' => 'nullable|string|max:255',
             'is_active' => 'nullable|boolean',
         ]);

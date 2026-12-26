@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\MasterServices\BusinessClass;
 
-use App\Models\WorkspaceProjectModule;
+use App\Models\Workspace\WorkspaceProjectModule;
 use App\Services\Core\Pattern\BaseBusinessService;
 use App\Services\Core\Pattern\ResponseContract;
 use App\Services\WorkspaceServices\ProjectAuthorizationService;

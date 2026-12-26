@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Services\WorkspaceServices\BusinessClass;
 
-use App\Models\WorkspaceBoard;
-use App\Models\WorkspaceBoardLink;
-use App\Models\WorkspaceProject;
-use App\Models\WorkspaceTask;
+use App\Models\Workspace\WorkspaceBoard;
+use App\Models\Workspace\WorkspaceBoardLink;
+use App\Models\Workspace\WorkspaceProject;
+use App\Models\Workspace\WorkspaceTask;
 use App\Services\Core\Pattern\BaseBusinessService;
 use App\Services\Core\Pattern\ResponseContract;
 

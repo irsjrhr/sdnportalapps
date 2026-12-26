@@ -46,9 +46,17 @@ class ServersController extends Controller
             'servers' => $res['data']['servers'] ?? collect(),
             'metrics' => $res['data']['metrics'] ?? [
                 'totalNodes' => 0,
+                'onlineNodes' => 0,
                 'totalVcpu' => 0,
                 'totalRamGb' => 0,
                 'totalStorageTb' => 0,
+                'avgCpuPct' => 0.0,
+                'avgRamPct' => 0.0,
+            ],
+            'charts' => $res['data']['charts'] ?? [
+                'utilizationByNode' => [],
+                'specsByRegion' => [],
+                'statusBreakdown' => [],
             ],
             'dbError' => ($res['success'] ?? false) ? null : ($res['message'] ?? 'Gagal memuat data server.'),
         ]);
@@ -66,7 +74,7 @@ class ServersController extends Controller
     {
         try {
             $validated = $request->validate([
-                'domain_id' => 'required|integer|exists:db_sdnprojectmanagement.monitoring_domains,id',
+                'domain_id' => 'required|integer|exists:pqsql-dbsdnprojectmanagement.monitoring_domains,id',
                 'node_name' => 'required|string|max:100',
                 'host_ip' => 'nullable|string|max:60',
                 'region' => 'nullable|string|max:60',
@@ -97,7 +105,7 @@ class ServersController extends Controller
     {
         try {
             $validated = $request->validate([
-                'domain_id' => 'required|integer|exists:db_sdnprojectmanagement.monitoring_domains,id',
+                'domain_id' => 'required|integer|exists:pqsql-dbsdnprojectmanagement.monitoring_domains,id',
                 'node_name' => 'required|string|max:100',
                 'host_ip' => 'nullable|string|max:60',
                 'region' => 'nullable|string|max:60',

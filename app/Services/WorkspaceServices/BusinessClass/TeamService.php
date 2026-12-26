@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Services\WorkspaceServices\BusinessClass;
 
-use App\Models\User;
-use App\Models\WorkspaceProject;
-use App\Models\WorkspaceProjectModelHasRole;
-use App\Models\WorkspaceProjectModule;
-use App\Models\WorkspaceProjectPermission;
-use App\Models\WorkspaceProjectRole;
-use App\Models\WorkspaceTask;
+use App\Models\Master\User;
+use App\Models\Workspace\WorkspaceProject;
+use App\Models\Workspace\WorkspaceProjectModelHasRole;
+use App\Models\Workspace\WorkspaceProjectModule;
+use App\Models\Workspace\WorkspaceProjectPermission;
+use App\Models\Workspace\WorkspaceProjectRole;
+use App\Models\Workspace\WorkspaceTask;
 use App\Services\Core\Pattern\BaseBusinessService;
 use App\Services\Core\Pattern\ResponseContract;
 use App\Services\WorkspaceServices\ProjectAuthorizationService;
@@ -24,7 +24,7 @@ class TeamService extends BaseBusinessService
      */
     public function get_filters(): array
     {
-        $projectRoles = Schema::connection('db_sdnprojectmanagement')->hasTable('workspace_project_roles')
+        $projectRoles = Schema::connection('pqsql-dbsdnprojectmanagement')->hasTable('workspace_project_roles')
             ? WorkspaceProjectRole::where('is_active', true)->orderBy('name')->get(['id', 'code', 'name', 'badge_class'])
             : collect([
                 (object) ['name' => 'Project Lead'],
@@ -286,7 +286,7 @@ class TeamService extends BaseBusinessService
             ->orderBy('name')
             ->get();
 
-        $schema = Schema::connection('db_sdnprojectmanagement');
+        $schema = Schema::connection('pqsql-dbsdnprojectmanagement');
         $useModuleRelation = $schema->hasTable('workspace_project_module')
             && $schema->hasColumn('workspace_project_permissions', 'project_module_id');
 

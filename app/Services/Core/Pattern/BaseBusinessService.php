@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Core\Pattern;
 
-use App\Models\LogService;
+use App\Models\Logging\LogService;
 use App\Services\Core\Logging\PipelineContext;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;

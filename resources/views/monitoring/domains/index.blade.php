@@ -235,9 +235,125 @@
         </div>
     </div>
 </div>
+
+{{-- Modal Ping Domain Progress & Result --}}
+<div class="modal fade" id="pingDomainProgressModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow-lg">
+            <div class="modal-header border-bottom px-4 py-3">
+                <h5 class="modal-title fw-bold mb-0"><i class="fa-solid fa-satellite-dish text-primary me-2"></i>Monitoring Ping Domain</h5>
+                <button type="button" class="btn-close" id="pingModalHeaderClose" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="d-flex align-items-center justify-content-between rounded-3 border bg-light p-3 mb-3">
+                    <div>
+                        <div class="fs-8 text-uppercase fw-bold text-muted">Target Domain</div>
+                        <div class="fw-bold font-monospace text-dark fs-6" id="pingModalFqdn">-</div>
+                    </div>
+                    <div class="text-end">
+                        <div class="fs-8 text-uppercase fw-bold text-muted">Elapsed</div>
+                        <div class="fw-bold font-monospace text-primary fs-6" id="pingModalElapsed">0.0s</div>
+                    </div>
+                </div>
+
+                <div class="progress mb-3" style="height: 8px;">
+                    <div id="pingModalProgressBar" class="progress-bar progress-bar-striped progress-bar-animated bg-primary" role="progressbar" style="width: 100%"></div>
+                </div>
+
+                <div id="pingModalStatusBox" class="d-flex align-items-start gap-3 rounded-3 border p-3 bg-white">
+                    <div id="pingModalStatusIcon" class="pt-1">
+                        <span class="spinner-border spinner-border-sm text-primary" role="status"></span>
+                    </div>
+                    <div class="flex-grow-1">
+                        <div class="fw-semibold text-dark fs-7" id="pingModalStatusTitle">Mengirim probe koneksi ke server...</div>
+                        <div class="text-muted fs-8 mt-1" id="pingModalStatusDetail">Menunggu respons socket &amp; pengukuran latency.</div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer border-top px-4 py-3">
+                <button type="button" id="pingModalCloseBtn" class="btn btn-light border rounded-3 fs-7 px-4" data-bs-dismiss="modal" disabled>Tutup</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{{-- Modal WHOIS / RDAP Inspector --}}
+<div class="modal fade" id="whoisDomainModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content rounded-4 border-0 shadow-lg">
+            <div class="modal-header border-bottom px-4 py-3">
+                <div>
+                    <h5 class="modal-title fw-bold mb-0"><i class="fa-solid fa-address-card text-info me-2"></i>WHOIS / RDAP Domain Inspector</h5>
+                    <div class="fs-8 text-muted font-monospace" id="whoisModalTargetFqdn">-</div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div id="whoisLoadingBox" class="text-center py-4 d-none">
+                    <div class="spinner-border text-info mb-2" role="status"></div>
+                    <div class="fw-semibold fs-7 text-dark">Mengambil data WHOIS / RDAP dari Registry resmi...</div>
+                    <div class="fs-8 text-muted">Menghubungi PANDI / RDAP Bootstrap / WHOIS Port 43</div>
+                </div>
+
+                <div id="whoisErrorBox" class="alert alert-danger rounded-3 fs-7 d-none mb-0"></div>
+
+                <div id="whoisContentBox" class="d-none">
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <div class="rounded-3 border bg-light p-3 h-100 fs-7">
+                                <div class="fs-8 fw-bold text-uppercase text-muted mb-2">Identitas &amp; Registrar</div>
+                                <div class="d-flex justify-content-between py-1 border-bottom"><span class="text-muted">Domain Name</span><span class="fw-bold font-monospace text-dark" id="wDomainName">-</span></div>
+                                <div class="d-flex justify-content-between py-1 border-bottom"><span class="text-muted">Registry ID</span><span class="font-monospace" id="wRegistryId">-</span></div>
+                                <div class="d-flex justify-content-between py-1 border-bottom"><span class="text-muted">Registrar</span><span class="fw-semibold text-end" id="wRegistrar">-</span></div>
+                                <div class="d-flex justify-content-between py-1 border-bottom"><span class="text-muted">Registrar URL</span><span class="font-monospace fs-8 text-end" id="wRegistrarUrl">-</span></div>
+                                <div class="d-flex justify-content-between py-1 border-bottom"><span class="text-muted">IANA ID</span><span class="font-monospace" id="wIanaId">-</span></div>
+                                <div class="d-flex justify-content-between py-1 border-bottom"><span class="text-muted">Abuse Email</span><span class="font-monospace fs-8" id="wAbuseEmail">-</span></div>
+                                <div class="d-flex justify-content-between pt-1"><span class="text-muted">Abuse Phone</span><span class="font-monospace fs-8" id="wAbusePhone">-</span></div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="rounded-3 border bg-light p-3 h-100 fs-7">
+                                <div class="fs-8 fw-bold text-uppercase text-muted mb-2">Tanggal, Status &amp; DNSSEC</div>
+                                <div class="d-flex justify-content-between py-1 border-bottom"><span class="text-muted">Creation Date</span><span class="font-monospace" id="wCreatedAt">-</span></div>
+                                <div class="d-flex justify-content-between py-1 border-bottom"><span class="text-muted">Updated Date</span><span class="font-monospace" id="wUpdatedAt">-</span></div>
+                                <div class="d-flex justify-content-between py-1 border-bottom"><span class="text-muted">Registry Expiry</span><span class="fw-bold font-monospace text-primary" id="wExpiresAt">-</span></div>
+                                <div class="d-flex justify-content-between py-1 border-bottom"><span class="text-muted">DNSSEC</span><span class="badge bg-secondary-subtle text-dark border font-monospace" id="wDnssec">-</span></div>
+                                <div class="py-1 border-bottom">
+                                    <div class="text-muted mb-1">Domain Status</div>
+                                    <div class="font-monospace fs-8 text-dark" id="wStatus">-</div>
+                                </div>
+                                <div class="pt-1">
+                                    <div class="text-muted mb-1">Name Servers</div>
+                                    <div id="wNameservers" class="d-flex flex-wrap gap-1">-</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                        <span class="fs-8 text-muted">Last WHOIS Sync: <strong id="wSyncedAt">-</strong></span>
+                        <button class="btn btn-sm btn-link text-decoration-none p-0 fs-8" type="button" data-bs-toggle="collapse" data-bs-target="#whoisRawCollapse">
+                            <i class="fa-solid fa-code me-1"></i>Toggle Raw WHOIS / RDAP
+                        </button>
+                    </div>
+                    <div class="collapse" id="whoisRawCollapse">
+                        <pre id="whoisRawOutput" class="bg-dark text-light rounded-3 p-3 fs-8 font-monospace mb-0" style="max-height: 240px; overflow: auto;"></pre>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer border-top px-4 py-3 d-flex justify-content-between">
+                <button type="button" id="btnRefreshWhoisLive" class="btn btn-info text-white fw-semibold rounded-3 fs-7 px-3">
+                    <i class="fa-solid fa-arrows-rotate me-1"></i> Refresh WHOIS Live
+                </button>
+                <button type="button" class="btn btn-light border rounded-3 fs-7 px-4" data-bs-dismiss="modal">Tutup</button>
+            </div>
+        </div>
+    </div>
+</div>
 @endsection
 
 @push('scripts')
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 <script>
 $(function () {
     const asyncUrl = "{{ route('monitoring.domains.async') }}";
@@ -290,19 +406,163 @@ $(function () {
         $('#certGateway').text((btn.data('gateway') || '-') + (Number(btn.data('waf')) ? ' (WAF ON)' : ''));
     });
 
+    let activeWhoisDomainId = null;
+
+    function populateWhoisModal(w) {
+        $('#wDomainName').text(w.whois_domain || '-');
+        $('#wRegistryId').text(w.whois_registry_id || '-');
+        $('#wRegistrar').text(w.whois_registrar || '-');
+        $('#wRegistrarUrl').text(w.whois_registrar_url || '-');
+        $('#wIanaId').text(w.whois_iana_id || '-');
+        $('#wAbuseEmail').text(w.whois_abuse_email || '-');
+        $('#wAbusePhone').text(w.whois_abuse_phone || '-');
+        $('#wCreatedAt').text(w.whois_created_at_fmt || '-');
+        $('#wUpdatedAt').text(w.whois_updated_at_fmt || '-');
+        $('#wExpiresAt').text(w.whois_expires_at_fmt || '-');
+        $('#wDnssec').text(w.whois_dnssec || '-');
+        $('#wStatus').text(w.whois_status || '-');
+        $('#wSyncedAt').text(w.whois_synced_at_fmt || '-');
+        $('#whoisRawOutput').text(w.whois_raw || '-');
+
+        const $nsWrap = $('#wNameservers').empty();
+        const nsList = Array.isArray(w.whois_nameservers) ? w.whois_nameservers : [];
+        if (nsList.length === 0) {
+            $nsWrap.text('-');
+        } else {
+            nsList.forEach(ns => {
+                $nsWrap.append($('<span class="badge bg-white text-dark border font-monospace fs-9"></span>').text(ns));
+            });
+        }
+
+        $('#whoisLoadingBox').addClass('d-none');
+        $('#whoisErrorBox').addClass('d-none');
+        $('#whoisContentBox').removeClass('d-none');
+    }
+
+    function runWhoisLive(id) {
+        if (!id) return;
+        const $refreshBtn = $('#btnRefreshWhoisLive');
+        const origBtnHtml = $refreshBtn.html();
+        $refreshBtn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Fetching...');
+        $('#whoisErrorBox').addClass('d-none');
+        $('#whoisContentBox').addClass('d-none');
+        $('#whoisLoadingBox').removeClass('d-none');
+
+        $.ajax({
+            url: "{{ url('monitoring/api-data/domains') }}/" + id + "/whois",
+            method: 'POST',
+            headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+            success: (res) => {
+                const whois = res?.data?.whois;
+                if (whois) {
+                    populateWhoisModal(whois);
+                }
+                loadDomainsAsync();
+                if (window.showAppToast) window.showAppToast(res.message || 'WHOIS berhasil diperbarui.', 'success');
+            },
+            error: (xhr) => {
+                const msg = xhr.responseJSON?.message || 'Gagal mengambil data WHOIS.';
+                $('#whoisLoadingBox').addClass('d-none');
+                $('#whoisErrorBox').text(msg).removeClass('d-none');
+                if (window.showAppToast) window.showAppToast(msg, 'danger');
+            },
+            complete: () => {
+                $refreshBtn.prop('disabled', false).html(origBtnHtml);
+            }
+        });
+    }
+
+    $(document).on('click', '.btn-whois-domain', function () {
+        const $btn = $(this);
+        activeWhoisDomainId = $btn.data('id');
+        const fqdn = $btn.data('fqdn') || ('Domain #' + activeWhoisDomainId);
+        const cachedRaw = $btn.attr('data-whois');
+        let cached = null;
+        try { cached = cachedRaw ? JSON.parse(cachedRaw) : null; } catch (e) { cached = null; }
+
+        $('#whoisModalTargetFqdn').text(fqdn);
+        const modalEl = document.getElementById('whoisDomainModal');
+        if (modalEl) bootstrap.Modal.getOrCreateInstance(modalEl).show();
+
+        if (cached && cached.whois_domain) {
+            populateWhoisModal(cached);
+        } else {
+            runWhoisLive(activeWhoisDomainId);
+        }
+    });
+
+    $('#btnRefreshWhoisLive').on('click', function () {
+        runWhoisLive(activeWhoisDomainId);
+    });
+
+    let pingElapsedTimer = null;
+
     $(document).on('click', '.btn-ping-domain', function () {
-        const id = $(this).data('id');
+        const $btn = $(this);
+        const id = $btn.data('id');
+        const fqdn = $btn.data('fqdn') || ('Domain #' + id);
+        const origHtml = $btn.html();
+
+        const modalEl = document.getElementById('pingDomainProgressModal');
+        const modal = modalEl ? bootstrap.Modal.getOrCreateInstance(modalEl, { backdrop: 'static', keyboard: false }) : null;
+
+        $('#pingModalFqdn').text(fqdn);
+        $('#pingModalElapsed').text('0.0s');
+        $('#pingModalProgressBar')
+            .removeClass('bg-success bg-danger')
+            .addClass('progress-bar-striped progress-bar-animated bg-primary');
+        $('#pingModalStatusIcon').html('<span class="spinner-border spinner-border-sm text-primary" role="status"></span>');
+        $('#pingModalStatusTitle').text('Mengirim probe koneksi ke server...');
+        $('#pingModalStatusDetail').text('Menunggu respons socket & pengukuran latency.');
+        $('#pingModalCloseBtn').prop('disabled', true);
+        $('#pingModalHeaderClose').prop('disabled', true);
+
+        if (modal) modal.show();
+
+        const startedAt = Date.now();
+        clearInterval(pingElapsedTimer);
+        pingElapsedTimer = setInterval(() => {
+            const sec = ((Date.now() - startedAt) / 1000).toFixed(1);
+            $('#pingModalElapsed').text(sec + 's');
+        }, 100);
+
+        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span>');
+
         $.ajax({
             url: "{{ url('monitoring/api-data/domains') }}/" + id + "/ping",
             method: 'POST',
             headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
             success: (res) => {
+                clearInterval(pingElapsedTimer);
+                const totalSec = ((Date.now() - startedAt) / 1000).toFixed(2);
+                $('#pingModalElapsed').text(totalSec + 's');
+                $('#pingModalProgressBar')
+                    .removeClass('progress-bar-striped progress-bar-animated bg-primary bg-danger')
+                    .addClass('bg-success');
+                $('#pingModalStatusIcon').html('<i class="fa-solid fa-circle-check text-success fs-5"></i>');
+                $('#pingModalStatusTitle').text('Ping Selesai');
+                $('#pingModalStatusDetail').text(res.message || 'Domain berhasil di-ping.');
                 loadDomainsAsync();
                 if (window.showAppToast) window.showAppToast(res.message || 'Ping selesai.', 'success');
             },
             error: (xhr) => {
+                clearInterval(pingElapsedTimer);
+                const totalSec = ((Date.now() - startedAt) / 1000).toFixed(2);
+                const errMsg = xhr.responseJSON?.message || 'Ping gagal atau host tidak terjangkau.';
+                $('#pingModalElapsed').text(totalSec + 's');
+                $('#pingModalProgressBar')
+                    .removeClass('progress-bar-striped progress-bar-animated bg-primary bg-success')
+                    .addClass('bg-danger');
+                $('#pingModalStatusIcon').html('<i class="fa-solid fa-circle-xmark text-danger fs-5"></i>');
+                $('#pingModalStatusTitle').text('Ping Gagal / Unreachable');
+                $('#pingModalStatusDetail').text(errMsg);
                 loadDomainsAsync();
-                if (window.showAppToast) window.showAppToast(xhr.responseJSON?.message || 'Ping gagal.', 'danger');
+                if (window.showAppToast) window.showAppToast(errMsg, 'danger');
+            },
+            complete: () => {
+                $btn.prop('disabled', false).html(origHtml);
+                $('#pingModalCloseBtn').prop('disabled', false);
+                $('#pingModalHeaderClose').prop('disabled', false);
             }
         });
     });

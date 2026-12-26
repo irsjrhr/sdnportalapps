@@ -2,11 +2,11 @@
 
 namespace App\Http\Middleware;
 
-use App\Models\WorkspaceBoard;
-use App\Models\WorkspaceDocument;
-use App\Models\WorkspaceProject;
-use App\Models\WorkspaceProjectModelHasRole;
-use App\Models\WorkspaceTask;
+use App\Models\Workspace\WorkspaceBoard;
+use App\Models\Workspace\WorkspaceDocument;
+use App\Models\Workspace\WorkspaceProject;
+use App\Models\Workspace\WorkspaceProjectModelHasRole;
+use App\Models\Workspace\WorkspaceTask;
 use App\Services\WorkspaceServices\ProjectAuthorizationService;
 use Closure;
 use Illuminate\Http\Request;

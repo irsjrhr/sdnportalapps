@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Workspace\Documentation;
 
 use App\Http\Controllers\Controller;
-use App\Models\WorkspaceDocument;
+use App\Models\Workspace\WorkspaceDocument;
 use App\Services\WorkspaceServices\FaceCade\DocumentFacade;
 use App\Services\WorkspaceServices\ProjectAuthorizationService;
 use Illuminate\Http\JsonResponse;

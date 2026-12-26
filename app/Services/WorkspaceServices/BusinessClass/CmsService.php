@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Services\WorkspaceServices\BusinessClass;
 
-use App\Models\User;
-use App\Models\WorkspaceCmsTemplate;
-use App\Models\WorkspaceDocument;
-use App\Models\WorkspaceDocumentTemplate;
-use App\Models\WorkspaceProject;
+use App\Models\Master\User;
+use App\Models\Workspace\WorkspaceCmsTemplate;
+use App\Models\Workspace\WorkspaceDocument;
+use App\Models\Workspace\WorkspaceDocumentTemplate;
+use App\Models\Workspace\WorkspaceProject;
 use App\Services\Core\Pattern\BaseBusinessService;
 use App\Services\Core\Pattern\ResponseContract;
 use App\Services\WorkspaceServices\ProjectAuthorizationService;
@@ -57,7 +57,7 @@ class CmsService extends BaseBusinessService
     public static function hasProjectOverviewColumn(): bool
     {
         if (self::$hasProjectOverviewCol === null) {
-            self::$hasProjectOverviewCol = Schema::connection('db_sdnprojectmanagement')
+            self::$hasProjectOverviewCol = Schema::connection('pqsql-dbsdnprojectmanagement')
                 ->hasColumn('workspace_projects', 'overview_body');
         }
 

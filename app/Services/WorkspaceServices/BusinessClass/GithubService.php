@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Services\WorkspaceServices\BusinessClass;
 
-use App\Models\WorkspaceProject;
-use App\Models\WorkspaceProjectGithubConfig;
+use App\Models\Workspace\WorkspaceProject;
+use App\Models\Workspace\WorkspaceProjectGithubConfig;
 use App\Services\Core\Pattern\BaseBusinessService;
 use App\Services\Core\Pattern\ResponseContract;
 use Carbon\Carbon;
@@ -26,7 +26,7 @@ class GithubService extends BaseBusinessService
     {
         if (self::$hasConfigTable === null) {
             try {
-                self::$hasConfigTable = Schema::connection('db_sdnprojectmanagement')
+                self::$hasConfigTable = Schema::connection('pqsql-dbsdnprojectmanagement')
                     ->hasTable('workspace_project_github_configs');
             } catch (\Throwable) {
                 self::$hasConfigTable = false;

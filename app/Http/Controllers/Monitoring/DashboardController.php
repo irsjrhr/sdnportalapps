@@ -43,13 +43,14 @@ class DashboardController extends Controller
 
         return view('monitoring.dashboard.index_async', [
             'domains' => $res['data']['domains'] ?? collect(),
-            'metrics' => $res['data']['metrics'] ?? [
-                'activeDomains' => 0,
-                'totalTraffic24h' => 0,
-                'validSslCount' => 0,
-                'onlineNodes' => 0,
-                'monitoredTables' => 0,
-                'avgLatencyMs' => 0,
+            'dbSources' => $res['data']['dbSources'] ?? collect(),
+            'recentServiceLogs' => $res['data']['recentServiceLogs'] ?? collect(),
+            'recentLoginLogs' => $res['data']['recentLoginLogs'] ?? collect(),
+            'metrics' => $res['data']['metrics'] ?? [],
+            'charts' => $res['data']['charts'] ?? [
+                'topDatabases' => [],
+                'domainHealth' => [],
+                'logsPulse' => [],
             ],
             'dbError' => ($res['success'] ?? false) ? null : ($res['message'] ?? 'Gagal memuat data Dashboard Monitoring.'),
         ]);

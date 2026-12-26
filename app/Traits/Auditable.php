@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Traits;
 
-use App\Models\LogModel;
+use App\Models\Logging\LogModel;
 use App\Services\Core\Logging\PipelineContext;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;

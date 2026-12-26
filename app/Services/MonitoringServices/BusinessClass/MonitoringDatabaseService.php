@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Services\MonitoringServices\BusinessClass;
 
-use App\Models\MonitoringDatabase;
-use App\Models\MonitoringDatabaseServer;
-use App\Models\MonitoringDatabaseSource;
-use App\Models\MonitoringDatabaseSpTemplate;
-use App\Models\MonitoringDatabaseType;
-use App\Models\MonitoringDomain;
+use App\Models\Monitoring\MonitoringDatabase;
+use App\Models\Monitoring\MonitoringDatabaseServer;
+use App\Models\Monitoring\MonitoringDatabaseSource;
+use App\Models\Monitoring\MonitoringDatabaseSpTemplate;
+use App\Models\Monitoring\MonitoringDatabaseType;
+use App\Models\Monitoring\MonitoringDomain;
 use App\Services\Core\Pattern\BaseBusinessService;
 use App\Services\Core\Pattern\ResponseContract;
 use Illuminate\Support\Collection;
@@ -22,7 +22,7 @@ class MonitoringDatabaseService extends BaseBusinessService
 {
     public function get_filters(): array
     {
-        $schema = Schema::connection('db_sdnprojectmanagement');
+        $schema = Schema::connection('pqsql-dbsdnprojectmanagement');
 
         $domains = $schema->hasTable('monitoring_domains')
             ? MonitoringDomain::where('is_active', true)->orderBy('fqdn')->get(['id', 'slug', 'fqdn', 'app_label'])
@@ -75,7 +75,7 @@ class MonitoringDatabaseService extends BaseBusinessService
 
     public function get_data(): array
     {
-        $schema = Schema::connection('db_sdnprojectmanagement');
+        $schema = Schema::connection('pqsql-dbsdnprojectmanagement');
 
         if (! $schema->hasTable('monitoring_databases')) {
             return ResponseContract::bad_request('Tabel monitoring_databases belum tersedia di database. Jalankan SQL DDL 07_monitoring terlebih dahulu.');
@@ -395,7 +395,7 @@ class MonitoringDatabaseService extends BaseBusinessService
      */
     public function export_data(): array
     {
-        $schema = Schema::connection('db_sdnprojectmanagement');
+        $schema = Schema::connection('pqsql-dbsdnprojectmanagement');
         if (! $schema->hasTable('monitoring_databases')) {
             return ResponseContract::bad_request('Tabel monitoring_databases belum tersedia.');
         }
@@ -529,7 +529,7 @@ class MonitoringDatabaseService extends BaseBusinessService
      */
     public function add_database(): array
     {
-        $schema = Schema::connection('db_sdnprojectmanagement');
+        $schema = Schema::connection('pqsql-dbsdnprojectmanagement');
         if (! $schema->hasTable('monitoring_database_sources')) {
             return ResponseContract::bad_request('Tabel monitoring_database_sources belum tersedia. Jalankan SQL DDL 07_monitoring terlebih dahulu.');
         }
@@ -649,7 +649,7 @@ class MonitoringDatabaseService extends BaseBusinessService
 
     public function sync_database(): array
     {
-        $schema = Schema::connection('db_sdnprojectmanagement');
+        $schema = Schema::connection('pqsql-dbsdnprojectmanagement');
         if (! $schema->hasTable('monitoring_database_sources')) {
             return ResponseContract::bad_request('Tabel monitoring_database_sources belum tersedia. Jalankan SQL DDL 07_monitoring terlebih dahulu.');
         }
@@ -757,7 +757,7 @@ class MonitoringDatabaseService extends BaseBusinessService
 
     public function store_server(): array
     {
-        if (! Schema::connection('db_sdnprojectmanagement')->hasTable('monitoring_database_servers')) {
+        if (! Schema::connection('pqsql-dbsdnprojectmanagement')->hasTable('monitoring_database_servers')) {
             return ResponseContract::bad_request('Tabel monitoring_database_servers belum tersedia. Jalankan SQL DDL 07_monitoring terlebih dahulu.');
         }
 
@@ -822,7 +822,7 @@ class MonitoringDatabaseService extends BaseBusinessService
 
     public function store_sp_template(): array
     {
-        $schema = Schema::connection('db_sdnprojectmanagement');
+        $schema = Schema::connection('pqsql-dbsdnprojectmanagement');
         if (! $schema->hasTable('monitoring_database_sp_templates')) {
             return ResponseContract::bad_request('Tabel monitoring_database_sp_templates belum tersedia. Jalankan SQL DDL 07_monitoring terlebih dahulu.');
         }
@@ -861,7 +861,7 @@ class MonitoringDatabaseService extends BaseBusinessService
 
     public function update_sp_template(): array
     {
-        $schema = Schema::connection('db_sdnprojectmanagement');
+        $schema = Schema::connection('pqsql-dbsdnprojectmanagement');
         $tpl = MonitoringDatabaseSpTemplate::find((int) $this->getPayloadValue('id'));
         if (! $tpl) {
             return ResponseContract::not_found('SP Template tidak ditemukan.');
@@ -989,7 +989,7 @@ class MonitoringDatabaseService extends BaseBusinessService
         $host = $source->db_host ?: $server?->db_host;
 
         if (empty($host)) {
-            return ($server && ! empty($server->connection_name)) ? $server->connection_name : 'db_sdnprojectmanagement';
+            return ($server && ! empty($server->connection_name)) ? $server->connection_name : 'pqsql-dbsdnprojectmanagement';
         }
 
         $driver = strtolower((string) ($server?->driver ?: 'sqlsrv'));
@@ -1042,7 +1042,7 @@ class MonitoringDatabaseService extends BaseBusinessService
      */
     private function executeSpForSource(MonitoringDatabaseSource $source, ?MonitoringDatabaseSpTemplate $overrideSp = null, array $spArgs = []): array
     {
-        $schema = Schema::connection('db_sdnprojectmanagement');
+        $schema = Schema::connection('pqsql-dbsdnprojectmanagement');
         $spTemplate = $overrideSp;
 
         if (! $spTemplate && $schema->hasTable('monitoring_database_sp_templates')) {
@@ -1094,7 +1094,7 @@ class MonitoringDatabaseService extends BaseBusinessService
         [$sql, $bindings] = $this->resolveSpExecutionPlan($driver, $spName, $spParams, $source->database_name, $spArgs, $legacyTpl);
 
         $conn = DB::connection($connName);
-        $metaConn = DB::connection('db_sdnprojectmanagement');
+        $metaConn = DB::connection('pqsql-dbsdnprojectmanagement');
 
         try {
             $rows = $conn->select($sql, $bindings);

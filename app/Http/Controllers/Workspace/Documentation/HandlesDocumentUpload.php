@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Workspace\Documentation;
 
-use App\Models\WorkspaceDocument;
+use App\Models\Workspace\WorkspaceDocument;
 use Illuminate\Http\Request;
 
 trait HandlesDocumentUpload
@@ -16,7 +16,7 @@ trait HandlesDocumentUpload
     {
         $isUpdate = $existing !== null;
         $rules = [
-            'project_id' => 'nullable|integer|exists:db_sdnprojectmanagement.workspace_projects,id',
+            'project_id' => 'nullable|integer|exists:pqsql-dbsdnprojectmanagement.workspace_projects,id',
             'title' => 'required|string|max:200',
             'latest_version' => 'nullable|string|max:30',
             'notes' => 'nullable|string|max:1000',

@@ -19,7 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
 
         $middleware->redirectGuestsTo(fn () => route('login'));
-        $middleware->redirectUsersTo(fn () => route('workspace.kanban-project'));
+        $middleware->redirectUsersTo(fn () => route('starting.index'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $resolveRequiredAbilities = function (?\Throwable $e, \Illuminate\Http\Request $request): array {

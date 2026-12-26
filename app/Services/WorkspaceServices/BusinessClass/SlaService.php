@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Services\WorkspaceServices\BusinessClass;
 
-use App\Models\WorkspaceProject;
-use App\Models\WorkspaceSlaPolicy;
-use App\Models\WorkspaceSlaTier;
-use App\Models\WorkspaceTask;
+use App\Models\Workspace\WorkspaceProject;
+use App\Models\Workspace\WorkspaceSlaPolicy;
+use App\Models\Workspace\WorkspaceSlaTier;
+use App\Models\Workspace\WorkspaceTask;
 use App\Services\Core\Pattern\BaseBusinessService;
 use App\Services\Core\Pattern\ResponseContract;
 use Illuminate\Support\Collection;
@@ -37,7 +37,7 @@ class SlaService extends BaseBusinessService
         $search = trim((string) $this->getPayloadValue('search', ''));
 
         $tiers = $this->getActiveTiers();
-        $hasTierTable = Schema::connection('db_sdnprojectmanagement')->hasTable('workspace_sla_tiers');
+        $hasTierTable = Schema::connection('pqsql-dbsdnprojectmanagement')->hasTable('workspace_sla_tiers');
 
         $policies = WorkspaceSlaPolicy::query()
             ->with($hasTierTable ? ['project', 'slaTier'] : ['project'])
@@ -295,7 +295,7 @@ class SlaService extends BaseBusinessService
      */
     private function getActiveTiers(): Collection
     {
-        if (Schema::connection('db_sdnprojectmanagement')->hasTable('workspace_sla_tiers')) {
+        if (Schema::connection('pqsql-dbsdnprojectmanagement')->hasTable('workspace_sla_tiers')) {
             $tiers = WorkspaceSlaTier::where('is_active', true)
                 ->orderBy('sort_order')
                 ->orderBy('id')

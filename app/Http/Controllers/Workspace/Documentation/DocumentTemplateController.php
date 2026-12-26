@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Workspace\Documentation;
 
 use App\Http\Controllers\Controller;
-use App\Models\WorkspaceDocumentType;
+use App\Models\Workspace\WorkspaceDocumentType;
 use App\Services\WorkspaceServices\BusinessClass\DocumentService;
 use App\Services\WorkspaceServices\FaceCade\DocumentTemplateFacade;
 use Illuminate\Http\JsonResponse;

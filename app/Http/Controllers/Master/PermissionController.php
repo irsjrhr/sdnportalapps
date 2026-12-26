@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Master;
 
 use App\Http\Controllers\Controller;
-use App\Models\Permission;
+use App\Models\Master\Permission;
 use App\Services\MasterServices\FaceCade\PermissionFacade;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -53,8 +53,8 @@ class PermissionController extends Controller
     public function store(Request $request): RedirectResponse|JsonResponse
     {
         $validated = $request->validate([
-            'name' => 'required|string|max:255|unique:db_sdnprojectmanagement.permissions,name',
-            'module_id' => 'nullable|integer|exists:db_sdnprojectmanagement.module,id',
+            'name' => 'required|string|max:255|unique:pqsql-dbsdnprojectmanagement.permissions,name',
+            'module_id' => 'nullable|integer|exists:pqsql-dbsdnprojectmanagement.module,id',
             'guard_name' => 'nullable|string|max:50',
         ]);
 
@@ -70,8 +70,8 @@ class PermissionController extends Controller
     public function update(Request $request, Permission $permission): RedirectResponse|JsonResponse
     {
         $validated = $request->validate([
-            'name' => 'required|string|max:255|unique:db_sdnprojectmanagement.permissions,name,'.$permission->id,
-            'module_id' => 'nullable|integer|exists:db_sdnprojectmanagement.module,id',
+            'name' => 'required|string|max:255|unique:pqsql-dbsdnprojectmanagement.permissions,name,'.$permission->id,
+            'module_id' => 'nullable|integer|exists:pqsql-dbsdnprojectmanagement.module,id',
         ]);
 
         $validated['permission_id'] = $permission->id;

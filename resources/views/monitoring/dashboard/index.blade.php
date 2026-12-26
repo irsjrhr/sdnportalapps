@@ -13,8 +13,8 @@
             <i class="fa-solid fa-heart-pulse fs-4"></i>
         </div>
         <div>
-            <h1 class="project-title h3 fw-extrabold mb-0">Project Domain Telemetry &amp; Monitoring</h1>
-            <span class="text-muted fs-7">Ringkasan kesehatan infrastruktur, latensi domain, node server, traffic 24 jam, dan status SSL</span>
+            <h1 class="project-title h3 fw-extrabold mb-0">Monitoring Overview &amp; Telemetry Hub</h1>
+            <span class="text-muted fs-7">Ringkasan kesehatan network, kapasitas database produksi, endpoint API, sertifikat SSL, dan log sistem</span>
         </div>
     </div>
     <div class="d-flex align-items-center gap-2">
@@ -45,6 +45,7 @@
 @endsection
 
 @push('scripts')
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 <script>
 $(function () {
     const asyncUrl = "{{ route('monitoring.dashboard.async') }}";

@@ -17,7 +17,8 @@ Semua proses autentikasi (`config/auth.php` -> `App\Models\User`) dan autorisasi
   - `model_has_permissions`
   - `model_has_roles`
   - `role_has_permissions`
-- Skrip SQL Server DDL tersedia di [db_sdnprojectmanagement_auth_rbac_ddl.sql](../database/sql/db_sdnprojectmanagement_auth_rbac_ddl.sql).
+- Skrip SQL Server DDL tersedia di [db_sdnprojectmanagement_auth_rbac_ddl.sql](../database/sql/sql_server/db_sdnprojectmanagement_auth_rbac_ddl.sql).
+- Skrip SQL PostgreSQL untuk RBAC Barcode Warehouse (App `barcode-warehouse` & Master Barcode di App `master` + assign `super admin`) tersedia di [db_sdnprojectmanagement_barcode_warehouse_rbac_seed.sql](../database/sql/sql_postgree/01_core_rbac_logging/db_sdnprojectmanagement_barcode_warehouse_rbac_seed.sql) (dijalankan melalui `Database\Seeders\sql_postgree\BarcodeWarehouseRbacSeeder`).
 
 ## 3. Alur Login & Logout (`AuthFacade` -> `AuthService`)
 - **Login Page** (`GET /login`): Menampilkan template **2-Column Split Curtain** (`resources/views/auth/login.blade.php`).
@@ -43,6 +44,8 @@ Fitur pemulihan kata sandi di [ForgotPasswordController.php](file:///c:/xampp/ht
    - Memperbarui password user (min. 8 karakter + konfirmasi) di `db_sdnprojectmanagement.users`, lalu menghapus sesi reset dan mengarahkan kembali ke halaman login.
 
 ## 5. Penggunaan & Standar Format Autorisasi Aplikasi
+- **Entry Hub Bebas Autorisasi (`GET /` & `GET /starting`)**:
+  Route `starting.index` (`StartingController@index`) hanya menggunakan middleware `auth` agar setiap user yang berhasil login selalu memiliki landing page yang aman tanpa terkena `403`. Di dalamnya, daftar card aplikasi & quick-links, serta ikon aplikasi pada sidebar utama (`#sidebarRail`) dan dropdown *Switch Module*, tetap difilter otomatis sesuai permission yang dimiliki user.
 - **Route Middleware (`->can('PERMISSION_APPLICATION')`)**:
   Berlaku untuk seluruh App, Module, dan Fitur (lookup ke `users`, `roles`, `permissions`, `model_has_roles`, `role_has_permissions`, `module`, `app`):
   ```php
@@ -75,7 +78,7 @@ Fitur pemulihan kata sandi di [ForgotPasswordController.php](file:///c:/xampp/ht
   - Tabel matriks detail terpaginasi (`User`, `Role`, `App`, `Module`, `Permission`).
 
 ## 7. Autorisasi App Master (`master.<module>.<fiture>`)
-- **SQL Seed**: `database/sql/db_sdnprojectmanagement_master_modules_permissions_seed.sql` mendaftarkan App `master` beserta 7 module (`dashboard`, `role`, `permission`, `module`, `app`, `users`, `active-authorization`) dan 23 permission (`view`, `create`, `update`, `delete`, `permission`).
+- **SQL Seed**: `database/sql/sql_server/db_sdnprojectmanagement_master_modules_permissions_seed.sql` mendaftarkan App `master` beserta 7 module (`dashboard`, `role`, `permission`, `module`, `app`, `users`, `active-authorization`) dan 23 permission (`view`, `create`, `update`, `delete`, `permission`).
 - **Implementasi UI & Route**:
   - Route `[FE - PAGE]` Master di `routes/web.php` dijaga dengan `->can('master.<module>.{view|permission}')`.
   - Menu sidebar Master di `resources/views/layouts/partials/sidebar.blade.php` memakai `'permission' => 'master.<module>.view'`.

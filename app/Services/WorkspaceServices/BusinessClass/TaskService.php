@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Services\WorkspaceServices\BusinessClass;
 
-use App\Models\LogModel;
-use App\Models\User;
-use App\Models\WorkspaceProject;
-use App\Models\WorkspaceProjectRole;
-use App\Models\WorkspaceTask;
+use App\Models\Logging\LogModel;
+use App\Models\Master\User;
+use App\Models\Workspace\WorkspaceProject;
+use App\Models\Workspace\WorkspaceProjectRole;
+use App\Models\Workspace\WorkspaceTask;
 use App\Services\Core\Pattern\BaseBusinessService;
 use App\Services\Core\Pattern\ResponseContract;
 use App\Services\WorkspaceServices\ProjectAuthorizationService;
@@ -22,7 +22,7 @@ class TaskService extends BaseBusinessService
      */
     public function get_filters(): array
     {
-        $projectRoles = Schema::connection('db_sdnprojectmanagement')->hasTable('workspace_project_roles')
+        $projectRoles = Schema::connection('pqsql-dbsdnprojectmanagement')->hasTable('workspace_project_roles')
             ? WorkspaceProjectRole::where('is_active', true)->orderBy('name')->get(['id', 'code', 'name', 'badge_class'])
             : collect([
                 (object) ['name' => 'Project Lead'],
@@ -385,7 +385,7 @@ class TaskService extends BaseBusinessService
     private function hasExtendedTaskColumns(): bool
     {
         try {
-            return Schema::connection('db_sdnprojectmanagement')
+            return Schema::connection('pqsql-dbsdnprojectmanagement')
                 ->hasColumns('workspace_project_tasks', ['start_date', 'tags', 'subtasks_json']);
         } catch (\Throwable $e) {
             return false;

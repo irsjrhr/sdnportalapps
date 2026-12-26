@@ -45,10 +45,18 @@ class TrafficController extends Controller
         return view('monitoring.traffic.index_async', [
             'endpoints' => $res['data']['endpoints'] ?? collect(),
             'metrics' => $res['data']['metrics'] ?? [
+                'totalEndpoints' => 0,
+                'totalRequests24h' => 0,
+                'avgLatencyMs' => 0,
                 'avg2xxPct' => 100.0,
                 'avg4xxPct' => 0.0,
                 'avg5xxPct' => 0.0,
                 'bandwidthGb24h' => 0,
+            ],
+            'charts' => $res['data']['charts'] ?? [
+                'topByRequests' => [],
+                'topByLatency' => [],
+                'statusDistribution' => [],
             ],
             'dbError' => ($res['success'] ?? false) ? null : ($res['message'] ?? 'Gagal memuat data trafik.'),
         ]);
@@ -66,7 +74,7 @@ class TrafficController extends Controller
     {
         try {
             $validated = $request->validate([
-                'domain_id' => 'required|integer|exists:db_sdnprojectmanagement.monitoring_domains,id',
+                'domain_id' => 'required|integer|exists:pqsql-dbsdnprojectmanagement.monitoring_domains,id',
                 'method' => 'required|in:GET,POST,PUT,PATCH,DELETE',
                 'endpoint_path' => 'required|string|max:200',
                 'requests_24h' => 'required|integer|min:0',
@@ -95,7 +103,7 @@ class TrafficController extends Controller
     {
         try {
             $validated = $request->validate([
-                'domain_id' => 'required|integer|exists:db_sdnprojectmanagement.monitoring_domains,id',
+                'domain_id' => 'required|integer|exists:pqsql-dbsdnprojectmanagement.monitoring_domains,id',
                 'method' => 'required|in:GET,POST,PUT,PATCH,DELETE',
                 'endpoint_path' => 'required|string|max:200',
                 'requests_24h' => 'required|integer|min:0',

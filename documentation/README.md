@@ -3,18 +3,22 @@
 Aplikasi manajemen proyek internal SDN berbasis Laravel 12 dengan arsitektur modular per menu, database utama **`db_sdnprojectmanagement`**, serta autentikasi LDAP `@sdn.id`/lokal dan RBAC Spatie.
 
 ## Daftar Modul & Menu
+0. **Starting Hub** (`/starting`)
+   - Pintu masuk utama aplikasi (`starting.index`) yang bebas dari autorisasi modul (`auth` saja) sebagai tujuan default setelah login; menampilkan card & quick-links aplikasi yang difilter sesuai hak akses user, selaras dengan filter autorisasi pada sidebar utama (`#sidebarRail`) dan dropdown *Switch Module*.
 1. **Workspace** (`/workspace/*`)
    - `dashboard`, `kanban-project` (tab: `Kanban Board`, `Board & List View`, `Portofolio Dashboard`, `Calendar & Timeline`, `Role & Permission Project`), `kanban-task` (tab: `Kanban Board`, `Board & List View`, `Portofolio Dashboard`, `Sprint Analytics`, `Calendar & Timeline`, `Documentation`, `Teams`, `Board (Whiteboard)`, `Setting`, `GitHub Stream`, `Overview`), `calendar-timeline` (`timeline` redirect; tab: `Calendar & Timeline`, `Delivery Roadmap & Milestones`, `Lifecycle & Milestone Config`), `teams`, `sla`, `board`, `messages`, `category-status`, `setting`
    - **Documentation** (`/workspace/documentation/*`): `brd`, `fsd`, `prd`, `erd`, `blueprints`, `tracking-version`
 2. **Monitoring** (`/monitoring/*`)
    - `dashboard` (agregasi live + **Sync dari Workspace** tanpa FK), `servers`, `traffic`, `database`, `domains` (Live Ping, Scan All SSL, `#deleteDomainImpactModal` + Cascade Hard Delete), serta **System & Audit Logs**: `logs/models` (`log_models`), `logs/services` (`log_services`), `logs/logins` (`log_logins`) lengkap dengan grafik Chart.js.
 3. **Master** (`/master/*`)
-   - `dashboard` (Chart.js Analytics Dashboard), `role`, `permission`, `module`, `app`, `users`, `active-authorization`, `sla-tier` (**Master SLA Tier**), serta **Project RBAC**: `project-role`, `project-module`, `project-permission`, `project-active-authorization`
+   - `dashboard` (Chart.js Analytics Dashboard), `role`, `permission`, `module`, `app`, `users`, `active-authorization`, `sla-tier` (**Master SLA Tier**), **Project RBAC**: `project-role`, `project-module`, `project-permission`, `project-active-authorization`, serta section terpisah **Master Barcode Warehouse** (`barcode-items`, `barcode-categories`, `barcode-users`)
    - Pemisahan route di `routes/web.php`:
      - `[FE]` View Halaman & Partial Async (`/master/{menu}`, `/master/{menu}/async`)
      - `[BE - SERVICE]` Mutasi Data (`/master/api-data/{menu}...`) via Full AJAX CRUD (`AppApi.bindCrud` & `Controller::crudResponse`)
 4. **Setting** (`/setting/*`)
    - `general`, `account`, `account-security`, `kanban`, `notifications`, `integrations`, `security`
+5. **Barcode Warehouse — UI Statis** (`/barcode-warehouse/*`)
+   - `scanner` (Quantum Barcode & Camera Terminal IN/OUT), `dashboard` (Dashboard Inventory), `scans` (Manage Data Scan), `mutations` (Log Mutasi Stok), dengan master menu (`items`, `categories`, `users`) ditempatkan di section terpisah pada modul `Master`, controller terpisah di `app/Http/Controllers/BarcodeWarehouse/`, serta RBAC App/Module/Permission melalui `BarcodeWarehouseRbacSeeder` (`super admin`).
 
 ## Blueprint Standar Fitur Baru
 Setiap pembuatan fitur, method, controller, service, model, dan view baru wajib mengikuti standar berikut:
@@ -41,30 +45,36 @@ Setiap pembuatan fitur, method, controller, service, model, dan view baru wajib 
 - [Panduan Autentikasi & RBAC (`db_sdnprojectmanagement`)](AUTH_AND_RBAC_GUIDE.md)
 - [Materi Lengkap: Autorisasi Role & Permission Project Workspace](WORKSPACE_PROJECT_AUTHORIZATION_GUIDE.md)
 - [Implementation Plan — Project-Level Workspace Authorization](PROJECT_AUTHORIZATION_IMPLEMENTATION_PLAN.md)
-- [Indeks Skrip SQL Server (`database/sql`)](../database/sql/README.md)
-- [SQL DDL Project-Level Workspace Authorization](../database/sql/03_project_authorization/db_sdnprojectmanagement_project_auth_ddl.sql)
-- [SQL Seed Project-Level Workspace Authorization (11 Modules & Permissions)](../database/sql/03_project_authorization/db_sdnprojectmanagement_project_auth_seed.sql)
-- [SQL Seed Module & Permission Master Project RBAC (`master.project-*`)](../database/sql/01_core_rbac_logging/db_sdnprojectmanagement_master_project_rbac_seed.sql)
-- [SQL Rename `workspace_role_has_permission` -> `workspace_project_role_has_permission`](../database/sql/03_project_authorization/db_sdnprojectmanagement_rename_role_has_permission_ddl.sql)
-- [SQL Konsolidasi `workspace_project_members` -> `workspace_project_model_has_role`](../database/sql/03_project_authorization/db_sdnprojectmanagement_consolidate_members_to_model_has_role_ddl.sql)
-- [SQL DDL Master `workspace_document_type`, `workspace_cms_templates` & M2M Pivot](../database/sql/04_documentation_cms/db_sdnprojectmanagement_cms_templates_doctype_ddl.sql)
-- [SQL DDL Project Overview CMS & GitHub Stream Config](../database/sql/02_workspace_projects/db_sdnprojectmanagement_project_overview_cms_ddl.sql)
-- [SQL DDL Autentikasi & RBAC (`db_sdnprojectmanagement`)](../database/sql/01_core_rbac_logging/db_sdnprojectmanagement_auth_rbac_ddl.sql)
-- [SQL DDL Service & Model Audit Logs (`db_sdnprojectmanagement`)](../database/sql/01_core_rbac_logging/db_sdnprojectmanagement_logging_ddl.sql)
-- [SQL DDL Master App & Relasi `module.app_id`](../database/sql/01_core_rbac_logging/db_sdnprojectmanagement_app_ddl.sql)
-- [SQL Alter Composite Unique Module per App (`UQ_module_app_name`, `UQ_module_app_slug`)](../database/sql/01_core_rbac_logging/db_sdnprojectmanagement_module_unique_per_app.sql)
-- [SQL Update Concat `app.slug` ke `permissions.name` (`app.module.fiture`)](../database/sql/01_core_rbac_logging/db_sdnprojectmanagement_concat_app_slug_permissions.sql)
-- [SQL Seed Module & Permission App Workspace](../database/sql/01_core_rbac_logging/db_sdnprojectmanagement_workspace_modules_permissions_seed.sql)
-- [SQL DDL & Seed Master SLA Tier (`workspace_sla_tiers`) & `workspace_project_sla_tier`](../database/sql/06_master_sla/db_sdnprojectmanagement_sla_ddl.sql)
-- [SQL DDL & Seed App Monitoring (`monitoring_*` & `log_logins`)](../database/sql/07_monitoring/db_sdnprojectmanagement_monitoring_ddl.sql)
-- [SQL Seed CMS Templates Matrix (`BRD/FSD/PRD/ERD/Blueprint`)](../database/sql/05_cms_templates_seed/db_sdnprojectmanagement_recon_suite_templates_seed.sql)
-- [SQL Rename `workspace_project_tasks` & `workspace_project_boards`](../database/sql/02_workspace_projects/db_sdnprojectmanagement_rename_tasks_table.sql)
-- [SQL Alter Subtasks, Start Date & Tags pada `workspace_project_tasks`](../database/sql/02_workspace_projects/db_sdnprojectmanagement_task_subtasks_alter.sql)
-- [SQL Seed Project & Tasks: Rekonsiliasi SND vs ZestHub (`PRJ-RECON`)](../database/sql/02_workspace_projects/db_sdnprojectmanagement_recon_snd_zh_project_seed.sql)
-- [SQL Seed Project & Tasks: SDN Project Management (`PRJ-KBP`)](../database/sql/02_workspace_projects/db_sdnprojectmanagement_kanban_project_seed.sql)
-- [SQL Seed Data Dummy Repository Dokumentasi (`project_id = 4`)](../database/sql/04_documentation_cms/db_sdnprojectmanagement_documents_seed.sql)
-- [SQL DDL & Seed Master `workspace_project_roles`](../database/sql/03_project_authorization/db_sdnprojectmanagement_project_roles_ddl.sql)
-- [SQL Query Pengecekan Hierarki RBAC User](../database/sql/01_core_rbac_logging/db_sdnprojectmanagement_check_user_rbac_hierarchy.sql)
+- [Indeks Skrip SQL Server (`database/sql/sql_server`)](../database/sql/sql_server/README.md)
+- [SQL DDL Project-Level Workspace Authorization](../database/sql/sql_server/03_project_authorization/db_sdnprojectmanagement_project_auth_ddl.sql)
+- [SQL Seed Project-Level Workspace Authorization (11 Modules & Permissions)](../database/sql/sql_server/03_project_authorization/db_sdnprojectmanagement_project_auth_seed.sql)
+- [SQL Seed Module & Permission Master Project RBAC (`master.project-*`)](../database/sql/sql_server/01_core_rbac_logging/db_sdnprojectmanagement_master_project_rbac_seed.sql)
+- [SQL Rename `workspace_role_has_permission` -> `workspace_project_role_has_permission`](../database/sql/sql_server/03_project_authorization/db_sdnprojectmanagement_rename_role_has_permission_ddl.sql)
+- [SQL Konsolidasi `workspace_project_members` -> `workspace_project_model_has_role`](../database/sql/sql_server/03_project_authorization/db_sdnprojectmanagement_consolidate_members_to_model_has_role_ddl.sql)
+- [SQL DDL Master `workspace_document_type`, `workspace_cms_templates` & M2M Pivot](../database/sql/sql_server/04_documentation_cms/db_sdnprojectmanagement_cms_templates_doctype_ddl.sql)
+- [SQL DDL Project Overview CMS & GitHub Stream Config](../database/sql/sql_server/02_workspace_projects/db_sdnprojectmanagement_project_overview_cms_ddl.sql)
+- [SQL DDL Autentikasi & RBAC (`db_sdnprojectmanagement`)](../database/sql/sql_server/01_core_rbac_logging/db_sdnprojectmanagement_auth_rbac_ddl.sql)
+- [SQL DDL Service & Model Audit Logs (`db_sdnprojectmanagement`)](../database/sql/sql_server/01_core_rbac_logging/db_sdnprojectmanagement_logging_ddl.sql)
+- [SQL DDL Master App & Relasi `module.app_id`](../database/sql/sql_server/01_core_rbac_logging/db_sdnprojectmanagement_app_ddl.sql)
+- [SQL Alter Composite Unique Module per App (`UQ_module_app_name`, `UQ_module_app_slug`)](../database/sql/sql_server/01_core_rbac_logging/db_sdnprojectmanagement_module_unique_per_app.sql)
+- [SQL Update Concat `app.slug` ke `permissions.name` (`app.module.fiture`)](../database/sql/sql_server/01_core_rbac_logging/db_sdnprojectmanagement_concat_app_slug_permissions.sql)
+- [SQL Seed Module & Permission App Workspace](../database/sql/sql_server/01_core_rbac_logging/db_sdnprojectmanagement_workspace_modules_permissions_seed.sql)
+- [SQL DDL & Seed Master SLA Tier (`workspace_sla_tiers`) & `workspace_project_sla_tier`](../database/sql/sql_server/06_master_sla/db_sdnprojectmanagement_sla_ddl.sql)
+- [SQL DDL & Seed App Monitoring (`monitoring_*` & `log_logins`)](../database/sql/sql_server/07_monitoring/db_sdnprojectmanagement_monitoring_ddl.sql)
+- [SQL Seed CMS Templates Matrix (`BRD/FSD/PRD/ERD/Blueprint`)](../database/sql/sql_server/05_cms_templates_seed/db_sdnprojectmanagement_recon_suite_templates_seed.sql)
+- [SQL Rename `workspace_project_tasks` & `workspace_project_boards`](../database/sql/sql_server/02_workspace_projects/db_sdnprojectmanagement_rename_tasks_table.sql)
+- [SQL Alter Subtasks, Start Date & Tags pada `workspace_project_tasks`](../database/sql/sql_server/02_workspace_projects/db_sdnprojectmanagement_task_subtasks_alter.sql)
+- [SQL Seed Project & Tasks: Rekonsiliasi SND vs ZestHub (`PRJ-RECON`)](../database/sql/sql_server/02_workspace_projects/db_sdnprojectmanagement_recon_snd_zh_project_seed.sql)
+- [SQL Seed Project & Tasks: SDN Project Management (`PRJ-KBP`)](../database/sql/sql_server/02_workspace_projects/db_sdnprojectmanagement_kanban_project_seed.sql)
+- [SQL Seed Project & Tasks: SDN HRIS & Presensi Enterprise (`PRJ-HRIS`)](../database/sql/sql_server/02_workspace_projects/db_sdnprojectmanagement_hris_project_seed.sql)
+- [SQL Seed Traffic Endpoints SDN-MIDDLEWARE-API](../database/sql/sql_server/07_monitoring/seed_sdn_middleware_traffic_endpoints.sql)
+- [SQL Seed Traffic Endpoints HRIS](../database/sql/sql_server/07_monitoring/seed_hris_traffic_endpoints.sql)
+- [Migrations & Seeders SQL Server (`db_sdnprojectmanagement`)](../database/migrations/sql_server) / [Seeders](../database/seeders/sql_server)
+- [Migrations & Seeders PostgreSQL (`pqsql-dbsdnprojectmanagement`)](../database/migrations/sql_postgree) / [Seeders](../database/seeders/sql_postgree)
+- [SQL Seed RBAC PostgreSQL App & Module Barcode Warehouse (`barcode-warehouse.*`, `master.barcode-*`)](../database/sql/sql_postgree/01_core_rbac_logging/db_sdnprojectmanagement_barcode_warehouse_rbac_seed.sql)
+- [SQL Seed Data Dummy Repository Dokumentasi (`project_id = 4`)](../database/sql/sql_server/04_documentation_cms/db_sdnprojectmanagement_documents_seed.sql)
+- [SQL DDL & Seed Master `workspace_project_roles`](../database/sql/sql_server/03_project_authorization/db_sdnprojectmanagement_project_roles_ddl.sql)
+- [SQL Query Pengecekan Hierarki RBAC User](../database/sql/sql_server/01_core_rbac_logging/db_sdnprojectmanagement_check_user_rbac_hierarchy.sql)
 - [Catatan Tanya-Jawab: Late Static Binding (`static::class`) di Service Pipeline](notes/catatan_late_static_binding_service_pipeline.txt)
 
 ## Pattern Arsitektural Tabel & Database (`db_sdnprojectmanagement`)

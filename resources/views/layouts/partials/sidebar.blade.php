@@ -1,14 +1,70 @@
 @php
-$currentModule = strtolower($currentModule ?? 'workspace');
+$currentModule = strtolower(request()->query('app') === 'barcode-warehouse' ? 'barcode-warehouse' : ($currentModule ?? 'workspace'));
 $currentPage = strtolower($currentPage ?? '');
 
+$canAppPerm = static function (string|array|null $perm): bool {
+if (! $perm) {
+return true;
+}
+$u = auth()->user();
+if (! $u) {
+return false;
+}
+if ($u->hasRole('super admin')) {
+return true;
+}
+foreach ((array) $perm as $p) {
+if ($u->can($p)) {
+return true;
+}
+}
+return false;
+};
+
+$appPermissionsMap = [
+'master' => [
+'master.dashboard.view', 'master.users.view', 'master.role.view', 'master.permission.view',
+'master.module.view', 'master.app.view', 'master.active-authorization.view', 'master.sla-tier.view',
+'master.project-role.view', 'master.project-module.view', 'master.project-permission.view',
+'master.project-active-authorization.view', 'master.barcode-items.view',
+'master.barcode-categories.view', 'master.barcode-users.view',
+],
+'workspace' => [
+'workspace.kanban-project.view', 'workspace.dashboard.view', 'workspace.kanban-task.view',
+'workspace.timeline.view', 'workspace.teams.view', 'workspace.sla.view',
+'workspace.board.view', 'workspace.messages.view', 'workspace.category-status.view',
+'workspace.setting.view', 'workspace.documentation.brd.view', 'workspace.documentation.fsd.view',
+'workspace.documentation.prd.view', 'workspace.documentation.erd.view',
+'workspace.documentation.blueprints.view', 'workspace.documentation.tracking-version.view',
+'workspace.documentation.templates.view',
+],
+'monitoring' => [
+'monitoring.dashboard.view', 'monitoring.servers.view', 'monitoring.traffic.view',
+'monitoring.database.view', 'monitoring.domains.view', 'monitoring.logs.models.view',
+'monitoring.logs.services.view', 'monitoring.logs.logins.view',
+],
+'barcode-warehouse' => [
+'barcode-warehouse.scanner.view', 'barcode-warehouse.dashboard.view',
+'barcode-warehouse.scans.view', 'barcode-warehouse.mutations.view',
+],
+];
+
 $railMenu = [
+[
+'title' => 'Starting',
+'url' => route('starting.index'),
+'icon' => 'fa-solid fa-grip fs-5',
+'key' => 'starting',
+'active' => $currentModule === 'starting',
+'permission' => null,
+],
 [
 'title' => 'Master',
 'url' => route('master.dashboard'),
 'icon' => 'fa-regular fa-compass fs-5',
 'key' => 'master',
 'active' => $currentModule === 'master',
+'permission' => $appPermissionsMap['master'],
 ],
 [
 'title' => 'Workspace',
@@ -16,14 +72,26 @@ $railMenu = [
 'icon' => 'fa-solid fa-layer-group fs-5',
 'key' => 'workspace',
 'active' => $currentModule === 'workspace',
+'permission' => $appPermissionsMap['workspace'],
 ],
+
 [
 'title' => 'Monitoring',
 'url' => route('monitoring.dashboard'),
 'icon' => 'fa-solid fa-sliders fs-5',
 'key' => 'monitoring',
 'active' => $currentModule === 'monitoring',
+'permission' => $appPermissionsMap['monitoring'],
 ],
+[
+'title' => 'Barcode Warehouse',
+'url' => route('barcode-warehouse.scanner'),
+'icon' => 'fa-solid fa-barcode fs-5',
+'key' => 'barcode-warehouse',
+'active' => $currentModule === 'barcode-warehouse',
+'permission' => $appPermissionsMap['barcode-warehouse'],
+],
+
 ];
 
 $railBottomMenu = [
@@ -35,6 +103,72 @@ $railBottomMenu = [
 ];
 
 switch ($currentModule) {
+case 'starting':
+$sidebarMenu = [
+'header' => [
+'title' => 'Starting',
+'subtitle' => 'Starting Hub',
+],
+'sections' => [
+[
+'section_title' => 'ENTRY HUB',
+'add_button' => false,
+'items' => [
+[
+'title' => 'Starting Home',
+'url' => route('starting.index'),
+'icon' => 'fa-solid fa-grip',
+'active' => in_array($currentPage, ['starting-home', 'starting']),
+],
+],
+],
+[
+'section_title' => 'QUICK ACCESS',
+'add_button' => false,
+'items' => [
+[
+'title' => 'Workspace',
+'url' => route('workspace.kanban-project'),
+'icon' => 'fa-solid fa-layer-group',
+'active' => false,
+'permission' => ['workspace.kanban-project.view', 'workspace.dashboard.view', 'workspace.kanban-task.view'],
+],
+[
+'title' => 'Master Admin',
+'url' => route('master.dashboard'),
+'icon' => 'fa-regular fa-compass',
+'active' => false,
+'permission' => ['master.dashboard.view', 'master.users.view', 'master.role.view', 'master.barcode-items.view'],
+],
+
+[
+'title' => 'Barcode Warehouse',
+'url' => route('barcode-warehouse.scanner'),
+'icon' => 'fa-solid fa-barcode',
+'active' => false,
+'permission' => ['barcode-warehouse.scanner.view', 'barcode-warehouse.dashboard.view', 'barcode-warehouse.scans.view', 'barcode-warehouse.mutations.view'],
+],
+
+[
+'title' => 'Monitoring',
+'url' => route('monitoring.dashboard'),
+'icon' => 'fa-solid fa-sliders',
+'active' => false,
+'permission' => ['monitoring.dashboard.view', 'monitoring.database.view', 'monitoring.servers.view', 'monitoring.traffic.view', 'monitoring.domains.view'],
+],
+
+[
+'title' => 'Settings',
+'url' => route('setting.general'),
+'icon' => 'fa-solid fa-gear',
+'active' => false,
+],
+],
+],
+],
+];
+break;
+
 case 'master':
 $sidebarMenu = [
 'header' => [
@@ -151,6 +285,32 @@ $sidebarMenu = [
 ],
 ],
 ],
+[
+'section_title' => 'Master Barcode Warehouse',
+'items' => [
+[
+'title' => 'Master Barang & Barcode',
+'url' => route('barcode-warehouse.items'),
+'icon' => 'fa-solid fa-box',
+'active' => $currentPage === 'barcode-items',
+'permission' => 'master.barcode-items.view',
+],
+[
+'title' => 'Kategori Barang',
+'url' => route('barcode-warehouse.categories'),
+'icon' => 'fa-solid fa-tags',
+'active' => $currentPage === 'barcode-categories',
+'permission' => 'master.barcode-categories.view',
+],
+[
+'title' => 'Users & Role Access',
+'url' => route('barcode-warehouse.users'),
+'icon' => 'fa-solid fa-users-gear',
+'active' => $currentPage === 'barcode-users',
+'permission' => 'master.barcode-users.view',
+],
+],
+],
 ],
 ];
 break;
@@ -162,32 +322,69 @@ $sidebarMenu = [
 'subtitle' => 'Live Telemetry & Production',
 ],
 'sections' => [
+
+
+[
+'section_title' => 'General',
+'add_button' => false,
+'items' => [
+[
+'title' => 'Dashboard',
+'url' => route('monitoring.dashboard'),
+'icon' => 'fa-solid fa-gauge-high',
+'active' => in_array($currentPage, ['monitoring-dashboard', 'dashboard', 'overview'])
+],
+],
+],
 [
 'section_title' => 'Live Infrastructure',
 'add_button' => false,
 'items' => [
+
 [
-'title' => 'Monitoring Overview',
-'url' => route('monitoring.dashboard'),
-'icon' => 'fa-solid fa-gauge-high',
-'active' => in_array($currentPage, ['monitoring-dashboard', 'dashboard', 'overview']),
+'title' => 'Network & Servers',
+'url' => '#',
+'icon' => 'fa-solid fa-network-wired',
+'has_submenu' => true,
+'open' => in_array($currentPage, ['monitoring-network-dashboard', 'monitoring-servers', 'servers', 'monitoring-traffic', 'traffic', 'monitoring-domains', 'domains']),
+'active' => in_array($currentPage, ['monitoring-network-dashboard', 'monitoring-servers', 'servers', 'monitoring-traffic', 'traffic', 'monitoring-domains', 'domains']),
+'submenu' => [
+[
+'title' => 'Dashboard',
+'url' => route('monitoring.network.dashboard'),
+'icon' => 'fa-solid fa-chart-pie fs-7 text-primary',
+'active' => $currentPage === 'monitoring-network-dashboard',
+'permission' => 'monitoring.dashboard.view',
 ],
 [
 'title' => 'Server & Specs',
 'url' => route('monitoring.servers'),
-'icon' => 'fa-solid fa-server',
+'icon' => 'fa-solid fa-server fs-7 text-info',
 'active' => in_array($currentPage, ['monitoring-servers', 'servers']),
+'permission' => 'monitoring.servers.view',
 ],
 [
 'title' => 'Traffic & Network',
 'url' => route('monitoring.traffic'),
-'icon' => 'fa-solid fa-chart-line',
+'icon' => 'fa-solid fa-chart-line fs-7 text-primary',
 'active' => in_array($currentPage, ['monitoring-traffic', 'traffic']),
-],
-],
+'permission' => 'monitoring.traffic.view',
 ],
 [
-'section_title' => 'Database & Domains',
+'title' => 'Domains & SSL',
+'url' => route('monitoring.domains'),
+'icon' => 'fa-solid fa-globe fs-7 text-success',
+'active' => in_array($currentPage, ['monitoring-domains', 'domains']),
+'permission' => 'monitoring.domains.view',
+],
+],
+],
+]
+],
+
+
+[
+'section_title' => 'Database & Storage',
 'add_button' => false,
 'items' => [
 [
@@ -199,7 +396,7 @@ $sidebarMenu = [
 'active' => in_array($currentPage, ['monitoring-database', 'database', 'monitoring-database-dashboard', 'monitoring-database-connections', 'monitoring-database-sources', 'monitoring-database-sp-templates']),
 'submenu' => [
 [
-'title' => 'Monitoring Dashboard',
+'title' => 'Dashboard',
 'url' => route('monitoring.database.dashboard'),
 'icon' => 'fa-solid fa-chart-pie fs-7 text-primary',
 'active' => in_array($currentPage, ['monitoring-database', 'database', 'monitoring-database-dashboard']),
@@ -228,15 +425,9 @@ $sidebarMenu = [
 ],
 ],
 ],
-[
-'title' => 'Domains & SSL',
-'url' => route('monitoring.domains'),
-'icon' => 'fa-solid fa-globe',
-'active' => in_array($currentPage, ['monitoring-domains', 'domains']),
-'permission' => 'monitoring.domains.view',
 ],
 ],
-],
+
 [
 'section_title' => 'System & Audit Logs',
 'add_button' => false,
@@ -385,37 +576,37 @@ $sidebarMenu = [
 'open' => $isKanbanTaskActive,
 'active' => $isKanbanTaskActive,
 'submenu' => (function () use ($currentPage) {
-    $items = [
-        [
-            'title' => 'All Tasks',
-            'url' => route('workspace.kanban-task'),
-            'badge_class' => 'badge-ecommerce',
-            'badge_icon' => 'fa-solid fa-layer-group',
-            'active' => $currentPage === 'kanban-task' && ! request()->filled('project_id'),
-        ],
-    ];
+$items = [
+[
+'title' => 'All Tasks',
+'url' => route('workspace.kanban-task'),
+'badge_class' => 'badge-ecommerce',
+'badge_icon' => 'fa-solid fa-layer-group',
+'active' => $currentPage === 'kanban-task' && ! request()->filled('project_id'),
+],
+];
 
-    try {
-        $accessibleIds = app(\App\Services\WorkspaceServices\ProjectAuthorizationService::class)
-            ->getAccessibleProjectIds(auth()->user());
+try {
+$accessibleIds = app(\App\Services\WorkspaceServices\ProjectAuthorizationService::class)
+->getAccessibleProjectIds(auth()->user());
 
-        $sidebarProjects = \App\Models\WorkspaceProject::when($accessibleIds !== null, fn ($q) => $q->whereIn('id', $accessibleIds ?: [0]))
-            ->orderBy('title')
-            ->get(['id', 'title', 'badge_class', 'icon']);
-        foreach ($sidebarProjects as $prj) {
-            $items[] = [
-                'title' => $prj->title,
-                'url' => route('workspace.kanban-task', ['project_id' => $prj->id]),
-                'badge_class' => $prj->badge_class ?: 'badge-company',
-                'badge_icon' => $prj->icon ?: 'fa-solid fa-folder-open',
-                'active' => $currentPage === 'kanban-task' && (string) request()->query('project_id') === (string) $prj->id,
-            ];
-        }
-    } catch (\Throwable $e) {
-        // Abaikan jika tabel workspace_projects belum dibuat di SQL Server
-    }
+$sidebarProjects = \App\Models\Workspace\WorkspaceProject::when($accessibleIds !== null, fn ($q) => $q->whereIn('id', $accessibleIds ?: [0]))
+->orderBy('title')
+->get(['id', 'title', 'badge_class', 'icon']);
+foreach ($sidebarProjects as $prj) {
+$items[] = [
+'title' => $prj->title,
+'url' => route('workspace.kanban-task', ['project_id' => $prj->id]),
+'badge_class' => $prj->badge_class ?: 'badge-company',
+'badge_icon' => $prj->icon ?: 'fa-solid fa-folder-open',
+'active' => $currentPage === 'kanban-task' && (string) request()->query('project_id') === (string) $prj->id,
+];
+}
+} catch (\Throwable $e) {
+// Abaikan jika tabel workspace_projects belum dibuat di SQL Server
+}
 
-    return $items;
+return $items;
 })(),
 ],
 [
@@ -509,92 +700,148 @@ $sidebarMenu = [
 ],
 ],
 'categories' => (function () use ($currentPage, $statusFilter) {
-    $counts = [];
-    try {
-        $accessibleIds = app(\App\Services\WorkspaceServices\ProjectAuthorizationService::class)
-            ->getAccessibleProjectIds(auth()->user());
+$counts = [];
+try {
+$accessibleIds = app(\App\Services\WorkspaceServices\ProjectAuthorizationService::class)
+->getAccessibleProjectIds(auth()->user());
 
-        $counts = \App\Models\WorkspaceTask::selectRaw('status, COUNT(*) as total')
-            ->when($accessibleIds !== null, fn ($q) => $q->whereIn('project_id', $accessibleIds ?: [0]))
-            ->groupBy('status')
-            ->pluck('total', 'status')
-            ->toArray();
-    } catch (\Throwable $e) {
-        $counts = [];
-    }
+$counts = \App\Models\Workspace\WorkspaceTask::selectRaw('status, COUNT(*) as total')
+->when($accessibleIds !== null, fn ($q) => $q->whereIn('project_id', $accessibleIds ?: [0]))
+->groupBy('status')
+->pluck('total', 'status')
+->toArray();
+} catch (\Throwable $e) {
+$counts = [];
+}
 
-    return [
-        ['name' => 'To Do', 'dot_class' => 'dot-todo', 'count' => (int) ($counts['todo'] ?? 0), 'filter' => 'todo', 'url' => route('workspace.category-status', ['status' => 'todo']), 'active' => ($currentPage === 'category-todo' || ($currentPage === 'category-status' && $statusFilter === 'todo'))],
-        ['name' => 'In Progress', 'dot_class' => 'dot-progress', 'count' => (int) ($counts['in-progress'] ?? 0), 'filter' => 'in-progress', 'url' => route('workspace.category-status', ['status' => 'in-progress']), 'active' => ($currentPage === 'category-in-progress' || ($currentPage === 'category-status' && $statusFilter === 'in-progress'))],
-        ['name' => 'Review', 'dot_class' => 'dot-review', 'count' => (int) ($counts['review'] ?? 0), 'filter' => 'review', 'url' => route('workspace.category-status', ['status' => 'review']), 'active' => ($currentPage === 'category-review' || ($currentPage === 'category-status' && $statusFilter === 'review'))],
-        ['name' => 'Completed', 'dot_class' => 'dot-complete', 'count' => (int) ($counts['completed'] ?? 0), 'filter' => 'completed', 'url' => route('workspace.category-status', ['status' => 'completed']), 'active' => ($currentPage === 'category-completed' || ($currentPage === 'category-status' && $statusFilter === 'completed'))],
-    ];
+return [
+['name' => 'To Do', 'dot_class' => 'dot-todo', 'count' => (int) ($counts['todo'] ?? 0), 'filter' => 'todo', 'url' => route('workspace.category-status', ['status' => 'todo']), 'active' => ($currentPage === 'category-todo' || ($currentPage === 'category-status' && $statusFilter === 'todo'))],
+['name' => 'In Progress', 'dot_class' => 'dot-progress', 'count' => (int) ($counts['in-progress'] ?? 0), 'filter' => 'in-progress', 'url' => route('workspace.category-status', ['status' => 'in-progress']), 'active' => ($currentPage === 'category-in-progress' || ($currentPage === 'category-status' && $statusFilter === 'in-progress'))],
+['name' => 'Review', 'dot_class' => 'dot-review', 'count' => (int) ($counts['review'] ?? 0), 'filter' => 'review', 'url' => route('workspace.category-status', ['status' => 'review']), 'active' => ($currentPage === 'category-review' || ($currentPage === 'category-status' && $statusFilter === 'review'))],
+['name' => 'Completed', 'dot_class' => 'dot-complete', 'count' => (int) ($counts['completed'] ?? 0), 'filter' => 'completed', 'url' => route('workspace.category-status', ['status' => 'completed']), 'active' => ($currentPage === 'category-completed' || ($currentPage === 'category-status' && $statusFilter === 'completed'))],
+];
 })(),
 'messages' => (function () {
-    $items = [];
-    try {
-        $currentUserId = auth()->id();
-        $members = \App\Models\WorkspaceProjectModelHasRole::with('user:id,name,email')
-            ->where('model_type', \App\Models\User::class)
-            ->when($currentUserId, fn ($q) => $q->where('model_id', '!=', $currentUserId))
-            ->orderByDesc('id')
-            ->get()
-            ->unique('model_id')
-            ->take(5);
+$items = [];
+try {
+$currentUserId = auth()->id();
+$members = \App\Models\Workspace\WorkspaceProjectModelHasRole::with('user:id,name,email')
+->where('model_type', \App\Models\Master\User::class)
+->when($currentUserId, fn ($q) => $q->where('model_id', '!=', $currentUserId))
+->orderByDesc('id')
+->get()
+->unique('model_id')
+->take(5);
 
-        foreach ($members as $m) {
-            if (! $m->user) {
-                continue;
-            }
-            $items[] = [
-                'id' => $m->user->id,
-                'name' => $m->user->name,
-                'role' => $m->project_role ?: ($m->user->email ?: 'Team Member'),
-                'status' => in_array($m->availability_status, ['online', 'busy', 'offline'], true) ? $m->availability_status : 'online',
-                'avatar' => 'https://ui-avatars.com/api/?name=' . urlencode($m->user->name) . '&background=eef2ff&color=4f46e5&bold=true',
-                'url' => route('workspace.messages', ['peer_id' => $m->user->id]),
-            ];
-        }
+foreach ($members as $m) {
+if (! $m->user) {
+continue;
+}
+$items[] = [
+'id' => $m->user->id,
+'name' => $m->user->name,
+'role' => $m->project_role ?: ($m->user->email ?: 'Team Member'),
+'status' => in_array($m->availability_status, ['online', 'busy', 'offline'], true) ? $m->availability_status : 'online',
+'avatar' => 'https://ui-avatars.com/api/?name=' . urlencode($m->user->name) . '&background=eef2ff&color=4f46e5&bold=true',
+'url' => route('workspace.messages', ['peer_id' => $m->user->id]),
+];
+}
 
-        if (empty($items)) {
-            $users = \App\Models\User::when($currentUserId, fn ($q) => $q->where('id', '!=', $currentUserId))
-                ->orderBy('name')
-                ->limit(5)
-                ->get(['id', 'name', 'email']);
+if (empty($items)) {
+$users = \App\Models\Master\User::when($currentUserId, fn ($q) => $q->where('id', '!=', $currentUserId))
+->orderBy('name')
+->limit(5)
+->get(['id', 'name', 'email']);
 
-            foreach ($users as $u) {
-                $items[] = [
-                    'id' => $u->id,
-                    'name' => $u->name,
-                    'role' => $u->email ?: 'Workspace User',
-                    'status' => 'online',
-                    'avatar' => 'https://ui-avatars.com/api/?name=' . urlencode($u->name) . '&background=eef2ff&color=4f46e5&bold=true',
-                    'url' => route('workspace.messages', ['peer_id' => $u->id]),
-                ];
-            }
-        }
-    } catch (\Throwable $e) {
-        $items = [];
-    }
+foreach ($users as $u) {
+$items[] = [
+'id' => $u->id,
+'name' => $u->name,
+'role' => $u->email ?: 'Workspace User',
+'status' => 'online',
+'avatar' => 'https://ui-avatars.com/api/?name=' . urlencode($u->name) . '&background=eef2ff&color=4f46e5&bold=true',
+'url' => route('workspace.messages', ['peer_id' => $u->id]),
+];
+}
+}
+} catch (\Throwable $e) {
+$items = [];
+}
 
-    return $items;
+return $items;
 })(),
+];
+break;
+
+case 'barcode-warehouse':
+$sidebarMenu = [
+'header' => [
+'title' => 'Barcode Warehouse',
+'subtitle' => 'WMS & Operasional Gudang',
+],
+'sections' => [
+[
+'section_title' => 'Terminal Scanning',
+'add_button' => false,
+'items' => [
+[
+'title' => 'Scanner (IN / OUT)',
+'url' => route('barcode-warehouse.scanner'),
+'icon' => 'fa-solid fa-qrcode',
+'active' => $currentPage === 'scanner',
+'badge' => 'LIVE',
+'permission' => 'barcode-warehouse.scanner.view',
+],
+],
+],
+[
+'section_title' => 'Monitoring & Manajemen',
+'add_button' => false,
+'items' => [
+[
+'title' => 'Dashboard Inventory',
+'url' => route('barcode-warehouse.dashboard'),
+'icon' => 'fa-solid fa-chart-pie',
+'active' => $currentPage === 'dashboard',
+'permission' => 'barcode-warehouse.dashboard.view',
+],
+[
+'title' => 'Manage Data Scan',
+'url' => route('barcode-warehouse.scans'),
+'icon' => 'fa-solid fa-list-check',
+'active' => $currentPage === 'scans',
+'permission' => 'barcode-warehouse.scans.view',
+],
+[
+'title' => 'Log Mutasi Stok',
+'url' => route('barcode-warehouse.mutations'),
+'icon' => 'fa-solid fa-right-left',
+'active' => $currentPage === 'mutations',
+'permission' => 'barcode-warehouse.mutations.view',
+],
+],
+],
+],
 ];
 break;
 }
 @endphp
 
+<!-- Mobile / Tablet Sidebar Backdrop -->
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
 <!-- 1. Primary Far-Left Icon Rail Navigation -->
 <aside class="sidebar-rail d-flex flex-column align-items-center justify-content-between py-3" id="sidebarRail">
     <div class="rail-top d-flex flex-column align-items-center gap-3 w-100">
         <!-- Brand Logo Icon Top -->
-        <a href="{{ route('workspace.kanban-project') }}" class="rail-brand-icon d-flex align-items-center justify-content-center rounded-3 shadow-sm mb-1 text-decoration-none overflow-hidden" title="Syncboard App">
+        <a href="{{ route('starting.index') }}" class="rail-brand-icon d-flex align-items-center justify-content-center rounded-3 shadow-sm mb-1 text-decoration-none overflow-hidden" title="Starting Hub">
             <img src="{{ asset('assets/img/sdn.png') }}" alt="SDN Logo" class="w-100 h-100 object-fit-contain p-1" onerror="this.onerror=null; this.src='https://cdn-icons-png.flaticon.com/512/906/906338.png';">
         </a>
 
         <!-- Main Navigation Module Icons -->
         <nav class="rail-nav d-flex flex-column align-items-center gap-2 w-100 px-2">
             @foreach ($railMenu as $item)
+            @continue(! $canAppPerm($item['permission'] ?? null))
             <a href="{{ $item['url'] }}"
                 class="rail-item rounded-3 d-flex align-items-center justify-content-center {{ $item['active'] ? 'active' : '' }}"
                 data-bs-toggle="tooltip"
@@ -622,24 +869,34 @@ break;
 <!-- 2. Secondary Panel Sidebar Navigation -->
 <aside class="sidebar bg-white border-end d-flex flex-column" id="nav_project_sidebar">
     @if (isset($sidebarMenu['header']))
-    <div class="sidebar-header p-3 border-bottom">
-        <div class="dropdown">
+    <div class="sidebar-header p-3 border-bottom d-flex align-items-center gap-2">
+        <div class="dropdown flex-grow-1 min-w-0">
             <div class="workspace-selector d-flex align-items-center justify-content-between p-2 rounded cursor-pointer" id="workspaceDropdownToggle" data-bs-toggle="dropdown" aria-expanded="false">
-                <div class="workspace-brand d-flex align-items-center gap-2">
-                    <div class="brand-info d-flex flex-column">
-                        <span class="workspace-title fw-bold">{{ $sidebarMenu['header']['title'] }}</span>
-                        <span class="workspace-sub text-muted">{{ $sidebarMenu['header']['subtitle'] }}</span>
+                <div class="workspace-brand d-flex align-items-center gap-2 min-w-0">
+                    <div class="brand-info d-flex flex-column min-w-0">
+                        <span class="workspace-title fw-bold text-truncate">{{ $sidebarMenu['header']['title'] }}</span>
+                        <span class="workspace-sub text-muted text-truncate">{{ $sidebarMenu['header']['subtitle'] }}</span>
                     </div>
                 </div>
-                <i class="fa-solid fa-chevron-down dropdown-arrow text-muted fs-8"></i>
+                <i class="fa-solid fa-chevron-down dropdown-arrow text-muted fs-8 flex-shrink-0"></i>
             </div>
             <ul class="dropdown-menu w-100 shadow-sm border" aria-labelledby="workspaceDropdownToggle">
                 <li>
                     <h6 class="dropdown-header fs-8 text-uppercase">Switch Module</h6>
                 </li>
+                <li><a class="dropdown-item fs-7 {{ $currentModule === 'starting' ? 'active fw-semibold' : '' }}" href="{{ route('starting.index') }}"><i class="fa-solid fa-grip me-2 text-primary"></i> Starting</a></li>
+                @if ($canAppPerm($appPermissionsMap['workspace']))
                 <li><a class="dropdown-item fs-7 fw-semibold {{ $currentModule === 'workspace' ? 'active' : '' }}" href="{{ route('workspace.kanban-project') }}"><i class="fa-solid fa-layer-group me-2 text-primary"></i> Team Workspace</a></li>
+                @endif
+                @if ($canAppPerm($appPermissionsMap['master']))
                 <li><a class="dropdown-item fs-7 {{ $currentModule === 'master' ? 'active' : '' }}" href="{{ route('master.dashboard') }}"><i class="fa-regular fa-compass me-2 text-muted"></i> Master Management</a></li>
+                @endif
+                @if ($canAppPerm($appPermissionsMap['monitoring']))
                 <li><a class="dropdown-item fs-7 {{ $currentModule === 'monitoring' ? 'active' : '' }}" href="{{ route('monitoring.dashboard') }}"><i class="fa-solid fa-sliders me-2 text-muted"></i> Project Monitoring</a></li>
+                @endif
+                @if ($canAppPerm($appPermissionsMap['barcode-warehouse']))
+                <li><a class="dropdown-item fs-7 {{ $currentModule === 'barcode-warehouse' ? 'active' : '' }}" href="{{ route('barcode-warehouse.scanner') }}"><i class="fa-solid fa-barcode me-2 text-muted"></i> Barcode Warehouse</a></li>
+                @endif
                 <li><a class="dropdown-item fs-7 {{ $currentModule === 'setting' ? 'active' : '' }}" href="{{ route('setting.general') }}"><i class="fa-solid fa-gear me-2 text-muted"></i> Master Settings</a></li>
                 <li>
                     <hr class="dropdown-divider">
@@ -647,6 +904,9 @@ break;
                 <li><a class="dropdown-item fs-7 text-primary" href="#"><i class="fa-solid fa-plus me-2"></i> Create Workspace</a></li>
             </ul>
         </div>
+        <button type="button" class="btn btn-sm btn-light border d-lg-none px-2 py-1 flex-shrink-0" id="sidebarCloseBtn" aria-label="Tutup Sidebar">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
     </div>
     @endif
 
@@ -663,21 +923,12 @@ break;
                 @endif
             </div>
 
-            @php
-                $canAppPerm = static function (?string $perm): bool {
-                    if (! $perm) {
-                        return true;
-                    }
-                    $u = auth()->user();
-                    return $u && ($u->hasRole('super admin') || $u->can($perm));
-                };
-            @endphp
             <ul class="nav flex-column nav-list">
                 @foreach ($sec['items'] as $item)
                 @continue(! $canAppPerm($item['permission'] ?? null))
                 @if (!empty($item['has_submenu']))
                 @php
-                    $visibleSubmenu = array_values(array_filter($item['submenu'] ?? [], fn ($s) => $canAppPerm($s['permission'] ?? null)));
+                $visibleSubmenu = array_values(array_filter($item['submenu'] ?? [], fn ($s) => $canAppPerm($s['permission'] ?? null)));
                 @endphp
                 @continue(empty($visibleSubmenu))
                 <li class="nav-item has-submenu {{ !empty($item['open']) ? 'open' : '' }}">
@@ -714,7 +965,8 @@ break;
                 <li class="nav-item">
                     <a href="{{ $item['url'] }}"
                         class="nav-link {{ !empty($item['view']) ? 'nav-view-link' : '' }} d-flex align-items-center gap-3 px-2.5 py-2 rounded {{ !empty($item['active']) ? 'active text-dark fw-semibold' : 'text-secondary' }}"
-                        @if (!empty($item['view'])) data-view="{{ $item['view'] }}" @endif>
+                        @if (!empty($item['view'])) data-view="{{ $item['view'] }}" @endif
+                        @if (!empty($item['static_ui'])) onclick="event.preventDefault(); if (typeof window.showAppToast === 'function') { window.showAppToast('Menu {{ $item['title'] }} (Barcode Warehouse - UI Statis)', 'info'); }" @endif>
                         <i class="{{ $item['icon'] }} icon"></i>
                         <span class="nav-text">{{ $item['title'] }}</span>
                     </a>

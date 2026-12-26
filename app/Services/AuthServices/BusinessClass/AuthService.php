@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Services\AuthServices\BusinessClass;
 
 use App\Exceptions\LdapAuthenticationException;
-use App\Models\LogLogin;
-use App\Models\User;
+use App\Models\Logging\LogLogin;
+use App\Models\Master\User;
 use App\Services\Core\Pattern\BaseBusinessService;
 use App\Services\Core\Pattern\ResponseContract;
 use App\Services\LdapAuthService;
@@ -126,7 +126,7 @@ class AuthService extends BaseBusinessService
     private function recordLoginLog(?int $userId, string $identifier, string $provider, string $event, string $status, string $ip, string $message): void
     {
         try {
-            if (! Schema::connection('db_sdnprojectmanagement')->hasTable('log_logins')) {
+            if (! Schema::connection('pqsql-dbsdnprojectmanagement')->hasTable('log_logins')) {
                 return;
             }
 

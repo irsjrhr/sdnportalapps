@@ -12,7 +12,7 @@
 
 <header class="top-navbar bg-white border-bottom px-4 d-flex align-items-center justify-content-between">
     <div class="navbar-left d-flex align-items-center gap-3">
-        <button class="btn btn-light d-md-none" id="sidebarToggleBtn" aria-label="Toggle Sidebar">
+        <button class="btn btn-light d-lg-none" id="sidebarToggleBtn" aria-label="Toggle Sidebar">
             <i class="fa-solid fa-bars"></i>
         </button>
         <nav aria-label="breadcrumb">

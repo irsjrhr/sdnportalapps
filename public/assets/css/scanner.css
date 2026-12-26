@@ -1,0 +1,373 @@
+/**
+ * ==============================================================================
+ * SDN BARCODE WAREHOUSE - QUANTUM BARCODE & CAMERA SCANNER TERMINAL
+ * Location: /assets/css/scanner.css
+ * ==============================================================================
+ */
+
+.scanner-terminal {
+    --scan-accent: #10b981;
+    --scan-accent-rgb: 16, 185, 129;
+    --scan-accent-soft: rgba(16, 185, 129, 0.14);
+    --scan-glow: 0 0 24px rgba(16, 185, 129, 0.35);
+    transition: all 0.35s ease;
+}
+
+.scanner-terminal.mode-out {
+    --scan-accent: #f43f5e;
+    --scan-accent-rgb: 244, 63, 94;
+    --scan-accent-soft: rgba(244, 63, 94, 0.14);
+    --scan-glow: 0 0 24px rgba(244, 63, 94, 0.35);
+}
+
+/* Cyber Header */
+.cyber-header {
+    position: relative;
+    overflow: hidden;
+    background-color: #090d16;
+    background-image:
+        radial-gradient(circle at 85% 20%, rgba(var(--scan-accent-rgb), 0.28), transparent 48%),
+        radial-gradient(circle at 12% 90%, rgba(56, 189, 248, 0.16), transparent 42%),
+        linear-gradient(135deg, #060a14 0%, #0f172a 55%, #111c33 100%);
+    border-bottom: 1px solid rgba(var(--scan-accent-rgb), 0.35);
+    box-shadow: 0 8px 28px rgba(2, 6, 23, 0.22);
+    color: #f8fafc;
+}
+
+.cyber-header.cyber-grid-bg::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+    background-size: 28px 28px;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.cyber-header > * {
+    position: relative;
+    z-index: 1;
+}
+
+/* Mode Switcher */
+.mode-switcher-pill {
+    background: #0b1120;
+    border: 1px solid rgba(var(--scan-accent-rgb), 0.35);
+    padding: 6px;
+    border-radius: 16px;
+    display: flex;
+    width: 100%;
+    gap: 8px;
+    box-shadow: 0 8px 24px rgba(2, 6, 23, 0.18), inset 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+
+.mode-btn {
+    flex: 1;
+    justify-content: center;
+    border: none;
+    background: transparent;
+    color: #94a3b8;
+    font-weight: 700;
+    font-size: 0.85rem;
+    padding: 11px 16px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.mode-btn:hover {
+    color: #f8fafc;
+}
+
+.mode-btn.active-in {
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: #ffffff;
+    box-shadow: 0 4px 18px rgba(16, 185, 129, 0.45);
+}
+
+.mode-btn.active-out {
+    background: linear-gradient(135deg, #f43f5e, #e11d48);
+    color: #ffffff;
+    box-shadow: 0 4px 18px rgba(244, 63, 94, 0.45);
+}
+
+/* Optical & Laser HUD Card */
+.hud-scanner-card {
+    background: linear-gradient(180deg, #0b1120 0%, #0f172a 100%);
+    border: 1px solid rgba(var(--scan-accent-rgb), 0.35);
+    box-shadow: 0 12px 35px rgba(2, 6, 23, 0.28), inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+    color: #e2e8f0;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.hud-viewport {
+    position: relative;
+    background: #030712;
+    border: 1px solid rgba(var(--scan-accent-rgb), 0.3);
+    border-radius: 16px;
+    min-height: 270px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.hud-corner {
+    position: absolute;
+    width: 24px;
+    height: 24px;
+    border-color: var(--scan-accent);
+    border-style: solid;
+    z-index: 5;
+    pointer-events: none;
+}
+
+.hud-corner.tl { top: 14px; left: 14px; border-width: 3px 0 0 3px; border-top-left-radius: 6px; }
+.hud-corner.tr { top: 14px; right: 14px; border-width: 3px 3px 0 0; border-top-right-radius: 6px; }
+.hud-corner.bl { bottom: 14px; left: 14px; border-width: 0 0 3px 3px; border-bottom-left-radius: 6px; }
+.hud-corner.br { bottom: 14px; right: 14px; border-width: 0 3px 3px 0; border-bottom-right-radius: 6px; }
+
+.laser-beam {
+    position: absolute;
+    left: 18px;
+    right: 18px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--scan-accent), #ffffff, var(--scan-accent), transparent);
+    box-shadow: 0 0 14px var(--scan-accent), 0 0 28px var(--scan-accent);
+    z-index: 4;
+    pointer-events: none;
+    animation: laserSweep 2.4s ease-in-out infinite;
+}
+
+@keyframes laserSweep {
+    0%   { top: 18%; opacity: 0.35; }
+    50%  { top: 82%; opacity: 1; }
+    100% { top: 18%; opacity: 0.35; }
+}
+
+.hud-loading-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    background: rgba(3, 7, 18, 0.84);
+    backdrop-filter: blur(4px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.cyber-spinner {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 3px solid rgba(var(--scan-accent-rgb), 0.2);
+    border-top-color: var(--scan-accent);
+    box-shadow: 0 0 16px rgba(var(--scan-accent-rgb), 0.45);
+    animation: cyberSpin 0.75s linear infinite;
+}
+
+@keyframes cyberSpin {
+    to { transform: rotate(360deg); }
+}
+
+#qrReader {
+    width: 100%;
+    border: none !important;
+}
+
+#qrReader video {
+    width: 100% !important;
+    height: 270px !important;
+    object-fit: cover !important;
+    border-radius: 14px;
+}
+
+.hud-scanner-card.hud-fullscreen,
+.hud-scanner-card:fullscreen {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100dvh !important;
+    z-index: 1080 !important;
+    border-radius: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow-y: auto !important;
+    padding: 20px !important;
+}
+
+.hud-scanner-card.hud-fullscreen .hud-viewport,
+.hud-scanner-card:fullscreen .hud-viewport {
+    flex: 1 1 auto;
+    min-height: 48vh;
+}
+
+/* Barcode Input & Telemetry */
+.cyber-input-group {
+    background: rgba(15, 23, 42, 0.9);
+    border: 1px solid rgba(var(--scan-accent-rgb), 0.45);
+    border-radius: 14px;
+    padding: 4px;
+    transition: border-color var(--transition-fast, 0.2s), box-shadow var(--transition-fast, 0.2s);
+}
+
+.cyber-input-group:focus-within {
+    border-color: var(--scan-accent);
+    box-shadow: var(--scan-glow);
+}
+
+.cyber-input-group .form-control {
+    background: transparent;
+    border: none;
+    color: #f8fafc;
+    font-size: 0.95rem;
+}
+
+.cyber-input-group .form-control::placeholder {
+    color: #64748b;
+}
+
+.cyber-input-group .form-control:focus {
+    box-shadow: none;
+}
+
+.sim-chip {
+    background: rgba(30, 41, 59, 0.85);
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    color: #e2e8f0;
+    border-radius: 10px;
+    padding: 6px 10px;
+    font-size: 0.75rem;
+    transition: all var(--transition-fast, 0.2s);
+}
+
+.sim-chip:hover {
+    background: var(--scan-accent-soft);
+    border-color: var(--scan-accent);
+    color: #ffffff;
+}
+
+.telemetry-pill {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 0.75rem;
+    color: #cbd5e1;
+}
+
+.accent-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--scan-accent);
+    box-shadow: 0 0 10px var(--scan-accent);
+    display: inline-block;
+}
+
+.cart-accent-bar {
+    height: 4px;
+    background: linear-gradient(90deg, var(--scan-accent), #38bdf8);
+}
+
+.row-flash-in {
+    animation: flashIn 0.65s ease;
+}
+
+@keyframes flashIn {
+    0% { background-color: rgba(var(--scan-accent-rgb), 0.28); }
+    100% { background-color: transparent; }
+}
+
+/* Live Barcode Scan Trigger Visual FX */
+.hud-viewport .scan-flash-overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 8;
+    opacity: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.hud-viewport.is-scanning .laser-beam {
+    height: 4px;
+    box-shadow: 0 0 22px var(--scan-accent), 0 0 42px var(--scan-accent);
+    animation: laserBurst 0.28s linear infinite;
+}
+
+.hud-viewport.scan-locked {
+    border-color: var(--scan-accent);
+    box-shadow: inset 0 0 36px rgba(var(--scan-accent-rgb), 0.45), 0 0 28px rgba(var(--scan-accent-rgb), 0.5);
+}
+
+.hud-viewport.scan-locked .hud-corner {
+    width: 30px;
+    height: 30px;
+    filter: drop-shadow(0 0 8px var(--scan-accent));
+    transition: all 0.15s ease;
+}
+
+.hud-viewport.scan-locked .scan-flash-overlay {
+    background: radial-gradient(circle, rgba(var(--scan-accent-rgb), 0.35) 0%, rgba(var(--scan-accent-rgb), 0.08) 70%, transparent 100%);
+    animation: scanFlashBurst 0.55s ease-out forwards;
+}
+
+.hud-viewport.scan-error {
+    border-color: #f43f5e;
+    box-shadow: inset 0 0 36px rgba(244, 63, 94, 0.45), 0 0 24px rgba(244, 63, 94, 0.5);
+    animation: scanShake 0.32s ease;
+}
+
+.hud-viewport.scan-error .scan-flash-overlay {
+    background: radial-gradient(circle, rgba(244, 63, 94, 0.38) 0%, rgba(244, 63, 94, 0.08) 70%, transparent 100%);
+    animation: scanFlashBurst 0.55s ease-out forwards;
+}
+
+.scan-status-pill {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(3, 7, 18, 0.88);
+    color: #ffffff;
+    border: 1px solid var(--scan-accent);
+    box-shadow: 0 0 18px rgba(var(--scan-accent-rgb), 0.5);
+    text-transform: uppercase;
+}
+
+.hud-viewport.scan-error .scan-status-pill {
+    border-color: #f43f5e;
+    color: #fecdd3;
+    box-shadow: 0 0 18px rgba(244, 63, 94, 0.55);
+}
+
+@keyframes laserBurst {
+    0%   { top: 10%; opacity: 1; }
+    50%  { top: 90%; opacity: 1; }
+    100% { top: 10%; opacity: 1; }
+}
+
+@keyframes scanFlashBurst {
+    0%   { opacity: 1; }
+    65%  { opacity: 0.9; }
+    100% { opacity: 0; }
+}
+
+@keyframes scanShake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    50% { transform: translateX(5px); }
+    75% { transform: translateX(-3px); }
+}

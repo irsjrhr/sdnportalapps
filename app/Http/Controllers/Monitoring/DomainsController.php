@@ -47,8 +47,19 @@ class DomainsController extends Controller
             'metrics' => $res['data']['metrics'] ?? [
                 'totalDomains' => 0,
                 'validSslCount' => 0,
+                'expiringSslCount' => 0,
+                'expiredSslCount' => 0,
                 'minSslDaysLeft' => 0,
                 'onlineCount' => 0,
+                'degradedCount' => 0,
+                'offlineCount' => 0,
+                'avgLatencyMs' => 0,
+                'wafEnabledCount' => 0,
+            ],
+            'charts' => $res['data']['charts'] ?? [
+                'latencyByDomain' => [],
+                'sslStatusBreakdown' => [],
+                'nodeStatusBreakdown' => [],
             ],
             'dbError' => ($res['success'] ?? false) ? null : ($res['message'] ?? 'Gagal memuat data domain monitoring.'),
         ]);
@@ -181,6 +192,21 @@ class DomainsController extends Controller
             $res = MonitoringDomainFacade::execute('ping', ['id' => $id]);
 
             return $this->crudResponse($request, $res, 'monitoring.domains', 'Gagal melakukan ping domain.');
+        } catch (Throwable $e) {
+            return $this->crudResponse($request, ['success' => false, 'message' => $e->getMessage()], 'monitoring.domains', $e->getMessage());
+        }
+    }
+
+    /**
+     * Mengambil data WHOIS / RDAP domain secara live dan menyimpan snapshot ke database.
+     * @route POST /monitoring/api-data/domains/{id}/whois (monitoring.domains.whois)
+     */
+    public function whois(Request $request, int $id): RedirectResponse|JsonResponse
+    {
+        try {
+            $res = MonitoringDomainFacade::execute('whois_lookup', ['id' => $id]);
+
+            return $this->crudResponse($request, $res, 'monitoring.domains', 'Gagal mengambil data WHOIS domain.');
         } catch (Throwable $e) {
             return $this->crudResponse($request, ['success' => false, 'message' => $e->getMessage()], 'monitoring.domains', $e->getMessage());
         }

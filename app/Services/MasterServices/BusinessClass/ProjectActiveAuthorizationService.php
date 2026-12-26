@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Services\MasterServices\BusinessClass;
 
-use App\Models\User;
-use App\Models\WorkspaceProject;
-use App\Models\WorkspaceProjectModule;
-use App\Models\WorkspaceProjectRole;
+use App\Models\Master\User;
+use App\Models\Workspace\WorkspaceProject;
+use App\Models\Workspace\WorkspaceProjectModule;
+use App\Models\Workspace\WorkspaceProjectRole;
 use App\Services\Core\Pattern\BaseBusinessService;
 use App\Services\Core\Pattern\ResponseContract;
 use App\Services\WorkspaceServices\ProjectAuthorizationService;
@@ -53,7 +53,7 @@ class ProjectActiveAuthorizationService extends BaseBusinessService
             $perPage = 15;
         }
 
-        $conn = DB::connection('db_sdnprojectmanagement');
+        $conn = DB::connection('pqsql-dbsdnprojectmanagement');
 
         $baseQuery = $conn->table('workspace_project_model_has_role as pmhr')
             ->join('workspace_projects as p', 'p.id', '=', 'pmhr.project_id')

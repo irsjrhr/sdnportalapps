@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Workspace\Documentation;
 
 use App\Http\Controllers\Controller;
-use App\Models\WorkspaceDocument;
+use App\Models\Workspace\WorkspaceDocument;
 use App\Services\WorkspaceServices\FaceCade\DocumentFacade;
 use App\Services\WorkspaceServices\ProjectAuthorizationService;
 use Illuminate\Http\JsonResponse;
@@ -69,7 +69,7 @@ class TrackingVersionController extends Controller
     public function bumpVersion(Request $request): RedirectResponse|JsonResponse
     {
         $validated = $request->validate([
-            'document_id' => 'required|integer|exists:db_sdnprojectmanagement.workspace_documents,id',
+            'document_id' => 'required|integer|exists:pqsql-dbsdnprojectmanagement.workspace_documents,id',
             'bump_type' => 'nullable|in:major,minor,patch',
             'version' => 'nullable|string|max:30',
             'changelog' => 'nullable|string|max:2000',

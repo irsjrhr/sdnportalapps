@@ -3,11 +3,11 @@
 namespace App\Http\Controllers\Workspace;
 
 use App\Http\Controllers\Controller;
-use App\Models\User;
-use App\Models\WorkspaceDocument;
-use App\Models\WorkspaceProject;
-use App\Models\WorkspaceProjectRole;
-use App\Models\WorkspaceTask;
+use App\Models\Master\User;
+use App\Models\Workspace\WorkspaceDocument;
+use App\Models\Workspace\WorkspaceProject;
+use App\Models\Workspace\WorkspaceProjectRole;
+use App\Models\Workspace\WorkspaceTask;
 use App\Services\WorkspaceServices\BusinessClass\CmsService;
 use App\Services\WorkspaceServices\ProjectAuthorizationService;
 use App\Services\WorkspaceServices\FaceCade\BoardFacade;
@@ -454,7 +454,7 @@ class KanbanTaskController extends Controller
     public function syncGithubStream(Request $request): RedirectResponse|JsonResponse
     {
         $validated = $request->validate([
-            'project_id' => 'required|integer|exists:db_sdnprojectmanagement.workspace_projects,id',
+            'project_id' => 'required|integer|exists:pqsql-dbsdnprojectmanagement.workspace_projects,id',
             'branch' => 'nullable|string|max:80',
         ]);
 
@@ -472,7 +472,7 @@ class KanbanTaskController extends Controller
     public function saveGithubConfig(Request $request): RedirectResponse|JsonResponse
     {
         $validated = $request->validate([
-            'project_id' => 'required|integer|exists:db_sdnprojectmanagement.workspace_projects,id',
+            'project_id' => 'required|integer|exists:pqsql-dbsdnprojectmanagement.workspace_projects,id',
             'repository' => 'required|string|max:255',
             'default_branch' => 'nullable|string|max:80',
             'access_token' => 'nullable|string|max:255',
@@ -492,13 +492,13 @@ class KanbanTaskController extends Controller
     public function store(Request $request): RedirectResponse|JsonResponse
     {
         $validated = $request->validate([
-            'project_id' => 'required|integer|exists:db_sdnprojectmanagement.workspace_projects,id',
-            'task_code' => 'nullable|string|max:50|unique:db_sdnprojectmanagement.workspace_project_tasks,task_code',
+            'project_id' => 'required|integer|exists:pqsql-dbsdnprojectmanagement.workspace_projects,id',
+            'task_code' => 'nullable|string|max:50|unique:pqsql-dbsdnprojectmanagement.workspace_project_tasks,task_code',
             'title' => 'required|string|max:200',
             'description' => 'nullable|string',
             'status' => 'required|in:todo,in-progress,review,completed',
             'priority' => 'required|in:Urgent,High,Medium,Normal',
-            'assignee_id' => 'nullable|integer|exists:db_sdnprojectmanagement.users,id',
+            'assignee_id' => 'nullable|integer|exists:pqsql-dbsdnprojectmanagement.users,id',
             'estimate_hours' => 'nullable|numeric|min:0',
             'start_date' => 'nullable|date',
             'due_date' => 'nullable|date',
@@ -518,13 +518,13 @@ class KanbanTaskController extends Controller
     public function update(Request $request, WorkspaceTask $task): RedirectResponse|JsonResponse
     {
         $validated = $request->validate([
-            'project_id' => 'required|integer|exists:db_sdnprojectmanagement.workspace_projects,id',
+            'project_id' => 'required|integer|exists:pqsql-dbsdnprojectmanagement.workspace_projects,id',
             'title' => 'required|string|max:200',
             'description' => 'nullable|string',
             'status' => 'required|in:todo,in-progress,review,completed',
             'priority' => 'required|in:Urgent,High,Medium,Normal',
             'progress' => 'nullable|integer|min:0|max:100',
-            'assignee_id' => 'nullable|integer|exists:db_sdnprojectmanagement.users,id',
+            'assignee_id' => 'nullable|integer|exists:pqsql-dbsdnprojectmanagement.users,id',
             'estimate_hours' => 'nullable|numeric|min:0',
             'start_date' => 'nullable|date',
             'due_date' => 'nullable|date',
@@ -645,7 +645,7 @@ class KanbanTaskController extends Controller
     public function storeDocument(Request $request): RedirectResponse|JsonResponse
     {
         $validated = $request->validate([
-            'project_id' => 'nullable|integer|exists:db_sdnprojectmanagement.workspace_projects,id',
+            'project_id' => 'nullable|integer|exists:pqsql-dbsdnprojectmanagement.workspace_projects,id',
             'doc_type' => 'required|in:brd,fsd,prd,erd,blueprint,assets,other',
             'title' => 'required|string|max:200',
             'latest_version' => 'nullable|string|max:30',

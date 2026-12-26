@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Services\WorkspaceServices\BusinessClass;
 
-use App\Models\WorkspaceCmsTemplate;
-use App\Models\WorkspaceDocument;
-use App\Models\WorkspaceDocumentTemplate;
-use App\Models\WorkspaceDocumentType;
-use App\Models\WorkspaceDocumentVersion;
-use App\Models\WorkspaceProject;
+use App\Models\Workspace\WorkspaceCmsTemplate;
+use App\Models\Workspace\WorkspaceDocument;
+use App\Models\Workspace\WorkspaceDocumentTemplate;
+use App\Models\Workspace\WorkspaceDocumentType;
+use App\Models\Workspace\WorkspaceDocumentVersion;
+use App\Models\Workspace\WorkspaceProject;
 use App\Services\Core\Pattern\BaseBusinessService;
 use App\Services\Core\Pattern\ResponseContract;
 use App\Services\WorkspaceServices\ProjectAuthorizationService;
@@ -36,7 +36,7 @@ class DocumentService extends BaseBusinessService
     public static function hasDocumentFileColumns(): bool
     {
         if (self::$hasFileColumns === null) {
-            self::$hasFileColumns = Schema::connection('db_sdnprojectmanagement')
+            self::$hasFileColumns = Schema::connection('pqsql-dbsdnprojectmanagement')
                 ->hasColumns('workspace_documents', ['filename', 'file_path', 'size_bytes', 'size_label']);
         }
 
@@ -49,7 +49,7 @@ class DocumentService extends BaseBusinessService
     public static function hasDocumentCmsColumns(): bool
     {
         if (self::$hasCmsColumns === null) {
-            self::$hasCmsColumns = Schema::connection('db_sdnprojectmanagement')
+            self::$hasCmsColumns = Schema::connection('pqsql-dbsdnprojectmanagement')
                 ->hasColumns('workspace_documents', ['content_mode', 'content_body']);
         }
 
@@ -62,7 +62,7 @@ class DocumentService extends BaseBusinessService
     public static function hasDocumentTemplateTable(): bool
     {
         if (self::$hasTemplateTable === null) {
-            self::$hasTemplateTable = Schema::connection('db_sdnprojectmanagement')
+            self::$hasTemplateTable = Schema::connection('pqsql-dbsdnprojectmanagement')
                 ->hasTable('workspace_documents_template');
         }
 
@@ -75,7 +75,7 @@ class DocumentService extends BaseBusinessService
     public static function hasMasterDocTypeTable(): bool
     {
         if (self::$hasMasterDocTypeTable === null) {
-            self::$hasMasterDocTypeTable = Schema::connection('db_sdnprojectmanagement')
+            self::$hasMasterDocTypeTable = Schema::connection('pqsql-dbsdnprojectmanagement')
                 ->hasTable('workspace_document_type');
         }
 
@@ -88,7 +88,7 @@ class DocumentService extends BaseBusinessService
     public static function hasCmsTemplateTables(): bool
     {
         if (self::$hasCmsTemplateTables === null) {
-            $schema = Schema::connection('db_sdnprojectmanagement');
+            $schema = Schema::connection('pqsql-dbsdnprojectmanagement');
             self::$hasCmsTemplateTables = self::hasMasterDocTypeTable()
                 && $schema->hasTable('workspace_cms_templates')
                 && $schema->hasTable('workspace_documenttype_has_template');
@@ -106,7 +106,7 @@ class DocumentService extends BaseBusinessService
             if (! self::hasMasterDocTypeTable()) {
                 self::$isDocTypeNumericFk = false;
             } else {
-                $colType = Schema::connection('db_sdnprojectmanagement')
+                $colType = Schema::connection('pqsql-dbsdnprojectmanagement')
                     ->getColumnType('workspace_documents', 'doc_type');
                 self::$isDocTypeNumericFk = in_array(
                     strtolower((string) $colType),
@@ -277,7 +277,7 @@ class DocumentService extends BaseBusinessService
         });
 
         if (DocumentCommentService::hasCommentsTable() && $allProjectDocs->isNotEmpty()) {
-            $commentCounts = \App\Models\WorkspaceDocumentComment::where('target_type', \App\Models\WorkspaceDocumentComment::TARGET_DOCUMENT)
+            $commentCounts = \App\Models\Workspace\WorkspaceDocumentComment::where('target_type', \App\Models\Workspace\WorkspaceDocumentComment::TARGET_DOCUMENT)
                 ->whereIn('target_id', $allProjectDocs->pluck('id')->all())
                 ->selectRaw('target_id, COUNT(*) as total')
                 ->groupBy('target_id')

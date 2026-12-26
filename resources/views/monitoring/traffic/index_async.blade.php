@@ -4,23 +4,53 @@
 
 <div class="row g-3 mb-4">
     <div class="col-6 col-xl-3">
-        <div class="card border-0 shadow-sm rounded-4 p-3 bg-white"><span class="fs-8 fw-bold text-uppercase text-muted">HTTP 2xx Success</span>
-            <h3 class="h4 fw-extrabold text-success mb-0">{{ number_format((float) ($metrics['avg2xxPct'] ?? 100), 2) }}%</h3>
+        <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+            <span class="fs-8 fw-bold text-uppercase text-muted">HTTP 2xx Success</span>
+            <h3 class="h4 fw-extrabold text-success my-1">{{ number_format((float) ($metrics['avg2xxPct'] ?? 100), 2) }}%</h3>
+            <span class="fs-8 text-muted">Total Endpoints: <strong>{{ (int) ($metrics['totalEndpoints'] ?? 0) }}</strong></span>
         </div>
     </div>
     <div class="col-6 col-xl-3">
-        <div class="card border-0 shadow-sm rounded-4 p-3 bg-white"><span class="fs-8 fw-bold text-uppercase text-muted">HTTP 4xx Client Err</span>
-            <h3 class="h4 fw-extrabold text-warning mb-0">{{ number_format((float) ($metrics['avg4xxPct'] ?? 0), 2) }}%</h3>
+        <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+            <span class="fs-8 fw-bold text-uppercase text-muted">HTTP 4xx Client Err</span>
+            <h3 class="h4 fw-extrabold text-warning my-1">{{ number_format((float) ($metrics['avg4xxPct'] ?? 0), 2) }}%</h3>
+            <span class="fs-8 text-muted">Total Req (24h): <strong>{{ number_format((int) ($metrics['totalRequests24h'] ?? 0)) }}</strong></span>
         </div>
     </div>
     <div class="col-6 col-xl-3">
-        <div class="card border-0 shadow-sm rounded-4 p-3 bg-white"><span class="fs-8 fw-bold text-uppercase text-muted">HTTP 5xx Server Err</span>
-            <h3 class="h4 fw-extrabold text-danger mb-0">{{ number_format((float) ($metrics['avg5xxPct'] ?? 0), 2) }}%</h3>
+        <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+            <span class="fs-8 fw-bold text-uppercase text-muted">HTTP 5xx Server Err</span>
+            <h3 class="h4 fw-extrabold text-danger my-1">{{ number_format((float) ($metrics['avg5xxPct'] ?? 0), 2) }}%</h3>
+            <span class="fs-8 text-muted">Avg Latency: <strong>{{ (int) ($metrics['avgLatencyMs'] ?? 0) }} ms</strong></span>
         </div>
     </div>
     <div class="col-6 col-xl-3">
-        <div class="card border-0 shadow-sm rounded-4 p-3 bg-white"><span class="fs-8 fw-bold text-uppercase text-muted">Bandwidth (24h)</span>
-            <h3 class="h4 fw-extrabold text-primary mb-0">{{ number_format((float) ($metrics['bandwidthGb24h'] ?? 0), 2) }} GB / 24h</h3>
+        <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+            <span class="fs-8 fw-bold text-uppercase text-muted">Bandwidth (24h)</span>
+            <h3 class="h4 fw-extrabold text-primary my-1">{{ number_format((float) ($metrics['bandwidthGb24h'] ?? 0), 2) }} GB</h3>
+            <span class="fs-8 text-muted">Akumulasi trafik 24 jam</span>
+        </div>
+    </div>
+</div>
+
+{{-- GRAFIK STATISTIK TRAFFIC & ENDPOINT --}}
+<div class="row g-3 mb-4">
+    <div class="col-12 col-lg-5">
+        <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+            <h6 class="fw-bold fs-7 text-dark mb-2"><i class="fa-solid fa-chart-column text-primary me-2"></i>Top Endpoints by Requests (24h)</h6>
+            <div style="position: relative; height: 240px; width: 100%;"><canvas id="trfRequestsChart"></canvas></div>
+        </div>
+    </div>
+    <div class="col-12 col-lg-4">
+        <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+            <h6 class="fw-bold fs-7 text-dark mb-2"><i class="fa-solid fa-gauge-high text-warning me-2"></i>Top Endpoints by Latency (ms)</h6>
+            <div style="position: relative; height: 240px; width: 100%;"><canvas id="trfLatencyChart"></canvas></div>
+        </div>
+    </div>
+    <div class="col-12 col-lg-3">
+        <div class="card border-0 shadow-sm rounded-4 p-3 bg-white h-100">
+            <h6 class="fw-bold fs-7 text-dark mb-2"><i class="fa-solid fa-chart-pie text-success me-2"></i>Distribusi Status HTTP</h6>
+            <div style="position: relative; height: 240px; width: 100%;"><canvas id="trfStatusChart"></canvas></div>
         </div>
     </div>
 </div>
@@ -121,3 +151,75 @@
         </table>
     </div>
 </div>
+
+<script>
+(function () {
+    const reqData = @json($charts['topByRequests'] ?? []);
+    const latData = @json($charts['topByLatency'] ?? []);
+    const statusData = @json($charts['statusDistribution'] ?? []);
+
+    function renderTrafficCharts() {
+        if (typeof Chart === 'undefined') return;
+        window.__trafficCharts = window.__trafficCharts || {};
+        ['req', 'lat', 'status'].forEach(k => {
+            if (window.__trafficCharts[k]) {
+                try { window.__trafficCharts[k].destroy(); } catch (e) {}
+                window.__trafficCharts[k] = null;
+            }
+        });
+
+        const elReq = document.getElementById('trfRequestsChart');
+        if (elReq) {
+            Chart.getChart(elReq)?.destroy();
+            window.__trafficCharts.req = new Chart(elReq, {
+                type: 'bar',
+                data: {
+                    labels: reqData.map(r => r.label),
+                    datasets: [{ label: 'Requests (24h)', data: reqData.map(r => Number(r.requests_24h || 0)), backgroundColor: '#2563eb', borderRadius: 6 }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false, animation: false,
+                    plugins: { legend: { display: false } },
+                    scales: { x: { ticks: { maxRotation: 30, minRotation: 0 } }, y: { beginAtZero: true } }
+                }
+            });
+        }
+
+        const elLat = document.getElementById('trfLatencyChart');
+        if (elLat) {
+            Chart.getChart(elLat)?.destroy();
+            window.__trafficCharts.lat = new Chart(elLat, {
+                type: 'bar',
+                data: {
+                    labels: latData.map(r => r.label),
+                    datasets: [{ label: 'Latency (ms)', data: latData.map(r => Number(r.avg_latency_ms || 0)), backgroundColor: '#f59e0b', borderRadius: 6 }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false, animation: false,
+                    plugins: { legend: { display: false } },
+                    scales: { x: { ticks: { maxRotation: 30, minRotation: 0 } }, y: { beginAtZero: true, title: { display: true, text: 'ms' } } }
+                }
+            });
+        }
+
+        const elSt = document.getElementById('trfStatusChart');
+        if (elSt) {
+            Chart.getChart(elSt)?.destroy();
+            window.__trafficCharts.status = new Chart(elSt, {
+                type: 'doughnut',
+                data: {
+                    labels: statusData.map(s => s.label),
+                    datasets: [{ data: statusData.map(s => Number(s.total || 0)), backgroundColor: ['#10b981', '#f59e0b', '#ef4444'] }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, animation: false, plugins: { legend: { position: 'bottom' } } }
+            });
+        }
+    }
+
+    if (typeof requestAnimationFrame === 'function') {
+        requestAnimationFrame(renderTrafficCharts);
+    } else {
+        setTimeout(renderTrafficCharts, 30);
+    }
+})();
+</script>

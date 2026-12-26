@@ -5,15 +5,21 @@
 - **DILARANG Operasi Git Otomatis**: Agent **TIDAK BOLEH** menjalankan operasi Git (`git init`, `git add`, `git commit`, `git push`, `git pull`, `git merge`, `git rebase`, `git reset`, `git checkout`, `git remote`, dll.) secara otomatis setelah membuat atau mengubah kode. Operasi Git **HANYA** boleh dijalankan apabila user secara eksplisit memerintahkannya.
 - **Pesan Commit**: Jika diminta melakukan commit, gunakan format konvensional berbahasa Indonesia (misal: `feat:`, `fix:`, `refactor:`, `docs:`, `chore:`).
 
-## 2. Arsitektur Modular Controller & View
-Setiap modul memiliki folder controller dan folder view tersendiri, dengan **1 controller per menu**:
-- **Controller**: `app/Http/Controllers/{Module}/{Menu}Controller.php` (atau `Workspace/Documentation/{Menu}Controller.php` untuk sub-modul dokumentasi), minimal memiliki method `index()`. Pada setiap Controller, method **VIEW / CLIENT FE** (`index`, `indexAsync`, `create`, dll.) dan method **SERVICE / SERVER BE** (`store`, `update`, `destroy`, dll.) **WAJIB** dipisahkan secara visual dengan komentar blocking `// +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++`. Setiap method Controller yang memiliki route URL **WAJIB** menyertakan anotasi `@route <HTTP_METHOD> <URL> (<route.name>)` di dalam blok PHPDoc-nya.
+## 2. Arsitektur Modular Controller, Model, Observer & View
+Setiap modul memiliki folder controller, model, observer, service, dan view tersendiri, dengan **1 controller per menu**:
+- **Controller**: `app/Http/Controllers/{Module}/{Menu}Controller.php` (`Auth`, `BarcodeWarehouse`, `Master`, `Monitoring`, `Setting`, `Workspace`, `Workspace\Documentation`), minimal memiliki method `index()`. Pada setiap Controller, method **VIEW / CLIENT FE** (`index`, `indexAsync`, `create`, dll.) dan method **SERVICE / SERVER BE** (`store`, `update`, `destroy`, dll.) **WAJIB** dipisahkan secara visual dengan komentar blocking `// +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++`. Setiap method Controller yang memiliki route URL **WAJIB** menyertakan anotasi `@route <HTTP_METHOD> <URL> (<route.name>)` di dalam blok PHPDoc-nya.
+- **Model & Observer**: Dikelompokkan per konteks domain di `app/Models/{Master,Logging,Monitoring,Workspace}/` dan `app/Observers/{Master,Monitoring,Workspace}/` (dengan `BaseAuditObserver` di `app/Observers/`), serta `Relation::morphMap(['App\Models\User' => \App\Models\Master\User::class])` pada `AppServiceProvider::boot()`.
+- **Exports & Support**: Dikelompokkan di `app/Exports/Monitoring/` dan `app/Support/Database/` (`SqlServerScriptRunner`, `PostgresScriptRunner`).
 - **View**: `resources/views/{module}/{menu}/index.blade.php` (dan partial bersama pada `resources/views/{module}/partials/` atau `resources/views/layouts/partials/`).
 - **Routing**: Seluruh route aplikasi berada di `routes/web.php` dalam grup `middleware('auth')` dengan penamaan konsisten (`{module}.{menu}`), sedangkan route autentikasi berada di `routes/auth.php`.
 
 ## 3. Database & Larangan Migrasi Sepihak
 - **DILARANG** menjalankan `php artisan migrate`, `migrate:fresh`, `db:seed`, atau operasi perubahan skema database secara otomatis tanpa instruksi eksplisit dari user.
-- Database utama aplikasi adalah **`db_sdnprojectmanagement`** (koneksi `db_sdnprojectmanagement` pada `config/database.php`) yang digunakan baik untuk tabel bisnis aplikasi maupun tabel autentikasi (`users`) dan autorisasi (`roles`, `permissions`, `model_has_roles`, `model_has_permissions`, `role_has_permissions`).
+- Koneksi aktif default aplikasi saat ini diarahkan ke PostgreSQL **`pqsql-dbsdnprojectmanagement`** (`driver: pgsql`, `PGSQL_DB_*`, `PGSQL_SDNPROJECTMANAGEMENT_DB_DATABASE`), sedangkan koneksi SQL Server **`db_sdnprojectmanagement`** (`driver: sqlsrv`, `SQLSRV_DB_*`) tetap tersedia dan terisolasi untuk skrip/migration/seeder `sql_server`.
+- **Struktur Skrip SQL, Migration & Seeder**:
+  - Skrip mentah SQL Server tersimpan di `database/sql/sql_server/` (52 file `.sql`) dan PostgreSQL di `database/sql/sql_postgree/` (27 DDL + 25 Seed).
+  - Migration & Seeder SQL Server tersimpan di `database/migrations/sql_server/` (27 file) dan `database/seeders/sql_server/` (25 seeder + `SqlServerDatabaseSeeder`), seluruhnya di-pin ke koneksi `'db_sdnprojectmanagement'` melalui `App\Support\Database\SqlServerScriptRunner`.
+  - Migration & Seeder PostgreSQL tersimpan di `database/migrations/sql_postgree/` (27 file) dan `database/seeders/sql_postgree/` (25 seeder + `SqlPostgreeDatabaseSeeder`), seluruhnya di-pin ke koneksi `'pqsql-dbsdnprojectmanagement'` melalui `App\Support\Database\PostgresScriptRunner`.
 
 ## 4. Template UI, Async Table & Frontend
 - Halaman login dan pemulihan password wajib menggunakan template **Enterprise 2-Column Split Curtain** bawaan `SDN_MockupProjectKanban` (`resources/views/auth/{login,forgot-password,otp,reset-password}.blade.php` + `public/assets/js/auth.js` + `public/assets/css/styles.css`).

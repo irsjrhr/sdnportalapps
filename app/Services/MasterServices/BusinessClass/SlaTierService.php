@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\MasterServices\BusinessClass;
 
-use App\Models\WorkspaceSlaTier;
+use App\Models\Workspace\WorkspaceSlaTier;
 use App\Services\Core\Pattern\BaseBusinessService;
 use App\Services\Core\Pattern\ResponseContract;
 use App\Traits\Auditable;
@@ -19,7 +19,7 @@ class SlaTierService extends BaseBusinessService
      */
     public function get_data(): array
     {
-        if (! Schema::connection('db_sdnprojectmanagement')->hasTable('workspace_sla_tiers')) {
+        if (! Schema::connection('pqsql-dbsdnprojectmanagement')->hasTable('workspace_sla_tiers')) {
             return ResponseContract::bad_request('Tabel workspace_sla_tiers belum tersedia di database.');
         }
 

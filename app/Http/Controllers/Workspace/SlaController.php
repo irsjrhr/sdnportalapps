@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Workspace;
 
 use App\Http\Controllers\Controller;
-use App\Models\WorkspaceSlaPolicy;
+use App\Models\Workspace\WorkspaceSlaPolicy;
 use App\Services\WorkspaceServices\FaceCade\SlaFacade;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -76,8 +76,8 @@ class SlaController extends Controller
     {
         try {
             $validated = $request->validate([
-                'project_id' => 'required|integer|exists:db_sdnprojectmanagement.workspace_projects,id',
-                'sla_tier_id' => 'required|integer|exists:db_sdnprojectmanagement.workspace_sla_tiers,id',
+                'project_id' => 'required|integer|exists:pqsql-dbsdnprojectmanagement.workspace_projects,id',
+                'sla_tier_id' => 'required|integer|exists:pqsql-dbsdnprojectmanagement.workspace_sla_tiers,id',
                 'target_hours' => 'required|integer|min:1|max:8760',
                 'at_risk_threshold_hours' => 'required|integer|min:1|max:720',
                 'target_compliance_pct' => 'required|numeric|min:1|max:100',
@@ -101,8 +101,8 @@ class SlaController extends Controller
     {
         try {
             $validated = $request->validate([
-                'project_id' => 'required|integer|exists:db_sdnprojectmanagement.workspace_projects,id',
-                'sla_tier_id' => 'required|integer|exists:db_sdnprojectmanagement.workspace_sla_tiers,id',
+                'project_id' => 'required|integer|exists:pqsql-dbsdnprojectmanagement.workspace_projects,id',
+                'sla_tier_id' => 'required|integer|exists:pqsql-dbsdnprojectmanagement.workspace_sla_tiers,id',
                 'target_hours' => 'required|integer|min:1|max:8760',
                 'at_risk_threshold_hours' => 'required|integer|min:1|max:720',
                 'target_compliance_pct' => 'required|numeric|min:1|max:100',

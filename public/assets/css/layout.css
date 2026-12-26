@@ -246,17 +246,44 @@
 /* -------------------------------------------------------------------------- */
 /* 4. RESPONSIVE SIDEBAR BREAKPOINTS                                          */
 /* -------------------------------------------------------------------------- */
-@media (max-width: 991px) {
+.sidebar-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    backdrop-filter: blur(2px);
+    z-index: 1035;
+}
+
+.sidebar-backdrop.show {
+    display: block;
+}
+
+@media (max-width: 991.98px) {
+    .sidebar-rail {
+        transition: transform 0.25s ease;
+    }
+
     .sidebar {
         position: fixed;
         left: 64px;
         top: 0;
-        transform: translateX(-100%);
-        box-shadow: 10px 0 25px rgba(0, 0, 0, 0.1);
+        height: 100dvh;
+        width: 250px;
+        min-width: 250px;
+        transform: translateX(calc(-100% - 64px));
+        visibility: hidden;
+        pointer-events: none;
+        box-shadow: 10px 0 28px rgba(15, 23, 42, 0.16);
+        transition: transform 0.25s ease, visibility 0.25s ease;
     }
+
     .sidebar.show {
         transform: translateX(0);
+        visibility: visible;
+        pointer-events: auto;
     }
+
     .border-start-md {
         border-left: none !important;
         border-top: 1px solid var(--border-color);
@@ -264,22 +291,36 @@
     }
 }
 
-@media (max-width: 576px) {
+@media (max-width: 575.98px) {
     .sidebar-rail {
         position: fixed;
         left: 0;
         top: 0;
+        height: 100dvh;
         transform: translateX(-100%);
+        visibility: hidden;
+        pointer-events: none;
     }
+
     .sidebar-rail.show {
         transform: translateX(0);
+        visibility: visible;
+        pointer-events: auto;
     }
+
     .sidebar {
-        left: 0;
+        left: 64px;
+        width: calc(100vw - 64px);
+        min-width: 0;
+        max-width: 280px;
     }
 }
 
 @media (min-width: 992px) {
+    .sidebar-backdrop {
+        display: none !important;
+    }
+
     .border-start-md {
         border-left: 1px solid var(--border-color) !important;
     }
