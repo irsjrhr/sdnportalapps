@@ -7,7 +7,7 @@
 @section('title', 'Manage Data Scan — Cardstock')
 
 @push('styles')
-<link rel="stylesheet" href="{{ asset('assets/css/warehouse.css') }}">
+<link rel="stylesheet" href="{{ asset('assets/css/warehouse.css') }}?v={{ filemtime(public_path('assets/css/warehouse.css')) }}">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 @endpush
 
@@ -46,10 +46,10 @@
     </div>
 </section>
 
-<div class="view-wrapper flex-grow-1 p-4 bg-main">
+<div class="view-wrapper flex-grow-1 p-3 p-md-4 bg-main">
     <div class="filter-control-card mb-4 p-3 p-md-4">
         <div class="row g-3 align-items-end">
-            <div class="col-12 col-lg-3">
+            <div class="col-12 col-md-6 col-xl-4">
                 <label class="form-label fs-9 fw-bold text-uppercase text-muted mb-1">Pencarian Cepat</label>
                 <div class="input-group input-group-sm">
                     <span class="input-group-text bg-light border-end-0"><i class="fa-solid fa-search text-muted"></i></span>
@@ -58,7 +58,7 @@
                 </div>
             </div>
 
-            <div class="col-6 col-sm-6 col-lg-3">
+            <div class="col-12 col-md-6 col-xl-3">
                 <label class="form-label fs-9 fw-bold text-uppercase text-muted mb-1">Filter Cabang</label>
                 <select id="filterBranchSelect" class="form-select form-select-sm" onchange="renderStaticScans()">
                     <option value="">Semua Cabang</option>
@@ -68,7 +68,7 @@
                 </select>
             </div>
 
-            <div class="col-6 col-sm-6 col-lg-3">
+            <div class="col-12 col-md-6 col-xl-3">
                 <label class="form-label fs-9 fw-bold text-uppercase text-muted mb-1">Filter Tanggal (Calendar)</label>
                 <div class="input-group input-group-sm">
                     <span class="input-group-text bg-light border-end-0 text-primary"><i class="fa-regular fa-calendar-days"></i></span>
@@ -80,19 +80,13 @@
                 </div>
             </div>
 
-            <div class="col-6 col-sm-6 col-lg-2">
+            <div class="col-12 col-md-6 col-xl-2">
                 <label class="form-label fs-9 fw-bold text-uppercase text-muted mb-1">Tipe Scan</label>
                 <select id="filterTypeSelect" class="form-select form-select-sm" onchange="renderStaticScans()">
                     <option value="">Semua (IN & OUT)</option>
                     <option value="IN">Barang Masuk (IN)</option>
                     <option value="OUT">Barang Keluar (OUT)</option>
                 </select>
-            </div>
-
-            <div class="col-6 col-sm-6 col-lg-1 text-end">
-                <button type="button" class="btn btn-sm btn-outline-secondary w-100 fw-semibold" onclick="resetFilters()" title="Reset Semua Filter">
-                    <i class="fa-solid fa-rotate-left"></i>
-                </button>
             </div>
         </div>
 
@@ -121,6 +115,9 @@
                 <button type="button" class="date-preset-btn" onclick="applyDatePreset(this, 'today')">Hari Ini</button>
                 <button type="button" class="date-preset-btn" onclick="applyDatePreset(this, 'yesterday')">Kemarin</button>
                 <button type="button" class="date-preset-btn" onclick="applyDatePreset(this, '7days')">7 Hari</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-2.5 py-1 fs-9 fw-semibold ms-1" onclick="resetFilters()" title="Reset Semua Filter">
+                    <i class="fa-solid fa-rotate-left me-1"></i> Reset
+                </button>
             </div>
         </div>
     </div>
@@ -145,6 +142,7 @@ document.addEventListener('DOMContentLoaded', function () {
             dateFormat: 'Y-m-d',
             altInput: true,
             altFormat: 'd M Y',
+            altInputClass: 'form-control form-control-sm border-start-0 bg-white cursor-pointer',
             allowInput: false,
             onChange: function (selectedDates) {
                 if (selectedDates.length === 1) {

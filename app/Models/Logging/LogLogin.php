@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Models\Logging;
 
 
-use App\Models\Master\User;
+use App\Models\Rbac\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 

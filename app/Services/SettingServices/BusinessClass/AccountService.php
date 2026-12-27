@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Services\SettingServices\BusinessClass;
 
 use App\Models\Logging\LogLogin;
-use App\Models\Master\User;
+use App\Models\Rbac\User;
 use App\Models\Setting\SettingsUserProfile;
 use App\Services\Core\Pattern\BaseBusinessService;
 use App\Services\Core\Pattern\ResponseContract;

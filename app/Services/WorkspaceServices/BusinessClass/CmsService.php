@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\WorkspaceServices\BusinessClass;
 
-use App\Models\Master\User;
+use App\Models\Rbac\User;
 use App\Models\Workspace\WorkspaceCmsTemplate;
 use App\Models\Workspace\WorkspaceDocument;
 use App\Models\Workspace\WorkspaceDocumentTemplate;

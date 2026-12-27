@@ -8,7 +8,7 @@
 
 | App / Modul | Prefix Route | Deskripsi & Fitur Utama |
 | :--- | :--- | :--- |
-| **Entry Hub** | `/entry` | Pintu masuk utama setelah login (bebas autorisasi modul, hanya `auth`). Menampilkan kartu aplikasi & *quick-links* yang difilter otomatis sesuai hak akses user. |
+| **Entry Hub & App Entry Points** | `/entry`, `/master`, `/workspace`, `/cardstock`, `/monitoring`, `/setting` | Pintu masuk utama setelah login (`/entry`, bebas autorisasi modul, hanya `auth`) serta **App Entry Point** kanonis per App yang merender section & kartu modul sesuai permission `.view` yang dimiliki user via `AppLandingResolver::catalog()` (auto-hide section kosong & 403 bila 0 modul diizinkan). |
 | **Workspace** | `/workspace/*` | Manajemen portofolio proyek & sprint: **Kanban Project** (5 tab async), **Kanban Task** (11 section tab: Board, List, Portofolio Dashboard, Sprint Analytics, Timeline, Documentation, Teams, Whiteboard, Setting, GitHub Stream, Overview), **Calendar & Timeline** (Gantt & Unified Scheduler), **Teams**, **Master SLA Tier**, **Whiteboard**, **Messages**, dan **Documentation Suite & Unified CMS Studio** (`BRD`, `FSD`, `PRD`, `ERD`, `Blueprints`, `Tracking Version`, `Document Templates`, `Comments`). |
 | **Master Enterprise** | `/master/*` | Pusat tata kelola **Global RBAC** (`App → Module → Permission`, `Role`, `Users`, `Active Authorization Matrix`), **Master Workspace** (`SLA Tier` & dropdown **Project RBAC**: `Project Role`, `Project Module`, `Project Permission`, `Project Auth Matrix`), **Master HR & Organisasi** (`Cabang` + Geo Map Leaflet, `Departemen`, `Jabatan`, `Karyawan` dengan aturan `1 User = 1 Karyawan` & `Multi-Cabang`), serta **Master Barcode** (`Items`, `Categories`). |
 | **Cardstock** | `/cardstock/*` | Terminal operasional gudang: **Quantum Barcode & Camera Scanner (IN/OUT)**, **Dashboard Inventory**, **Manage Data Scan**, dan **Log Mutasi Stok**, terhubung dengan master items/categories & RBAC `cardstock.*`. |
@@ -40,7 +40,7 @@ Controller (0-Query HTTP Interface)
   - **`SECTION BE` (`api-data`)**: endpoint mutasi (`POST`/`PUT`/`PATCH`/`DELETE`) di bawah middleware `auth`.
 
 ### 3. Mandatory Model Observer & Dual Audit Logging
-- Setiap Model domain (`app/Models/{Master,Logging,Monitoring,Setting,Workspace}/`) wajib memiliki Observer (`app/Observers/{Domain}/{Model}Observer.php`) yang terdaftar di `AppServiceProvider::boot()`.
+- Setiap Model domain (`app/Models/{Cardstock,Hr,Logging,Monitoring,Rbac,Setting,Workspace}/`) wajib memiliki Observer (`app/Observers/{Domain}/{Model}Observer.php`) yang terdaftar di `AppServiceProvider::boot()`.
 - Menggunakan trait `App\Traits\Auditable` untuk mencatat perubahan data (`old_values`, `new_values`, `transaction_id`) ke **`log_models`**, melengkapi **`log_services`** dan **`log_logins`**.
 
 ### 4. Autentikasi Hybrid & Autorisasi 2 Lapisan
@@ -75,10 +75,10 @@ sdnportalapps/
 │   ├── Console/Commands/PipelineServices/  # CLI generator & runner 3-Tier Pipeline
 │   ├── Exports/Monitoring/    # Export native XLSX (MonitoringDatabaseXlsxExport)
 │   ├── Http/Controllers/      # Controller modular per App (Auth, Cardstock, Entry, Master, Monitoring, Setting, Workspace)
-│   ├── Models/                # Model dikelompokkan per domain (Logging, Master, Monitoring, Setting, Workspace)
-│   ├── Observers/             # Mandatory Observer per domain + BaseAuditObserver
+│   ├── Models/                # Model dikelompokkan per domain data (Cardstock, Hr, Logging, Monitoring, Rbac, Setting, Workspace)
+│   ├── Observers/             # Mandatory Observer per domain (Cardstock, Hr, Monitoring, Rbac, Setting, Workspace) + BaseAuditObserver
 │   ├── Services/              # Core Pipeline + {Auth,Master,Monitoring,Setting,Workspace}Services
-│   ├── Support/Database/      # Dual-engine script runners (PostgresScriptRunner & SqlServerScriptRunner)
+│   ├── Support/               # Database runners (PostgresScriptRunner, SqlServerScriptRunner) & Navigation (AppLandingResolver)
 │   └── Traits/                # Auditable trait untuk log_models
 ├── config/                    # database.php (dual-engine), permission.php, auth.php, dll.
 ├── database/

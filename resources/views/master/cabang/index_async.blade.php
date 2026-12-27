@@ -71,8 +71,9 @@
     </table>
 </div>
 
-@if (isset($cabangs) && $cabangs->hasPages())
-    <div class="mt-3 d-flex justify-content-end">
-        {{ $cabangs->links('pagination::bootstrap-5') }}
+@if (isset($cabangs) && $cabangs instanceof \Illuminate\Pagination\LengthAwarePaginator && $cabangs->total() > 0)
+    <div class="mt-3 pt-3 border-top d-flex flex-wrap align-items-center justify-content-between gap-2 fs-8 text-muted">
+        <div>Menampilkan {{ $cabangs->firstItem() }}–{{ $cabangs->lastItem() }} dari {{ $cabangs->total() }} cabang</div>
+        <div>{{ $cabangs->links('pagination::bootstrap-5') }}</div>
     </div>
 @endif

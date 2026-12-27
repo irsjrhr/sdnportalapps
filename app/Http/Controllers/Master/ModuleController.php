@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Master;
 
 use App\Http\Controllers\Controller;
-use App\Models\Master\Module;
+use App\Models\Rbac\Module;
 use App\Services\MasterServices\FaceCade\ModuleFacade;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;

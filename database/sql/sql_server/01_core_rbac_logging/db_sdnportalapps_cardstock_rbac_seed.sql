@@ -26,10 +26,11 @@ BEGIN
     INSERT INTO dbo.module (app_id, name, slug, description, created_at, updated_at)
     SELECT @CsAppId, m.name, m.slug, m.description, @now2, @now2
     FROM (VALUES
-        (N'Scanner (IN / OUT)',  N'scanner',   N'Terminal Scanner Barcode & Kamera IN/OUT'),
-        (N'Dashboard Inventory', N'dashboard', N'Ringkasan KPI & mutasi stok per SKU'),
-        (N'Manage Data Scan',    N'scans',     N'Manajemen data hasil scan gudang per cabang'),
-        (N'Log Mutasi Stok',     N'mutations', N'Audit trail pergerakan stok gudang')
+        (N'Scanner (IN / OUT)',  N'scanner',   N'Terminal Counting Picker 3 Layar & Kamera Barcode IN/OUT'),
+        (N'Dashboard Inventory', N'dashboard', N'Report Analysis Kartu Stok, Drill-Down SKU & Export'),
+        (N'Hasil Counting',      N'scans',     N'Monitoring & Validasi Hasil Counting (Belum Submit, Siap Validasi, Terkunci)'),
+        (N'Log Mutasi Stok',     N'mutations', N'Audit trail pergerakan & koreksi kartu stok gudang'),
+        (N'Scope Akses Cabang',  N'scope',     N'Pengaturan cakupan akses seluruh cabang (HO_ALL)')
     ) AS m(name, slug, description)
     WHERE NOT EXISTS (
         SELECT 1 FROM dbo.module existing WHERE existing.app_id = @CsAppId AND existing.slug = m.slug
@@ -42,8 +43,9 @@ BEGIN
     INSERT INTO dbo.module (app_id, name, slug, description, created_at, updated_at)
     SELECT @MasterAppId, m.name, m.slug, m.description, @now2, @now2
     FROM (VALUES
-        (N'Master Barang & Barcode', N'cardstock-items',      N'Master katalog SKU barang, multi-barcode & UOM'),
-        (N'Kategori Barang',         N'cardstock-categories', N'Master kategori barang gudang')
+        (N'Master Barang & Barcode', N'cardstock-items',           N'Master katalog SKU barang, multi-barcode 1:N & UoM dinamis (L1..Ln)'),
+        (N'Kategori Kegiatan',       N'cardstock-categories',      N'Master kategori kegiatan & aturan kombinasi tipe x lokasi stok'),
+        (N'Saldo Awal Bulan',        N'cardstock-opening-balance', N'Pengelolaan saldo awal bulan per cabang/SKU/lokasi/UoM & Roll-Forward')
     ) AS m(name, slug, description)
     WHERE NOT EXISTS (
         SELECT 1 FROM dbo.module existing WHERE existing.app_id = @MasterAppId AND existing.slug = m.slug
@@ -54,25 +56,37 @@ END
 INSERT INTO dbo.permissions (name, guard_name, module_id, created_at, updated_at)
 SELECT p.perm_name, N'web', m.id, @now2, @now2
 FROM (VALUES
-    (N'cardstock', N'scanner',              N'cardstock.scanner.view'),
-    (N'cardstock', N'scanner',              N'cardstock.scanner.create'),
-    (N'cardstock', N'dashboard',            N'cardstock.dashboard.view'),
-    (N'cardstock', N'scans',                N'cardstock.scans.view'),
-    (N'cardstock', N'scans',                N'cardstock.scans.update'),
-    (N'cardstock', N'scans',                N'cardstock.scans.delete'),
-    (N'cardstock', N'scans',                N'cardstock.scans.restore'),
-    (N'cardstock', N'mutations',            N'cardstock.mutations.view'),
+    (N'cardstock', N'scanner',                   N'cardstock.scanner.view'),
+    (N'cardstock', N'scanner',                   N'cardstock.scanner.create'),
+    (N'cardstock', N'scanner',                   N'cardstock.scanner.update'),
+    (N'cardstock', N'scanner',                   N'cardstock.scanner.delete'),
+    (N'cardstock', N'scanner',                   N'cardstock.scanner.submit'),
+    (N'cardstock', N'dashboard',                 N'cardstock.dashboard.view'),
+    (N'cardstock', N'dashboard',                 N'cardstock.dashboard.export'),
+    (N'cardstock', N'scans',                     N'cardstock.scans.view'),
+    (N'cardstock', N'scans',                     N'cardstock.scans.remind'),
+    (N'cardstock', N'scans',                     N'cardstock.scans.update'),
+    (N'cardstock', N'scans',                     N'cardstock.scans.validate'),
+    (N'cardstock', N'scans',                     N'cardstock.scans.reject'),
+    (N'cardstock', N'scans',                     N'cardstock.scans.force-submit'),
+    (N'cardstock', N'scans',                     N'cardstock.scans.cancel'),
+    (N'cardstock', N'mutations',                 N'cardstock.mutations.view'),
+    (N'cardstock', N'scope',                     N'cardstock.scope.all'),
 
-    (N'master',    N'cardstock-items',      N'master.cardstock-items.view'),
-    (N'master',    N'cardstock-items',      N'master.cardstock-items.create'),
-    (N'master',    N'cardstock-items',      N'master.cardstock-items.update'),
-    (N'master',    N'cardstock-items',      N'master.cardstock-items.delete'),
-    (N'master',    N'cardstock-items',      N'master.cardstock-items.restore'),
-    (N'master',    N'cardstock-categories', N'master.cardstock-categories.view'),
-    (N'master',    N'cardstock-categories', N'master.cardstock-categories.create'),
-    (N'master',    N'cardstock-categories', N'master.cardstock-categories.update'),
-    (N'master',    N'cardstock-categories', N'master.cardstock-categories.delete'),
-    (N'master',    N'cardstock-categories', N'master.cardstock-categories.restore')
+    (N'master',    N'cardstock-items',           N'master.cardstock-items.view'),
+    (N'master',    N'cardstock-items',           N'master.cardstock-items.create'),
+    (N'master',    N'cardstock-items',           N'master.cardstock-items.update'),
+    (N'master',    N'cardstock-items',           N'master.cardstock-items.delete'),
+    (N'master',    N'cardstock-items',           N'master.cardstock-items.import'),
+    (N'master',    N'cardstock-categories',      N'master.cardstock-categories.view'),
+    (N'master',    N'cardstock-categories',      N'master.cardstock-categories.create'),
+    (N'master',    N'cardstock-categories',      N'master.cardstock-categories.update'),
+    (N'master',    N'cardstock-categories',      N'master.cardstock-categories.delete'),
+    (N'master',    N'cardstock-opening-balance', N'master.cardstock-opening-balance.view'),
+    (N'master',    N'cardstock-opening-balance', N'master.cardstock-opening-balance.create'),
+    (N'master',    N'cardstock-opening-balance', N'master.cardstock-opening-balance.update'),
+    (N'master',    N'cardstock-opening-balance', N'master.cardstock-opening-balance.import'),
+    (N'master',    N'cardstock-opening-balance', N'master.cardstock-opening-balance.roll-forward')
 ) AS p(app_slug, mod_slug, perm_name)
 INNER JOIN dbo.app a ON a.slug = p.app_slug
 INNER JOIN dbo.module m ON m.app_id = a.id AND m.slug = p.mod_slug

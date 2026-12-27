@@ -308,7 +308,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     $('#filterCabangForm').on('submit', function (e) { e.preventDefault(); loadTable(1); });
     $('#btnResetFilter').on('click', function () { $('#filterSearch').val(''); $('#filterPerPage').val('10'); loadTable(1); });
-    $container.on('click', '.pagination a', function (e) {
+    $(document).on('click', '#cabangTableContainer .pagination a', function (e) {
         e.preventDefault();
         const url = new URL($(this).attr('href'), window.location.origin);
         loadTable(url.searchParams.get('page') || 1);
@@ -351,53 +351,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         req.then(() => {
             bootstrap.Modal.getOrCreateInstance(document.getElementById('cabangModal')).hide();
-            let viewMapInstance = null;
-    let viewMapMarker = null;
-    let viewMapCircle = null;
-    let pendingViewMapData = null;
-
-    document.getElementById('cabangViewMapModal').addEventListener('shown.bs.modal', function () {
-        if (!pendingViewMapData || typeof L === 'undefined') return;
-        const { lat, lng, radius, nama, kode } = pendingViewMapData;
-
-        if (!viewMapInstance) {
-            viewMapInstance = L.map('cabangViewMapCanvas').setView([lat, lng], 16);
-            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                maxZoom: 19,
-                attribution: '&copy; OpenStreetMap'
-            }).addTo(viewMapInstance);
-            viewMapMarker = L.marker([lat, lng]).addTo(viewMapInstance);
-            viewMapCircle = L.circle([lat, lng], {
-                color: '#198754',
-                fillColor: '#198754',
-                fillOpacity: 0.16,
-                radius: radius
-            }).addTo(viewMapInstance);
-        }
-
-        setTimeout(() => {
-            viewMapInstance.invalidateSize();
-            viewMapInstance.setView([lat, lng], 16);
-            viewMapMarker.setLatLng([lat, lng]).bindPopup(`<strong>${nama}</strong> (${kode})`).openPopup();
-            viewMapCircle.setLatLng([lat, lng]).setRadius(radius);
-        }, 160);
-    });
-
-    $container.on('click', '.btn-view-cabang-map', function () {
-        const d = $(this).data();
-        const lat = parseFloat(d.lat);
-        const lng = parseFloat(d.long);
-        const radius = Math.max(0, parseInt(d.radius || '100', 10));
-        if (Number.isNaN(lat) || Number.isNaN(lng)) return;
-
-        pendingViewMapData = { lat, lng, radius, nama: d.nama, kode: d.kode };
-        $('#viewMapTitle').text(`${d.nama} (${d.kode})`);
-        $('#viewMapCoords').text(`lat: ${lat.toFixed(6)} | long: ${lng.toFixed(6)} | radius: ${radius}m`);
-        $('#viewMapAlamat').text(d.alamat || '-');
-        bootstrap.Modal.getOrCreateInstance(document.getElementById('cabangViewMapModal')).show();
-    });
-
-    loadTable(1);
+            loadTable(1);
         });
     });
 

@@ -70,7 +70,8 @@ public function indexAsync(Request $request): View
 ---
 
 ## 4. Pola View Shell (`index.blade.php`)
-1. **Form Filter Berbasis Tombol Submit**:
+1. **Form Filter Berbasis Tombol Submit (DILARANG Live-Typing AJAX)**:
+   - **WAJIB** hanya memicu `AppApi.loadHtml(...)` saat form di-submit lewat tombol **Cari** (`$('#filterForm').on('submit', ...)`) atau tombol **Reset**. **DILARANG** memasang event `input` / `keyup` / `change` yang otomatis menembak request AJAX ke server setiap kali user mengetik atau mengganti dropdown filter.
    ```html
    <form id="filterForm" class="d-flex flex-wrap align-items-center gap-2">
        <input type="text" class="form-control fs-7" id="filterSearch" placeholder="Cari...">

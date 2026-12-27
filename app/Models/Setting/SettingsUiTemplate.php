@@ -2,7 +2,7 @@
 
 namespace App\Models\Setting;
 
-use App\Models\Master\App;
+use App\Models\Rbac\App;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 

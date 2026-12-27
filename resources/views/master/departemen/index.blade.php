@@ -95,7 +95,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     $('#filterDeptForm').on('submit', function (e) { e.preventDefault(); loadTable(1); });
     $('#btnResetFilter').on('click', function () { $('#filterSearch').val(''); $('#filterPerPage').val('10'); loadTable(1); });
-    $container.on('click', '.pagination a', function (e) {
+    $(document).on('click', '#deptTableContainer .pagination a', function (e) {
         e.preventDefault();
         const url = new URL($(this).attr('href'), window.location.origin);
         loadTable(url.searchParams.get('page') || 1);

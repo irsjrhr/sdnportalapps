@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Master;
 
 use App\Http\Controllers\Controller;
-use App\Models\Master\Permission;
+use App\Models\Rbac\Permission;
 use App\Services\MasterServices\FaceCade\PermissionFacade;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;

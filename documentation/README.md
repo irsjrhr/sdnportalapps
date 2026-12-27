@@ -5,9 +5,10 @@
 Aplikasi portal & manajemen proyek internal SDN berbasis Laravel 12 dengan arsitektur modular per menu, database utama **`db_sdnportalapps`**, serta autentikasi LDAP `@sdn.id`/lokal dan RBAC Spatie.
 
 ## Daftar Modul & Menu
-0. **Entry Hub & Auth Portal** (`/login`, `/entry`)
+0. **Entry Hub, App Entry Points & Auth Portal** (`/login`, `/entry`, `/master`, `/workspace`, `/cardstock`, `/monitoring`, `/setting`)
    - Halaman login & pemulihan akun (`forgot-password`, `otp`, `reset-password`) menggunakan template **2-Column Split Curtain** bertema **SDN Portal Apps** dengan 4 slide showcase ekosistem portal (Entry Hub & Master HR/RBAC, Workspace & Documentation CMS, Cardstock Terminal, serta Infrastructure Monitoring & Audit Logs), metadata HTML/OpenGraph terpadu, serta splash screen `SDN PORTAL APPS`.
-   - Pintu masuk utama aplikasi (`entry.index`, `/entry`) bebas dari autorisasi modul (`auth` saja) sebagai tujuan default setelah login; menampilkan card & quick-links aplikasi yang difilter sesuai hak akses user, selaras dengan filter autorisasi pada sidebar utama (`#sidebarRail`) dan dropdown *Switch Module*.
+   - Pintu masuk utama aplikasi (`entry.index`, `/entry`) bebas dari autorisasi modul (`auth` saja) sebagai tujuan default setelah login; menampilkan card & quick-links aplikasi yang difilter sesuai hak akses user.
+   - Setiap App memiliki **App Entry Point** kanonis (`GET /master`, `/workspace`, `/cardstock`, `/monitoring`, `/setting` → `EntryController::appEntry` → `resources/views/entry/app_entry.blade.php`) yang merender section & kartu modul sesuai permission `.view` milik user melalui `AppLandingResolver::catalog()` (section kosong otomatis disembunyikan; 403 bila 0 modul diizinkan), selaras dengan auto-hide section header pada `sidebar.blade.php`.
 1. **Workspace** (`/workspace/*`)
    - `dashboard`, `kanban-project` (tab: `Kanban Board`, `Board & List View`, `Portofolio Dashboard`, `Calendar & Timeline`, `Role & Permission Project`), `kanban-task` (tab: `Kanban Board`, `Board & List View`, `Portofolio Dashboard`, `Sprint Analytics`, `Calendar & Timeline`, `Documentation`, `Teams`, `Board (Whiteboard)`, `Setting`, `GitHub Stream`, `Overview`), `calendar-timeline` (`timeline` redirect; tab: `Calendar & Timeline`, `Delivery Roadmap & Milestones`, `Lifecycle & Milestone Config`), `teams`, `sla`, `board`, `messages`, `category-status`, `setting`
    - **Documentation** (`/workspace/documentation/*`): `brd`, `fsd`, `prd`, `erd`, `blueprints`, `tracking-version`
@@ -30,7 +31,7 @@ Setiap pembuatan fitur, method, controller, service, model, dan view baru wajib 
    - Operasi read-only memakai prefix **`get_*`** dengan `recordLog: false`.
    - Operasi mutasi memakai default `recordLog: true` dan tercatat di `log_services.payload`.
 3. **Controller (0-Query HTTP Interface)**: Dikelompokkan dalam folder per App (`app/Http/Controllers/{Auth,Cardstock,Entry,Master,Monitoring,Setting,Workspace}/` — tidak diletakkan langsung di root `app/Http/Controllers/`), bebas query Eloquent langsung, terpisah antara `SECTION: VIEW / CLIENT FE` dan `SECTION: SERVICE / SERVER BE`, memiliki komentar fungsional PHPDoc pada setiap method, serta anotasi `@route <HTTP_METHOD> <URL> (<route.name>)` pada setiap method yang memiliki route URL.
-4. **View Async & FE JS**: Shell `index.blade.php` + partial `index_async.blade.php` via `AppApi.loadHtml(...)`, dengan action form edit mengarah ke prefix `api-data`, serta notifikasi/konfirmasi global berbasis **SweetAlert2** (`window.showAppToast`, `window.appConfirm`, `window.appAlert`).
+4. **View Async & FE JS**: Shell `index.blade.php` + partial `index_async.blade.php` via `AppApi.loadHtml(...)`, **filtering tabel WAJIB berbasis submit tombol `Cari` / `Reset` (dilarang menembak AJAX saat mengetik `input`/`keyup` atau `change` dropdown)**, action form edit mengarah ke prefix `api-data`, serta notifikasi/konfirmasi global berbasis **SweetAlert2** (`window.showAppToast`, `window.appConfirm`, `window.appAlert`).
 
 ## Indeks Dokumentasi
 - [Aturan Services Pipeline, Controller & Observer](../.agents/rules/services_pipeline.md)

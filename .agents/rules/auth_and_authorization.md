@@ -2,11 +2,11 @@
 
 ## 1. Koneksi Database & Model
 Seluruh model autentikasi dan autorisasi **WAJIB** menggunakan database **`db_sdnportalapps`** melalui koneksi aktif **`pqsql_db_sdnportalapps`** (PostgreSQL default, sedangkan `sqlsrv_db_sdnportalapps` digunakan untuk skrip/migration/seeder SQL Server) dengan nama tabel standar tanpa prefix `spatie_`:
-- `App\Models\Master\User` (`$connection = 'pqsql_db_sdnportalapps'`, `$table = 'users'`, menggunakan trait `Spatie\Permission\Traits\HasRoles`; morph alias `'App\Models\User'` via `Relation::morphMap` di `AppServiceProvider::boot()`).
-- `App\Models\Master\Role` (extends `Spatie\Permission\Models\Role`, `$connection = 'pqsql_db_sdnportalapps'`, `$table = 'roles'`).
-- `App\Models\Master\Permission` (extends `Spatie\Permission\Models\Permission`, `$connection = 'pqsql_db_sdnportalapps'`, `$table = 'permissions'`, relasi `belongsTo` ke `Module` via `module_id`).
-- `App\Models\Master\Module` (`$connection = 'pqsql_db_sdnportalapps'`, `$table = 'module'`, relasi `belongsTo` ke `App` via `app_id` dan One-to-Many `hasMany` ke `Permission`).
-- `App\Models\Master\App` (`$connection = 'pqsql_db_sdnportalapps'`, `$table = 'app'`, relasi One-to-Many `hasMany` ke `Module` via `app_id`).
+- `App\Models\Rbac\User` (`$connection = 'pqsql_db_sdnportalapps'`, `$table = 'users'`, menggunakan trait `Spatie\Permission\Traits\HasRoles`; morph alias `'App\Models\User'` via `Relation::morphMap` di `AppServiceProvider::boot()`).
+- `App\Models\Rbac\Role` (extends `Spatie\Permission\Models\Role`, `$connection = 'pqsql_db_sdnportalapps'`, `$table = 'roles'`).
+- `App\Models\Rbac\Permission` (extends `Spatie\Permission\Models\Permission`, `$connection = 'pqsql_db_sdnportalapps'`, `$table = 'permissions'`, relasi `belongsTo` ke `Module` via `module_id`).
+- `App\Models\Rbac\Module` (`$connection = 'pqsql_db_sdnportalapps'`, `$table = 'module'`, relasi `belongsTo` ke `App` via `app_id` dan One-to-Many `hasMany` ke `Permission`).
+- `App\Models\Rbac\App` (`$connection = 'pqsql_db_sdnportalapps'`, `$table = 'app'`, relasi One-to-Many `hasMany` ke `Module` via `app_id`).
 
 ## 2. Aturan Bisnis RBAC (App -> Module -> Permission & 1 User = 1 Role)
 - **Hierarki 3 Level**: `App` (`1 - n` ke `Module` via `module.app_id`) -> `Module` (`1 - n` ke `Permission` via `permissions.module_id`).
@@ -22,8 +22,8 @@ Seluruh model autentikasi dan autorisasi **WAJIB** menggunakan database **`db_sd
 
 ## 3. Tabel Spatie (`config/permission.php`)
 Model dan nama tabel pada `config/permission.php` **WAJIB** mengarah ke:
-- `models.role` -> `App\Models\Master\Role`
-- `models.permission` -> `App\Models\Master\Permission`
+- `models.role` -> `App\Models\Rbac\Role`
+- `models.permission` -> `App\Models\Rbac\Permission`
 - `table_names`:
   - `roles` -> `roles`
   - `permissions` -> `permissions`
@@ -47,7 +47,17 @@ Model dan nama tabel pada `config/permission.php` **WAJIB** mengarah ke:
 
 ## 6. Autorisasi & Middleware
 - Middleware alias di `bootstrap/app.php`: `role`, `permission`, `role_or_permission`, `project.can` (`CheckProjectPermission`, mendukung multi-permission `|` atau koma).
-- **App Entry Netral (`GET /` & `GET /entry`)**: `App\Http\Controllers\Entry\EntryController::index` (`entry.index`, `resources/views/entry/index.blade.php`) berada di bawah middleware `auth` tanpa `->can(...)` maupun `project.can:...`, sehingga menjadi default redirect setelah login (`AuthenticatedSessionController` & `bootstrap/app.php`) yang aman diakses seluruh akun. Card & quick-links di `/entry`, ikon aplikasi pada sidebar utama (`#sidebarRail`), serta dropdown *Switch Module* di `layouts/partials/sidebar.blade.php` tetap difilter berdasarkan izin modul yang dimiliki user (`$canAppPerm`).
+- **App Entry Netral (`GET /` & `GET /entry`) & App Entry Points per App (`GET /master`, `/workspace`, `/cardstock`, `/monitoring`, `/setting`)**:
+  - `EntryController::index` (`entry.index`, `resources/views/entry/index.blade.php`) berada di bawah middleware `auth` tanpa `->can(...)`, sehingga aman diakses seluruh akun pasca-login.
+  - Setiap App memiliki **App Entry Point** kanonis (`GET /master` `master.entry`, `GET /workspace` `workspace.entry`, `GET /cardstock` `cardstock.entry`, `GET /monitoring` `monitoring.entry`, `GET /setting` `setting.entry`) yang ditangani oleh `EntryController::appEntry` dan merender `resources/views/entry/app_entry.blade.php`.
+  - Halaman App Entry Point merender **hanya section & kartu modul sesuai permission `.view` yang dimiliki user** pada App tersebut melalui Single Source of Truth `App\Support\Navigation\AppLandingResolver::catalog()` & `accessibleSectionsFor()` (section kosong otomatis disembunyikan; bila 0 modul boleh diakses → `abort(403, '[Autorisasi Aplikasi] ...')`).
+  - Seluruh tautan utama App di `#sidebarRail`, dropdown *Switch Module*, menu *Quick Access* Entry (`sidebar.blade.php`), dan tombol *Buka {App}* di `/entry` (`EntryController`) **WAJIB** diarahkan ke `AppLandingResolver::entryUrl('<app_slug>')` (`/master`, `/cardstock`, dst.) sehingga sidebar tidak perlu melakukan loop pengecekan landing per request dan bookmark root App selalu hidup.
+  - **Alur Lengkap Request Entry Point (Opsi A)**:
+    `Login` → `GET /` → redirect `GET /entry` (`EntryController::index`, middleware `auth` netral) → klik App / akses langsung `GET /<app>` (`<app>.entry` dengan `defaults('appKey', '<app>')`, tanpa `->can(...)` tunggal di route) → `EntryController::appEntry($request, $appKey)` → validasi `AppLandingResolver::appMeta($appKey)` (404 jika tidak dikenal) → filter section & modul via `AppLandingResolver::accessibleSectionsFor($user, $appKey)` (bypass `super admin` atau Spatie `$user->can('<app>.<mod>.view')`, section kosong dibuang) → jika 0 modul `abort(403, '[Autorisasi Aplikasi] ...')` → jika ≥1 modul render `resources/views/entry/app_entry.blade.php` → user klik kartu modul → masuk ke route `[FE - PAGE]` modul yang dijaga `->can('<app>.<mod>.view')`.
+- **Aturan Sidebar Modul Menu & Auto-Hide Judul Section (`resources/views/layouts/partials/sidebar.blade.php`)**:
+  - Setiap item menu maupun anak submenu di dalam `$sidebarMenu['sections']` untuk seluruh App (`master`, `workspace`, `cardstock`, `monitoring`, `setting`, dan setiap App baru) **WAJIB** mencantumkan key `'permission' => '<app>.<module>.view'` (kecuali `Entry Home` yang netral).
+  - **Penjagaan Judul Section (`section_title`)**: Sebelum merender `<div class="sidebar-section">`, seluruh item dan anak submenu dalam section tersebut **WAJIB** difilter terlebih dahulu melalui `$canAppPerm(...)` menjadi `$visibleSectionItems`. Apabila `empty($visibleSectionItems)`, seluruh blok section **beserta judul section-nya wajib disembunyikan** (`@continue(empty($visibleSectionItems))`) agar tidak pernah muncul judul section kosong pada sidebar user dengan izin terbatas.
+  - **Checklist Wajib Saat Membuat App / Modul Fitur Baru**: (1) Daftarkan izin `.view` di `$appPermissionsMap['<app_slug>']`, (2) Daftarkan metadata App, section, & modulnya di `AppLandingResolver::catalog()` + route `GET /<app_slug>` (`<app_slug>.entry` ke `EntryController::appEntry`), lalu gunakan `AppLandingResolver::entryUrl('<app_slug>')` pada `#sidebarRail`, dropdown *Switch Module*, *Entry Quick Access*, dan `/entry`, (3) Pasang key `'permission'` pada setiap item & submenu di `case '<app_slug>':` (posisi ikon App baru di `$railMenu` wajib di atas `Monitoring`), dan (4) Sinkronkan permission `->can(...)` pada route `[FE - PAGE]` di `routes/web.php`.
 - `Gate::before` di `AppServiceProvider::boot()` memberikan seluruh hak akses kepada role `'super admin'`.
 - **Struktur `routes/web.php` (FE vs BE, Tanpa `Route::prefix`)**:
   - Dipisahkan menjadi **SECTION FE** (`[FE - PAGE]` + `[FE - ASYNC]` per blok `// ++++++ JUDUL MODUL` ... `//++++++ END OF JUDUL MODUL`) dan **SECTION BE** (`api-data`), tanpa membungkus `Route::prefix(...)`.
@@ -111,4 +121,4 @@ Model dan nama tabel pada `config/permission.php` **WAJIB** mengarah ke:
   - UI menggunakan **4 menu dropdown sidebar** di bawah **Production Tables** (`Monitoring Dashboard`, `Konfig Koneksi`, `Konfig Database`, `Konfig SP`) dengan view partial langsung di `resources/views/monitoring/database/`. Pada **Monitoring Dashboard** (`/monitoring/database/dashboard`), filter global digantikan oleh section **SP Collector** (`sp_collector.blade.php` dengan modal `#runSpModal` 2-kolom + live SQL preview + deskripsi SP) di luar `#section_tabDatabase`; di dalam `#section_tabDatabase` terdapat 2 tab lazy-async (**Database Overview** berbasis agregasi SQL `GROUP BY`, dan **Table Explorer** dengan container chart + KPI card terpisah dari tabel inventory), masing-masing dilengkapi form filter **Apply**, **Reset**, search, sort, dan **Export** kontekstual.
 - **Delete & Ping Domain**: `MonitoringDomainObserver::deleting()` melakukan cascade hard delete pada child resource (ditampilkan dulu via `#deleteDomainImpactModal`), sedangkan `MonitoringDomainService::ping()` selalu memperbarui `latency_ms`, `node_status`, dan `last_ping_at` serta mengembalikan error konteks jaringan bila host tidak terjangkau.
 - **System & Audit Logs (`/monitoring/logs/*`)**: 3 menu terpisah di sidebar (`Log Model` -> `log_models`, `Log Services` -> `log_services`, `Log Login` -> `log_logins` yang dicatat oleh `AuthService`), dilengkapi Chart.js (`chart.umd.min.js`), modal JSON diff, dan pagination Bootstrap 5 (`links('pagination::bootstrap-5')`).
-- **Hard Delete Policy**: `SoftDeletes` dinonaktifkan pada modul Monitoring & SLA (`WorkspaceSlaTier`, `WorkspaceSlaPolicy`); penghapusan bersifat permanen dan tetap tercatat di `log_models`.
+- **Hard Delete Policy**: `SoftDeletes` (`deleted_at`, `withTrashed()`, `onlyTrashed()`, `restore()`, kolom `Deleted`) dinonaktifkan pada modul **Monitoring**, **SLA**, dan **Cardstock** (`WorkspaceSlaTier`, `WorkspaceSlaPolicy`, `Cardstock*`); tidak ada kolom `deleted_at` pada 10 tabel `cardstock_*`, penghapusan/penonaktifan tetap tercatat di `log_models` melalui Observer.

@@ -1,7 +1,7 @@
 <?php
 
-use App\Models\Master\Permission;
-use App\Models\Master\Role;
+use App\Models\Rbac\Permission;
+use App\Models\Rbac\Role;
 use Spatie\Permission\DefaultTeamResolver;
 
 return [

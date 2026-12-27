@@ -3,7 +3,7 @@
 namespace App\Models\Workspace;
 
 
-use App\Models\Master\User;
+use App\Models\Rbac\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;

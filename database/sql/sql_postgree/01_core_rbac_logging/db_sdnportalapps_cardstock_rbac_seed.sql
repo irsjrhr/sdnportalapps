@@ -23,10 +23,11 @@ BEGIN
         INSERT INTO public.module (app_id, name, slug, description, created_at, updated_at)
         SELECT v_cs_app_id, m.name, m.slug, m.description, v_now, v_now
         FROM (VALUES
-            ('Scanner (IN / OUT)',  'scanner',   'Terminal Scanner Barcode & Kamera IN/OUT'),
-            ('Dashboard Inventory', 'dashboard', 'Ringkasan KPI & mutasi stok per SKU'),
-            ('Manage Data Scan',    'scans',     'Manajemen data hasil scan gudang per cabang'),
-            ('Log Mutasi Stok',     'mutations', 'Audit trail pergerakan stok gudang')
+            ('Scanner (IN / OUT)',  'scanner',   'Terminal Counting Picker 3 Layar & Kamera Barcode IN/OUT'),
+            ('Dashboard Inventory', 'dashboard', 'Report Analysis Kartu Stok, Drill-Down SKU & Export'),
+            ('Hasil Counting',      'scans',     'Monitoring & Validasi Hasil Counting (Belum Submit, Siap Validasi, Terkunci)'),
+            ('Log Mutasi Stok',     'mutations', 'Audit trail pergerakan & koreksi kartu stok gudang'),
+            ('Scope Akses Cabang',  'scope',     'Pengaturan cakupan akses seluruh cabang (HO_ALL)')
         ) AS m(name, slug, description)
         WHERE NOT EXISTS (
             SELECT 1 FROM public.module existing WHERE existing.app_id = v_cs_app_id AND existing.slug = m.slug
@@ -38,8 +39,9 @@ BEGIN
         INSERT INTO public.module (app_id, name, slug, description, created_at, updated_at)
         SELECT v_master_app_id, m.name, m.slug, m.description, v_now, v_now
         FROM (VALUES
-            ('Master Barang & Barcode', 'cardstock-items',      'Master katalog SKU barang, multi-barcode & UOM'),
-            ('Kategori Barang',         'cardstock-categories', 'Master kategori barang gudang')
+            ('Master Barang & Barcode', 'cardstock-items',           'Master katalog SKU barang, multi-barcode 1:N & UoM dinamis (L1..Ln)'),
+            ('Kategori Kegiatan',       'cardstock-categories',      'Master kategori kegiatan & aturan kombinasi tipe x lokasi stok'),
+            ('Saldo Awal Bulan',        'cardstock-opening-balance', 'Pengelolaan saldo awal bulan per cabang/SKU/lokasi/UoM & Roll-Forward')
         ) AS m(name, slug, description)
         WHERE NOT EXISTS (
             SELECT 1 FROM public.module existing WHERE existing.app_id = v_master_app_id AND existing.slug = m.slug
@@ -50,25 +52,37 @@ BEGIN
     INSERT INTO public.permissions (name, guard_name, module_id, created_at, updated_at)
     SELECT p.perm_name, 'web', m.id, v_now, v_now
     FROM (VALUES
-        ('cardstock', 'scanner',              'cardstock.scanner.view'),
-        ('cardstock', 'scanner',              'cardstock.scanner.create'),
-        ('cardstock', 'dashboard',            'cardstock.dashboard.view'),
-        ('cardstock', 'scans',                'cardstock.scans.view'),
-        ('cardstock', 'scans',                'cardstock.scans.update'),
-        ('cardstock', 'scans',                'cardstock.scans.delete'),
-        ('cardstock', 'scans',                'cardstock.scans.restore'),
-        ('cardstock', 'mutations',            'cardstock.mutations.view'),
+        ('cardstock', 'scanner',                   'cardstock.scanner.view'),
+        ('cardstock', 'scanner',                   'cardstock.scanner.create'),
+        ('cardstock', 'scanner',                   'cardstock.scanner.update'),
+        ('cardstock', 'scanner',                   'cardstock.scanner.delete'),
+        ('cardstock', 'scanner',                   'cardstock.scanner.submit'),
+        ('cardstock', 'dashboard',                 'cardstock.dashboard.view'),
+        ('cardstock', 'dashboard',                 'cardstock.dashboard.export'),
+        ('cardstock', 'scans',                     'cardstock.scans.view'),
+        ('cardstock', 'scans',                     'cardstock.scans.remind'),
+        ('cardstock', 'scans',                     'cardstock.scans.update'),
+        ('cardstock', 'scans',                     'cardstock.scans.validate'),
+        ('cardstock', 'scans',                     'cardstock.scans.reject'),
+        ('cardstock', 'scans',                     'cardstock.scans.force-submit'),
+        ('cardstock', 'scans',                     'cardstock.scans.cancel'),
+        ('cardstock', 'mutations',                 'cardstock.mutations.view'),
+        ('cardstock', 'scope',                     'cardstock.scope.all'),
 
-        ('master',    'cardstock-items',      'master.cardstock-items.view'),
-        ('master',    'cardstock-items',      'master.cardstock-items.create'),
-        ('master',    'cardstock-items',      'master.cardstock-items.update'),
-        ('master',    'cardstock-items',      'master.cardstock-items.delete'),
-        ('master',    'cardstock-items',      'master.cardstock-items.restore'),
-        ('master',    'cardstock-categories', 'master.cardstock-categories.view'),
-        ('master',    'cardstock-categories', 'master.cardstock-categories.create'),
-        ('master',    'cardstock-categories', 'master.cardstock-categories.update'),
-        ('master',    'cardstock-categories', 'master.cardstock-categories.delete'),
-        ('master',    'cardstock-categories', 'master.cardstock-categories.restore')
+        ('master',    'cardstock-items',           'master.cardstock-items.view'),
+        ('master',    'cardstock-items',           'master.cardstock-items.create'),
+        ('master',    'cardstock-items',           'master.cardstock-items.update'),
+        ('master',    'cardstock-items',           'master.cardstock-items.delete'),
+        ('master',    'cardstock-items',           'master.cardstock-items.import'),
+        ('master',    'cardstock-categories',      'master.cardstock-categories.view'),
+        ('master',    'cardstock-categories',      'master.cardstock-categories.create'),
+        ('master',    'cardstock-categories',      'master.cardstock-categories.update'),
+        ('master',    'cardstock-categories',      'master.cardstock-categories.delete'),
+        ('master',    'cardstock-opening-balance', 'master.cardstock-opening-balance.view'),
+        ('master',    'cardstock-opening-balance', 'master.cardstock-opening-balance.create'),
+        ('master',    'cardstock-opening-balance', 'master.cardstock-opening-balance.update'),
+        ('master',    'cardstock-opening-balance', 'master.cardstock-opening-balance.import'),
+        ('master',    'cardstock-opening-balance', 'master.cardstock-opening-balance.roll-forward')
     ) AS p(app_slug, mod_slug, perm_name)
     INNER JOIN public.app a ON a.slug = p.app_slug
     INNER JOIN public.module m ON m.app_id = a.id AND m.slug = p.mod_slug

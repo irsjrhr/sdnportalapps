@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\WorkspaceServices\BusinessClass;
 
-use App\Models\Master\User;
+use App\Models\Rbac\User;
 use App\Models\Workspace\WorkspaceProject;
 use App\Models\Workspace\WorkspaceProjectModelHasRole;
 use App\Models\Workspace\WorkspaceProjectModule;

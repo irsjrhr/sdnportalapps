@@ -38,8 +38,9 @@
     </table>
 </div>
 
-@if (isset($jabatans) && $jabatans->hasPages())
-    <div class="mt-3 d-flex justify-content-end">
-        {{ $jabatans->links('pagination::bootstrap-5') }}
+@if (isset($jabatans) && $jabatans instanceof \Illuminate\Pagination\LengthAwarePaginator && $jabatans->total() > 0)
+    <div class="mt-3 pt-3 border-top d-flex flex-wrap align-items-center justify-content-between gap-2 fs-8 text-muted">
+        <div>Menampilkan {{ $jabatans->firstItem() }}–{{ $jabatans->lastItem() }} dari {{ $jabatans->total() }} jabatan</div>
+        <div>{{ $jabatans->links('pagination::bootstrap-5') }}</div>
     </div>
 @endif

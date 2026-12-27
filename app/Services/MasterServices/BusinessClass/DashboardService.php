@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace App\Services\MasterServices\BusinessClass;
 
-use App\Models\Master\App;
-use App\Models\Master\Cabang;
-use App\Models\Master\Departemen;
-use App\Models\Master\Jabatan;
-use App\Models\Master\Karyawan;
-use App\Models\Master\Module;
-use App\Models\Master\Permission;
-use App\Models\Master\Role;
-use App\Models\Master\User;
-use App\Models\Master\UserKaryawan;
+use App\Models\Rbac\App;
+use App\Models\Hr\Cabang;
+use App\Models\Hr\Departemen;
+use App\Models\Hr\Jabatan;
+use App\Models\Hr\Karyawan;
+use App\Models\Rbac\Module;
+use App\Models\Rbac\Permission;
+use App\Models\Rbac\Role;
+use App\Models\Rbac\User;
+use App\Models\Hr\UserKaryawan;
 use App\Models\Workspace\WorkspaceProjectModule;
 use App\Models\Workspace\WorkspaceProjectPermission;
 use App\Models\Workspace\WorkspaceProjectRole;

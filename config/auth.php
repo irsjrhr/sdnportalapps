@@ -1,6 +1,6 @@
 <?php
 
-use App\Models\Master\User;
+use App\Models\Rbac\User;
 
 return [
 

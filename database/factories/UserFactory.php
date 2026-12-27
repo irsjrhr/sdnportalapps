@@ -2,7 +2,7 @@
 
 namespace Database\Factories;
 
-use App\Models\Master\User;
+use App\Models\Rbac\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;

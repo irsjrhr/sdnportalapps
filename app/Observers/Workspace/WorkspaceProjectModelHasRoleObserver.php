@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Observers\Workspace;
 
-use App\Models\Master\User;
+use App\Models\Rbac\User;
 use App\Models\Workspace\WorkspaceProjectModelHasRole;
 use App\Traits\Auditable;
 use Illuminate\Validation\ValidationException;

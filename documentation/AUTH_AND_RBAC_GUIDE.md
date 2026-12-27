@@ -8,11 +8,11 @@ Pastikan variabel berikut terisi dengan benar pada `.env`:
 - Opsional LDAP Active Directory: `LDAP_HOST`, `LDAP_PORT`, `LDAP_BASE_DN`, `LDAP_TIMEOUT`, `LDAP_BIND_DN`, `LDAP_BIND_PASSWORD`
 
 ## 2. Koneksi & Tabel yang Digunakan
-Semua proses autentikasi (`config/auth.php` -> `App\Models\Master\User`) dan autorisasi mengarah ke database **`db_sdnportalapps`** melalui koneksi aktif **`pqsql_db_sdnportalapps`** (`config/database.php`, default PostgreSQL; koneksi SQL Server `sqlsrv_db_sdnportalapps` tetap tersedia untuk skrip/migration/seeder `sql_server`) tanpa prefix `spatie_`:
-- Tabel user: `users` (`App\Models\Master\User`, dengan morph alias `'App\Models\User'` via `Relation::morphMap`)
+Semua proses autentikasi (`config/auth.php` -> `App\Models\Rbac\User`) dan autorisasi mengarah ke database **`db_sdnportalapps`** melalui koneksi aktif **`pqsql_db_sdnportalapps`** (`config/database.php`, default PostgreSQL; koneksi SQL Server `sqlsrv_db_sdnportalapps` tetap tersedia untuk skrip/migration/seeder `sql_server`) tanpa prefix `spatie_`:
+- Tabel user: `users` (`App\Models\Rbac\User`, dengan morph alias `'App\Models\User'` via `Relation::morphMap`)
 - Tabel Spatie RBAC (`config/permission.php`):
-  - `roles` (`App\Models\Master\Role`)
-  - `permissions` (`App\Models\Master\Permission`)
+  - `roles` (`App\Models\Rbac\Role`)
+  - `permissions` (`App\Models\Rbac\Permission`)
   - `model_has_permissions`
   - `model_has_roles`
   - `role_has_permissions`
@@ -45,8 +45,24 @@ Fitur pemulihan kata sandi di [ForgotPasswordController.php](../app/Http/Control
    - Memperbarui password user (min. 8 karakter + konfirmasi) di `db_sdnportalapps.users`, lalu menghapus sesi reset dan mengarahkan kembali ke halaman login.
 
 ## 5. Penggunaan & Standar Format Autorisasi Aplikasi
-- **Entry Hub Bebas Autorisasi (`GET /` & `GET /entry`)**:
-  Route `entry.index` (`App\Http\Controllers\Entry\EntryController@index`) hanya menggunakan middleware `auth` agar setiap user yang berhasil login selalu memiliki landing page yang aman tanpa terkena `403`. Di dalamnya, daftar card aplikasi & quick-links, serta ikon aplikasi pada sidebar utama (`#sidebarRail`) dan dropdown *Switch Module*, tetap difilter otomatis sesuai permission yang dimiliki user.
+- **Entry Hub Netral (`GET /` & `GET /entry`) & App Entry Points per App (`/master`, `/workspace`, `/cardstock`, `/monitoring`, `/setting`)**:
+  Route `entry.index` (`EntryController@index`) hanya menggunakan middleware `auth` agar setiap user yang berhasil login selalu memiliki landing page yang aman tanpa terkena `403`. Setiap App memiliki route root entry point sendiri (`master.entry`, `workspace.entry`, `cardstock.entry`, `monitoring.entry`, `setting.entry` → `EntryController@appEntry` → `resources/views/entry/app_entry.blade.php`) yang merender daftar section & kartu modul **hanya sesuai permission `.view` yang dimiliki user** pada App tersebut melalui `App\Support\Navigation\AppLandingResolver::catalog()` (dan mengembalikan `403` jika user tidak memiliki izin modul apa pun di App tersebut). Seluruh tautan utama App pada `#sidebarRail`, dropdown *Switch Module*, dan kartu `/entry` diarahkan langsung ke `AppLandingResolver::entryUrl('<app>')`.
+  ```text
+  Login
+   └─▶ GET / ──(302)──▶ GET /entry (EntryController::index, middleware: auth)
+         └─▶ Klik App / Akses Langsung GET /<app> (<app>.entry, defaults appKey)
+               └─▶ EntryController::appEntry($request, $appKey)
+                     ├─ App tidak ada di AppLandingResolver::catalog() ──▶ 404 Not Found
+                     ├─ AppLandingResolver::accessibleSectionsFor($user, $appKey)
+                     │    (filter per permission `.view` & buang section kosong)
+                     ├─ 0 modul terizinkan ──▶ 403 [Autorisasi Aplikasi]
+                     └─ ≥1 modul terizinkan ──▶ Render resources/views/entry/app_entry.blade.php
+                           └─▶ Klik Kartu Modul ──▶ GET /<app>/<module> (->can('<app>.<module>.view'))
+  ```
+- **Standar Penjagaan Sidebar Modul Menu & Judul Section (`resources/views/layouts/partials/sidebar.blade.php`)**:
+  - Setiap item menu dan anak submenu pada seluruh App (`master`, `workspace`, `cardstock`, `monitoring`, `setting`, serta App baru) **WAJIB** mencantumkan key `'permission' => '<app>.<module>.view'` (kecuali `Entry Home`).
+  - **Auto-Hide Judul Section Kosong**: Loop render `$sidebarMenu['sections']` menyaring `$visibleSectionItems` (termasuk anak submenu) melalui `$canAppPerm(...)` sebelum merender `<div class="sidebar-section">`. Jika tidak ada item yang boleh diakses dalam satu section, judul section (`section_title`) otomatis disembunyikan (`@continue(empty($visibleSectionItems))`).
+  - **Checklist Penambahan App / Modul Fitur Baru**: (1) Daftarkan izin `.view` di `$appPermissionsMap['<app_slug>']`, (2) Daftarkan metadata App, section, & modul di `AppLandingResolver::catalog()` beserta route `GET /<app_slug>` (`<app_slug>.entry` → `EntryController@appEntry`) dan gunakan `AppLandingResolver::entryUrl('<app_slug>')` pada `#sidebarRail`, *Switch Module*, *Entry Quick Access*, dan `/entry`, (3) Pasang key `'permission'` pada seluruh item & submenu di `case '<app_slug>':` (ikon App baru di `$railMenu` diletakkan di atas `Monitoring`), serta (4) Cocokkan dengan `->can(...)` pada route `[FE - PAGE]` di `routes/web.php`.
 - **Route Middleware (`->can('PERMISSION_APPLICATION')`)**:
   Berlaku untuk seluruh App, Module, dan Fitur (lookup ke `users`, `roles`, `permissions`, `model_has_roles`, `role_has_permissions`, `module`, `app`):
   ```php

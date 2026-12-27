@@ -1,9 +1,29 @@
 /**
  * ==============================================================================
- * SDN BARCODE WAREHOUSE - DASHBOARD, TABLES & FILTER CONTROLS
+ * SDN CARDSTOCK - DASHBOARD, TABLES & FILTER CONTROLS
  * Location: /assets/css/warehouse.css
  * ==============================================================================
  */
+
+/* Utility helpers used across Cardstock views */
+.font-mono {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+}
+
+.cursor-pointer {
+    cursor: pointer !important;
+}
+
+.view-wrapper {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.soft-deleted-row,
+.soft-deleted-row > td {
+    opacity: 0.65;
+    background-color: #f8fafc !important;
+}
 
 /* KPI & Summary Cards */
 .view-wrapper .card {
@@ -45,9 +65,25 @@
 /* Filter Control Card (Manage Data Scan) */
 .filter-control-card {
     border: 1px solid #e2e8f0;
-    border-radius: 18px;
+    border-radius: 16px;
     background: #ffffff;
     box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04);
+    max-width: 100%;
+}
+
+.filter-control-card .input-group {
+    flex-wrap: nowrap;
+}
+
+.filter-control-card .input-group .flatpickr-input {
+    flex: 1 1 auto !important;
+    width: 1% !important;
+    min-width: 0 !important;
+    border-radius: 0 !important;
+}
+
+.filter-control-card .input-group > input.flatpickr-input[type="hidden"] {
+    display: none !important;
 }
 
 .trashed-pill-group {

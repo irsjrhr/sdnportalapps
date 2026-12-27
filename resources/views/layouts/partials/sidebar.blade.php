@@ -56,6 +56,7 @@
             'master.project-active-authorization.view',
             'master.cardstock-items.view',
             'master.cardstock-categories.view',
+            'master.cardstock-opening-balance.view',
             'master.cabang.view',
             'master.departemen.view',
             'master.jabatan.view',
@@ -101,9 +102,17 @@
 
     // =========================================================================
     // 3. MENU RAIL UTAMA (#sidebarRail - Icon Far-Left)
-    // Setiap item merepresentasikan 1 App utama. 'permission' => null berarti
-    // terbuka untuk semua user terautentikasi (Starting & Settings).
+    // URL setiap App diarahkan ke App Entry Point masing-masing (/master, /workspace,
+    // /cardstock, /monitoring, /setting) yang menampilkan modul sesuai permission user.
     // =========================================================================
+    $landingUrls = [
+        'master' => \App\Support\Navigation\AppLandingResolver::entryUrl('master'),
+        'workspace' => \App\Support\Navigation\AppLandingResolver::entryUrl('workspace'),
+        'cardstock' => \App\Support\Navigation\AppLandingResolver::entryUrl('cardstock'),
+        'monitoring' => \App\Support\Navigation\AppLandingResolver::entryUrl('monitoring'),
+        'setting' => \App\Support\Navigation\AppLandingResolver::entryUrl('setting'),
+    ];
+
     $railMenu = [
         [
             'title' => 'Entry',
@@ -115,7 +124,7 @@
         ],
         [
             'title' => 'Master',
-            'url' => route('master.dashboard'),
+            'url' => $landingUrls['master'],
             'icon' => 'fa-regular fa-compass fs-5',
             'key' => 'master',
             'active' => $currentModule === 'master',
@@ -123,7 +132,7 @@
         ],
         [
             'title' => 'Workspace',
-            'url' => route('workspace.kanban-project'),
+            'url' => $landingUrls['workspace'],
             'icon' => 'fa-solid fa-layer-group fs-5',
             'key' => 'workspace',
             'active' => $currentModule === 'workspace',
@@ -132,7 +141,7 @@
 
         [
             'title' => 'Cardstock',
-            'url' => route('cardstock.scanner'),
+            'url' => $landingUrls['cardstock'],
             'icon' => 'fa-solid fa-barcode fs-5',
             'key' => 'cardstock',
             'active' => $currentModule === 'cardstock',
@@ -142,7 +151,7 @@
         // Penambahan menu App baru wajib diletakkan di atas item Monitoring ini.
         [
             'title' => 'Monitoring',
-            'url' => route('monitoring.dashboard'),
+            'url' => $landingUrls['monitoring'],
             'icon' => 'fa-solid fa-sliders fs-5',
             'key' => 'monitoring',
             'active' => $currentModule === 'monitoring',
@@ -152,7 +161,7 @@
 
     $railBottomMenu = [
         'title' => 'Settings',
-        'url' => route('setting.account'),
+        'url' => $landingUrls['setting'],
         'icon' => 'fa-solid fa-gear fs-5',
         'key' => 'setting',
         'active' => $currentModule === 'setting',
@@ -191,58 +200,38 @@
                         'items' => [
                             [
                                 'title' => 'Workspace',
-                                'url' => route('workspace.kanban-project'),
+                                'url' => $landingUrls['workspace'],
                                 'icon' => 'fa-solid fa-layer-group',
                                 'active' => false,
-                                'permission' => [
-                                    'workspace.kanban-project.view',
-                                    'workspace.dashboard.view',
-                                    'workspace.kanban-task.view',
-                                ],
+                                'permission' => $appPermissionsMap['workspace'],
                             ],
                             [
                                 'title' => 'Master Admin',
-                                'url' => route('master.dashboard'),
+                                'url' => $landingUrls['master'],
                                 'icon' => 'fa-regular fa-compass',
                                 'active' => false,
-                                'permission' => [
-                                    'master.dashboard.view',
-                                    'master.users.view',
-                                    'master.role.view',
-                                    'master.cardstock-items.view',
-                                ],
+                                'permission' => $appPermissionsMap['master'],
                             ],
 
                             [
                                 'title' => 'Cardstock',
-                                'url' => route('cardstock.scanner'),
+                                'url' => $landingUrls['cardstock'],
                                 'icon' => 'fa-solid fa-barcode',
                                 'active' => false,
-                                'permission' => [
-                                    'cardstock.scanner.view',
-                                    'cardstock.dashboard.view',
-                                    'cardstock.scans.view',
-                                    'cardstock.mutations.view',
-                                ],
+                                'permission' => $appPermissionsMap['cardstock'],
                             ],
 
                             [
                                 'title' => 'Monitoring',
-                                'url' => route('monitoring.dashboard'),
+                                'url' => $landingUrls['monitoring'],
                                 'icon' => 'fa-solid fa-sliders',
                                 'active' => false,
-                                'permission' => [
-                                    'monitoring.dashboard.view',
-                                    'monitoring.database.view',
-                                    'monitoring.servers.view',
-                                    'monitoring.traffic.view',
-                                    'monitoring.domains.view',
-                                ],
+                                'permission' => $appPermissionsMap['monitoring'],
                             ],
 
                             [
                                 'title' => 'Settings',
-                                'url' => route('setting.account'),
+                                'url' => $landingUrls['setting'],
                                 'icon' => 'fa-solid fa-gear',
                                 'active' => false,
                                 'permission' => $appPermissionsMap['setting'],
@@ -394,11 +383,18 @@
                                 'permission' => 'master.cardstock-items.view',
                             ],
                             [
-                                'title' => 'Kategori Barang',
+                                'title' => 'Kategori Kegiatan',
                                 'url' => route('cardstock.categories'),
                                 'icon' => 'fa-solid fa-tags',
                                 'active' => $currentPage === 'cardstock-categories',
                                 'permission' => 'master.cardstock-categories.view',
+                            ],
+                            [
+                                'title' => 'Saldo Awal Bulan',
+                                'url' => route('cardstock.opening-balances'),
+                                'icon' => 'fa-solid fa-scale-balanced',
+                                'active' => $currentPage === 'cardstock-opening-balance',
+                                'permission' => 'master.cardstock-opening-balance.view',
                             ],
                         ],
                     ],
@@ -475,6 +471,7 @@
                                 'url' => route('monitoring.dashboard'),
                                 'icon' => 'fa-solid fa-gauge-high',
                                 'active' => in_array($currentPage, ['monitoring-dashboard', 'dashboard', 'overview']),
+                                'permission' => 'monitoring.dashboard.view',
                             ],
                         ],
                     ],
@@ -929,7 +926,7 @@
                     try {
                         $currentUserId = auth()->id();
                         $members = \App\Models\Workspace\WorkspaceProjectModelHasRole::with('user:id,name,email')
-                            ->where('model_type', \App\Models\Master\User::class)
+                            ->where('model_type', \App\Models\Rbac\User::class)
                             ->when($currentUserId, fn($q) => $q->where('model_id', '!=', $currentUserId))
                             ->orderByDesc('id')
                             ->get()
@@ -956,7 +953,7 @@
                         }
 
                         if (empty($items)) {
-                            $users = \App\Models\Master\User::when(
+                            $users = \App\Models\Rbac\User::when(
                                 $currentUserId,
                                 fn($q) => $q->where('id', '!=', $currentUserId),
                             )
@@ -1109,27 +1106,27 @@
                             Entry</a></li>
                     @if ($canAppPerm($appPermissionsMap['workspace']))
                         <li><a class="dropdown-item fs-7 fw-semibold {{ $currentModule === 'workspace' ? 'active' : '' }}"
-                                href="{{ route('workspace.kanban-project') }}"><i
+                                href="{{ $landingUrls['workspace'] }}"><i
                                     class="fa-solid fa-layer-group me-2 text-primary"></i> Team Workspace</a></li>
                     @endif
                     @if ($canAppPerm($appPermissionsMap['master']))
                         <li><a class="dropdown-item fs-7 {{ $currentModule === 'master' ? 'active' : '' }}"
-                                href="{{ route('master.dashboard') }}"><i
+                                href="{{ $landingUrls['master'] }}"><i
                                     class="fa-regular fa-compass me-2 text-muted"></i> Master Management</a></li>
                     @endif
                     @if ($canAppPerm($appPermissionsMap['monitoring']))
                         <li><a class="dropdown-item fs-7 {{ $currentModule === 'monitoring' ? 'active' : '' }}"
-                                href="{{ route('monitoring.dashboard') }}"><i
+                                href="{{ $landingUrls['monitoring'] }}"><i
                                     class="fa-solid fa-sliders me-2 text-muted"></i> Project Monitoring</a></li>
                     @endif
                     @if ($canAppPerm($appPermissionsMap['cardstock']))
                         <li><a class="dropdown-item fs-7 {{ $currentModule === 'cardstock' ? 'active' : '' }}"
-                                href="{{ route('cardstock.scanner') }}"><i
+                                href="{{ $landingUrls['cardstock'] }}"><i
                                     class="fa-solid fa-barcode me-2 text-muted"></i> Cardstock</a></li>
                     @endif
                     @if ($canAppPerm($appPermissionsMap['setting']))
                         <li><a class="dropdown-item fs-7 {{ $currentModule === 'setting' ? 'active' : '' }}"
-                                href="{{ route('setting.account') }}"><i class="fa-solid fa-gear me-2 text-muted"></i>
+                                href="{{ $landingUrls['setting'] }}"><i class="fa-solid fa-gear me-2 text-muted"></i>
                                 Master Settings</a></li>
                     @endif
                     <li>
@@ -1150,6 +1147,29 @@
     <div class="sidebar-scrollable flex-grow-1 p-3 overflow-y-auto">
         @if (!empty($sidebarMenu['sections']))
             @foreach ($sidebarMenu['sections'] as $secIndex => $sec)
+                @php
+                    // Filter item & submenu yang boleh diakses user agar judul section kosong tidak ikut tampil
+                    $visibleSectionItems = [];
+                    foreach ($sec['items'] ?? [] as $item) {
+                        if (!$canAppPerm($item['permission'] ?? null)) {
+                            continue;
+                        }
+                        if (!empty($item['has_submenu'])) {
+                            $visibleSub = array_values(
+                                array_filter(
+                                    $item['submenu'] ?? [],
+                                    fn($s) => $canAppPerm($s['permission'] ?? null),
+                                ),
+                            );
+                            if (empty($visibleSub)) {
+                                continue;
+                            }
+                            $item['_visible_submenu'] = $visibleSub;
+                        }
+                        $visibleSectionItems[] = $item;
+                    }
+                @endphp
+                @continue(empty($visibleSectionItems))
                 <div class="sidebar-section mb-4">
                     <div class="section-header d-flex align-items-center justify-content-between px-1 mb-2">
                         <span
@@ -1163,18 +1183,11 @@
                     </div>
 
                     <ul class="nav flex-column nav-list">
-                        @foreach ($sec['items'] as $item)
-                            @continue(!$canAppPerm($item['permission'] ?? null))
+                        @foreach ($visibleSectionItems as $item)
                             @if (!empty($item['has_submenu']))
                                 @php
-                                    $visibleSubmenu = array_values(
-                                        array_filter(
-                                            $item['submenu'] ?? [],
-                                            fn($s) => $canAppPerm($s['permission'] ?? null),
-                                        ),
-                                    );
+                                    $visibleSubmenu = $item['_visible_submenu'] ?? [];
                                 @endphp
-                                @continue(empty($visibleSubmenu))
                                 <li class="nav-item has-submenu {{ !empty($item['open']) ? 'open' : '' }}">
                                     <a href="#"
                                         class="nav-link d-flex align-items-center justify-content-between px-2.5 py-2 rounded {{ !empty($item['active']) ? 'text-dark fw-semibold active' : 'text-secondary' }}"

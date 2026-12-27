@@ -38,8 +38,9 @@
     </table>
 </div>
 
-@if (isset($departemens) && $departemens->hasPages())
-    <div class="mt-3 d-flex justify-content-end">
-        {{ $departemens->links('pagination::bootstrap-5') }}
+@if (isset($departemens) && $departemens instanceof \Illuminate\Pagination\LengthAwarePaginator && $departemens->total() > 0)
+    <div class="mt-3 pt-3 border-top d-flex flex-wrap align-items-center justify-content-between gap-2 fs-8 text-muted">
+        <div>Menampilkan {{ $departemens->firstItem() }}–{{ $departemens->lastItem() }} dari {{ $departemens->total() }} departemen</div>
+        <div>{{ $departemens->links('pagination::bootstrap-5') }}</div>
     </div>
 @endif

@@ -38,6 +38,7 @@ class SqlPostgreeDatabaseSeeder extends Seeder
             HrisTrafficEndpointsSeeder::class,
             SettingsUiTemplateSeeder::class,
             MasterHrSeeder::class,
+            CardstockSeeder::class,
         ]);
     }
 }

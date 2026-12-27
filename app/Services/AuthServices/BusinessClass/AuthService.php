@@ -6,7 +6,7 @@ namespace App\Services\AuthServices\BusinessClass;
 
 use App\Exceptions\LdapAuthenticationException;
 use App\Models\Logging\LogLogin;
-use App\Models\Master\User;
+use App\Models\Rbac\User;
 use App\Services\Core\Pattern\BaseBusinessService;
 use App\Services\Core\Pattern\ResponseContract;
 use App\Services\LdapAuthService;

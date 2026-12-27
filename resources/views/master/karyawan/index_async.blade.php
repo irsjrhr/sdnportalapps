@@ -135,9 +135,10 @@
     </table>
 </div>
 
-@if (isset($karyawans) && $karyawans->hasPages())
-    <div class="mt-3 d-flex justify-content-end">
-        {{ $karyawans->links('pagination::bootstrap-5') }}
+@if (isset($karyawans) && $karyawans instanceof \Illuminate\Pagination\LengthAwarePaginator && $karyawans->total() > 0)
+    <div class="mt-3 pt-3 border-top d-flex flex-wrap align-items-center justify-content-between gap-2 fs-8 text-muted">
+        <div>Menampilkan {{ $karyawans->firstItem() }}–{{ $karyawans->lastItem() }} dari {{ $karyawans->total() }} karyawan</div>
+        <div>{{ $karyawans->links('pagination::bootstrap-5') }}</div>
     </div>
 @endif
 

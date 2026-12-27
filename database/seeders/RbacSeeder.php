@@ -2,8 +2,8 @@
 
 namespace Database\Seeders;
 
-use App\Models\Master\Permission;
-use App\Models\Master\Role;
+use App\Models\Rbac\Permission;
+use App\Models\Rbac\Role;
 use Illuminate\Database\Seeder;
 use Spatie\Permission\PermissionRegistrar;
 

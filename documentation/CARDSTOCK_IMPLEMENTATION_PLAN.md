@@ -82,7 +82,7 @@ Seluruh skrip dibuatkan versi **PostgreSQL (`database/sql/sql_postgree/10_cardst
 | 10 | `cardstock_idempotency_keys` | `key` (`VARCHAR(120) PK`), `user_id` (FK), `endpoint`, `request_hash` (`CHAR(64)`), `response_status`, `response_body` (`JSONB`/`NVARCHAR(MAX)`), `created_at`, `expires_at` |
 
 > **Aturan Presisi & Integritas Data**:
-> - Tidak ada *hard delete* pada master produk, saldo awal, maupun transaksi counting (gunakan `is_active = false` atau `is_voided = true` / status final).
+> - **Tanpa `SoftDeletes` (`deleted_at` / `withTrashed` / `restore`)**: Seluruh 10 tabel & model `Cardstock*` tidak menggunakan `SoftDeletes` maupun kolom `deleted_at`. Status aktif/nonaktif master dikelola via `is_active` (atau hard delete bila belum terpakai di transaksi), baris draft memakai `is_voided = true`, dan header counting memakai status final (`CANCELLED`/`REJECTED`/`EXPIRED`), seluruhnya tercatat di `log_models` & `cardstock_counting_audit_trails`.
 > - `qty_masuk`, `qty_keluar`, `opening_qty` disimpan eksak `NUMERIC(18,4)`; konversi disimpan `NUMERIC(20,6)`; pembulatan *half up* maks. 2 desimal (tanpa trailing zero) **hanya saat format tampilan laporan**.
 
 ---

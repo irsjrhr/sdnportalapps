@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Services\MasterServices\BusinessClass;
 
-use App\Models\Master\Cabang;
-use App\Models\Master\Departemen;
-use App\Models\Master\Jabatan;
-use App\Models\Master\Karyawan;
-use App\Models\Master\KaryawanCabang;
-use App\Models\Master\Role;
-use App\Models\Master\User;
-use App\Models\Master\UserKaryawan;
+use App\Models\Hr\Cabang;
+use App\Models\Hr\Departemen;
+use App\Models\Hr\Jabatan;
+use App\Models\Hr\Karyawan;
+use App\Models\Hr\KaryawanCabang;
+use App\Models\Rbac\Role;
+use App\Models\Rbac\User;
+use App\Models\Hr\UserKaryawan;
 use App\Services\Core\Pattern\BaseBusinessService;
 use App\Services\Core\Pattern\ResponseContract;
 
@@ -25,18 +25,20 @@ class MasterHrService extends BaseBusinessService
     {
         $search = trim((string) $this->getPayloadValue('search', ''));
         $perPage = $this->resolvePerPage();
+        $page = max(1, (int) $this->getPayloadValue('page', 1));
 
         $query = Cabang::withCount('karyawans')->orderBy('nama_cabang');
         if ($search !== '') {
-            $query->where(function ($q) use ($search) {
-                $q->where('kode_cabang', 'like', "%{$search}%")
-                    ->orWhere('nama_cabang', 'like', "%{$search}%")
-                    ->orWhere('alamat_cabang', 'like', "%{$search}%");
+            $like = '%' . strtolower($search) . '%';
+            $query->where(function ($q) use ($like) {
+                $q->whereRaw('LOWER(kode_cabang) LIKE ?', [$like])
+                    ->orWhereRaw('LOWER(nama_cabang) LIKE ?', [$like])
+                    ->orWhereRaw("LOWER(COALESCE(alamat_cabang, '')) LIKE ?", [$like]);
             });
         }
 
         return ResponseContract::success_ok('Data cabang dimuat.', [
-            'cabangs' => $query->paginate($perPage)->withQueryString(),
+            'cabangs' => $query->paginate($perPage, ['*'], 'page', $page)->withQueryString(),
         ]);
     }
 
@@ -86,17 +88,19 @@ class MasterHrService extends BaseBusinessService
     {
         $search = trim((string) $this->getPayloadValue('search', ''));
         $perPage = $this->resolvePerPage();
+        $page = max(1, (int) $this->getPayloadValue('page', 1));
 
         $query = Departemen::withCount('karyawans')->orderBy('nama_dept');
         if ($search !== '') {
-            $query->where(function ($q) use ($search) {
-                $q->where('kode_dept', 'like', "%{$search}%")
-                    ->orWhere('nama_dept', 'like', "%{$search}%");
+            $like = '%' . strtolower($search) . '%';
+            $query->where(function ($q) use ($like) {
+                $q->whereRaw('LOWER(kode_dept) LIKE ?', [$like])
+                    ->orWhereRaw('LOWER(nama_dept) LIKE ?', [$like]);
             });
         }
 
         return ResponseContract::success_ok('Data departemen dimuat.', [
-            'departemens' => $query->paginate($perPage)->withQueryString(),
+            'departemens' => $query->paginate($perPage, ['*'], 'page', $page)->withQueryString(),
         ]);
     }
 
@@ -136,17 +140,19 @@ class MasterHrService extends BaseBusinessService
     {
         $search = trim((string) $this->getPayloadValue('search', ''));
         $perPage = $this->resolvePerPage();
+        $page = max(1, (int) $this->getPayloadValue('page', 1));
 
         $query = Jabatan::withCount('karyawans')->orderBy('nama_jabatan');
         if ($search !== '') {
-            $query->where(function ($q) use ($search) {
-                $q->where('kode_jabatan', 'like', "%{$search}%")
-                    ->orWhere('nama_jabatan', 'like', "%{$search}%");
+            $like = '%' . strtolower($search) . '%';
+            $query->where(function ($q) use ($like) {
+                $q->whereRaw('LOWER(kode_jabatan) LIKE ?', [$like])
+                    ->orWhereRaw('LOWER(nama_jabatan) LIKE ?', [$like]);
             });
         }
 
         return ResponseContract::success_ok('Data jabatan dimuat.', [
-            'jabatans' => $query->paginate($perPage)->withQueryString(),
+            'jabatans' => $query->paginate($perPage, ['*'], 'page', $page)->withQueryString(),
         ]);
     }
 
@@ -189,6 +195,7 @@ class MasterHrService extends BaseBusinessService
         $kodeDept = trim((string) $this->getPayloadValue('kode_dept', ''));
         $kodeJabatan = trim((string) $this->getPayloadValue('kode_jabatan', ''));
         $perPage = $this->resolvePerPage();
+        $page = max(1, (int) $this->getPayloadValue('page', 1));
 
         $query = Karyawan::with([
             'cabang:kode_cabang,nama_cabang,alamat_cabang,lat,long',
@@ -199,10 +206,11 @@ class MasterHrService extends BaseBusinessService
         ])->orderBy('nama_karyawan');
 
         if ($search !== '') {
-            $query->where(function ($q) use ($search) {
-                $q->where('nik', 'like', "%{$search}%")
-                    ->orWhere('nama_karyawan', 'like', "%{$search}%")
-                    ->orWhere('no_hp', 'like', "%{$search}%");
+            $like = '%' . strtolower($search) . '%';
+            $query->where(function ($q) use ($like) {
+                $q->whereRaw('LOWER(nik) LIKE ?', [$like])
+                    ->orWhereRaw('LOWER(nama_karyawan) LIKE ?', [$like])
+                    ->orWhereRaw("LOWER(COALESCE(no_hp, '')) LIKE ?", [$like]);
             });
         }
         if ($kodeCabang !== '') {
@@ -219,7 +227,7 @@ class MasterHrService extends BaseBusinessService
         }
 
         return ResponseContract::success_ok('Data karyawan dimuat.', [
-            'karyawans' => $query->paginate($perPage)->withQueryString(),
+            'karyawans' => $query->paginate($perPage, ['*'], 'page', $page)->withQueryString(),
             'cabangs' => Cabang::orderBy('nama_cabang')->get(['kode_cabang', 'nama_cabang', 'alamat_cabang', 'lat', 'long', 'radius_cabang']),
             'departemens' => Departemen::orderBy('nama_dept')->get(['kode_dept', 'nama_dept']),
             'jabatans' => Jabatan::orderBy('nama_jabatan')->get(['kode_jabatan', 'nama_jabatan']),

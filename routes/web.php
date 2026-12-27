@@ -4,6 +4,7 @@ use App\Http\Controllers\Cardstock\CategoriesController as CardstockCategoriesCo
 use App\Http\Controllers\Cardstock\DashboardController as CardstockDashboardController;
 use App\Http\Controllers\Cardstock\ItemsController as CardstockItemsController;
 use App\Http\Controllers\Cardstock\MutationsController as CardstockMutationsController;
+use App\Http\Controllers\Cardstock\OpeningBalanceController as CardstockOpeningBalanceController;
 use App\Http\Controllers\Cardstock\ScannerController as CardstockScannerController;
 use App\Http\Controllers\Cardstock\ScansController as CardstockScansController;
 use App\Http\Controllers\Master\ActiveAuthorizationController;
@@ -59,11 +60,24 @@ Route::middleware('auth')->group(function () {
     // SECTION FE (View Halaman, Partial Async & Download) - Tanpa Middleware Permission
     // =========================================================================
 
-    // ++++++ ROOT & ENTRY HUB (BEBAS AUTORISASI MODUL)
+    // ++++++ ROOT & ENTRY HUB (BEBAS AUTORISASI MODUL) + APP ENTRY POINTS
     // [FE - PAGE]
+    // Root "/" diarahkan ke Entry Hub netral (/entry) yang hanya membutuhkan middleware "auth"
+    // agar seluruh akun terautentikasi selalu punya halaman awal tanpa risiko 403 pasca-login.
     Route::get('/', fn() => redirect()->route('entry.index'));
     Route::get('/entry', [EntryController::class, 'index'])->name('entry.index');
-    //++++++ END OF ROOT & ENTRY HUB
+
+    // App Entry Points (/master, /workspace, /cardstock, /monitoring, /setting):
+    // Sengaja tidak dipasangi ->can(...) tunggal di level route karena syarat masuk App bersifat
+    // logika OR (memiliki minimal 1 permission ".view" modul di dalam App tersebut).
+    // Validasi akses & penyaringan modul/section yang tampil dilakukan di EntryController::appEntry()
+    // via AppLandingResolver::accessibleSectionsFor() (mengembalikan 403 jika 0 modul diizinkan).
+    Route::get('/master', [EntryController::class, 'appEntry'])->defaults('appKey', 'master')->name('master.entry');
+    Route::get('/workspace', [EntryController::class, 'appEntry'])->defaults('appKey', 'workspace')->name('workspace.entry');
+    Route::get('/cardstock', [EntryController::class, 'appEntry'])->defaults('appKey', 'cardstock')->name('cardstock.entry');
+    Route::get('/monitoring', [EntryController::class, 'appEntry'])->defaults('appKey', 'monitoring')->name('monitoring.entry');
+    Route::get('/setting', [EntryController::class, 'appEntry'])->defaults('appKey', 'setting')->name('setting.entry');
+    //++++++ END OF ROOT & ENTRY HUB + APP ENTRY POINTS
 
     // -------------------------------------------------------------------------
     // [App: Workspace]
@@ -327,7 +341,6 @@ Route::middleware('auth')->group(function () {
 
     // ++++++ MONITORING - INFRASTRUCTURE & ANALYTICS
     // [FE - PAGE] & [FE - ASYNC]
-    Route::get('/monitoring', fn() => redirect()->route('monitoring.dashboard'))->name('monitoring.index');
     Route::get('/monitoring/dashboard', [MonitoringDashboardController::class, 'index'])->can('monitoring.dashboard.view')->name('monitoring.dashboard');
     Route::get('/monitoring/dashboard/async', [MonitoringDashboardController::class, 'indexAsync'])->can('monitoring.dashboard.view')->name('monitoring.dashboard.async');
 
@@ -374,7 +387,6 @@ Route::middleware('auth')->group(function () {
 
     // ++++++ MASTER - DASHBOARD MASTER
     // [FE - PAGE]
-    Route::get('/master', fn() => redirect()->route('master.dashboard'))->can('master.dashboard.view')->name('master.index');
     Route::get('/master/dashboard', [MasterDashboardController::class, 'index'])->can('master.dashboard.view')->name('master.dashboard');
     // [FE - ASYNC]
     // Memuat partial KPI cards & 5 grafik Chart.js statistik Master Data (App, Module, Permission, Role, Users)
@@ -476,7 +488,6 @@ Route::middleware('auth')->group(function () {
 
     // ++++++ SETTING - PENGATURAN APLIKASI
     // [FE - PAGE]
-    Route::get('/setting', fn() => redirect()->route('setting.account'))->name('setting.index');
     Route::get('/setting/account', [AccountController::class, 'index'])->can('setting.account.view')->name('setting.account');
     Route::get('/setting/account/async', [AccountController::class, 'indexAsync'])->can('setting.account.view')->name('setting.account.async');
     Route::get('/media/avatar', [AccountController::class, 'avatarShow'])->name('setting.account.avatar.show');
@@ -741,7 +752,7 @@ Route::middleware('auth')->group(function () {
     Route::put('/master/api-data/karyawan/{nik}/cabang', [KaryawanController::class, 'syncCabang'])->name('master.karyawan.sync-cabang');
     //++++++ END OF MASTER - HR & ORGANISASI (API-DATA)
 
-    // ++++++ CARDSTOCK (UI STATIS)
+    // ++++++ CARDSTOCK (FE - PAGE & ASYNC)
     Route::get('/cardstock/scanner', [CardstockScannerController::class, 'index'])
         ->can('cardstock.scanner.view')
         ->name('cardstock.scanner');
@@ -754,13 +765,46 @@ Route::middleware('auth')->group(function () {
     Route::get('/cardstock/mutations', [CardstockMutationsController::class, 'index'])
         ->can('cardstock.mutations.view')
         ->name('cardstock.mutations');
-    Route::get('/cardstock/items', [CardstockItemsController::class, 'index'])
+
+    // Master Cardstock: Items (Blank Start), Categories & Rules, Opening Balances
+    Route::get('/master/cardstock/items', [CardstockItemsController::class, 'index'])
         ->can('master.cardstock-items.view')
         ->name('cardstock.items');
-    Route::get('/cardstock/categories', [CardstockCategoriesController::class, 'index'])
+    Route::get('/master/cardstock/items/async', [CardstockItemsController::class, 'indexAsync'])
+        ->can('master.cardstock-items.view')
+        ->name('cardstock.items.async');
+    Route::get('/cardstock/items/quick-lookup', [CardstockItemsController::class, 'quickLookup'])
+        ->name('cardstock.items.quick-lookup');
+    Route::get('/cardstock/items/by-barcode', [CardstockItemsController::class, 'lookupByBarcode'])
+        ->name('cardstock.items.by-barcode');
+
+    Route::get('/master/cardstock/categories', [CardstockCategoriesController::class, 'index'])
         ->can('master.cardstock-categories.view')
         ->name('cardstock.categories');
-    //++++++ END OF CARDSTOCK (UI STATIS)
+    Route::get('/master/cardstock/categories/async', [CardstockCategoriesController::class, 'indexAsync'])
+        ->can('master.cardstock-categories.view')
+        ->name('cardstock.categories.async');
+
+    Route::get('/master/cardstock/opening-balances', [CardstockOpeningBalanceController::class, 'index'])
+        ->can('master.cardstock-opening-balance.view')
+        ->name('cardstock.opening-balances');
+    Route::get('/master/cardstock/opening-balances/async', [CardstockOpeningBalanceController::class, 'indexAsync'])
+        ->can('master.cardstock-opening-balance.view')
+        ->name('cardstock.opening-balances.async');
+    //++++++ END OF CARDSTOCK (FE)
+
+    // ++++++ CARDSTOCK (BE - API-DATA)
+    Route::post('/master/api-data/cardstock/items', [CardstockItemsController::class, 'store'])->name('cardstock.items.store');
+    Route::put('/master/api-data/cardstock/items/{id}', [CardstockItemsController::class, 'update'])->name('cardstock.items.update');
+    Route::patch('/master/api-data/cardstock/items/{id}/toggle-active', [CardstockItemsController::class, 'toggleActive'])->name('cardstock.items.toggle-active');
+
+    Route::post('/master/api-data/cardstock/categories', [CardstockCategoriesController::class, 'store'])->name('cardstock.categories.store');
+    Route::put('/master/api-data/cardstock/categories/{id}', [CardstockCategoriesController::class, 'update'])->name('cardstock.categories.update');
+    Route::patch('/master/api-data/cardstock/categories/{id}/toggle-active', [CardstockCategoriesController::class, 'toggleActive'])->name('cardstock.categories.toggle-active');
+
+    Route::post('/master/api-data/cardstock/opening-balances', [CardstockOpeningBalanceController::class, 'store'])->name('cardstock.opening-balances.store');
+    Route::post('/master/api-data/cardstock/opening-balances/roll-forward', [CardstockOpeningBalanceController::class, 'rollForward'])->name('cardstock.opening-balances.roll-forward');
+    //++++++ END OF CARDSTOCK (BE - API-DATA)
 });
 
 require __DIR__ . '/auth.php';

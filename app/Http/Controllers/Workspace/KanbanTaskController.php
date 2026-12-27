@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Workspace;
 
 use App\Http\Controllers\Controller;
-use App\Models\Master\User;
+use App\Models\Rbac\User;
 use App\Models\Workspace\WorkspaceDocument;
 use App\Models\Workspace\WorkspaceProject;
 use App\Models\Workspace\WorkspaceProjectRole;

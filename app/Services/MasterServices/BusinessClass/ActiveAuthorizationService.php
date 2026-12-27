@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Services\MasterServices\BusinessClass;
 
-use App\Models\Master\App;
-use App\Models\Master\Role;
-use App\Models\Master\User;
+use App\Models\Rbac\App;
+use App\Models\Rbac\Role;
+use App\Models\Rbac\User;
 use App\Services\Core\Pattern\BaseBusinessService;
 use App\Services\Core\Pattern\ResponseContract;
 use Illuminate\Support\Facades\DB;

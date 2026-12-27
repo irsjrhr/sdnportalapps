@@ -1,11 +1,19 @@
 @php
-$rawMessage = $message ?? (isset($exception) ? $exception->getMessage() : '') ?: 'Anda tidak memiliki hak akses untuk tindakan ini.';
-$isProjectScope = ($authScope ?? null) === 'project' || str_contains($rawMessage, '[Autorisasi Project]');
-$scopeLabel = $isProjectScope ? 'Autorisasi Level Project (Per-Project RBAC)' : 'Autorisasi Level Aplikasi (Global RBAC)';
-$badgeClass = $isProjectScope ? 'bg-warning-subtle text-warning-emphasis border-warning-subtle' : 'bg-danger-subtle text-danger border-danger-subtle';
-$iconBg = $isProjectScope ? 'linear-gradient(135deg, #f59e0b, #d97706)' : 'linear-gradient(135deg, #ef4444, #dc2626)';
-$ringColor = $isProjectScope ? 'rgba(245, 158, 11, 0.25)' : 'rgba(239, 68, 68, 0.25)';
-$cleanMessage = trim(str_replace(['[Autorisasi Aplikasi]', '[Autorisasi Project]'], '', $rawMessage));
+    $rawMessage =
+        $message ?? (isset($exception) ? $exception->getMessage() : '') ?:
+        'Anda tidak memiliki hak akses untuk tindakan ini.';
+    $isProjectScope = ($authScope ?? null) === 'project' || str_contains($rawMessage, '[Autorisasi Project]');
+    $scopeLabel = $isProjectScope
+        ? 'Autorisasi Level Project (Per-Project RBAC)'
+        : 'Autorisasi Level Aplikasi (Global RBAC)';
+    $badgeClass = $isProjectScope
+        ? 'bg-warning-subtle text-warning-emphasis border-warning-subtle'
+        : 'bg-danger-subtle text-danger border-danger-subtle';
+    $iconBg = $isProjectScope
+        ? 'linear-gradient(135deg, #f59e0b, #d97706)'
+        : 'linear-gradient(135deg, #ef4444, #dc2626)';
+    $ringColor = $isProjectScope ? 'rgba(245, 158, 11, 0.25)' : 'rgba(239, 68, 68, 0.25)';
+    $cleanMessage = trim(str_replace(['[Autorisasi Aplikasi]', '[Autorisasi Project]'], '', $rawMessage));
 @endphp
 <!DOCTYPE html>
 <html lang="id">
@@ -17,8 +25,10 @@ $cleanMessage = trim(str_replace(['[Autorisasi Aplikasi]', '[Autorisasi Project]
     <meta name="theme-color" content="#0f172a">
     <link rel="icon" type="image/png" href="{{ asset('assets/img/sdnicon.png') }}">
     <title>403 Akses Ditolak - {{ config('app.name', 'SDN Portal Apps') }}</title>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="{{ asset('assets/vendor/bootstrap/bootstrap.min.css') }}" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
     <style>
         body {
@@ -216,7 +226,8 @@ $cleanMessage = trim(str_replace(['[Autorisasi Aplikasi]', '[Autorisasi Project]
         </div>
 
         <div class="mb-2 fade-item fade-item-1">
-            <span class="badge border rounded-pill px-3 py-1.5 fw-semibold {{ $badgeClass }}" style="font-size: 0.78rem;">
+            <span class="badge border rounded-pill px-3 py-1.5 fw-semibold {{ $badgeClass }}"
+                style="font-size: 0.78rem;">
                 <i class="fa-solid {{ $isProjectScope ? 'fa-folder-lock' : 'fa-lock' }} me-1"></i>
                 {{ $scopeLabel }}
             </span>
@@ -233,26 +244,31 @@ $cleanMessage = trim(str_replace(['[Autorisasi Aplikasi]', '[Autorisasi Project]
             </div>
             <div class="text-muted">
                 @if ($isProjectScope)
-                Hak akses ini diatur per proyek pada <strong>Role &amp; Permission Project</strong>. Hubungi <em>Project Lead</em> atau admin proyek Anda.
+                    Hak akses ini diatur per proyek pada <strong>Role &amp; Permission Project</strong>. Hubungi
+                    <em>Project Lead</em> atau admin proyek Anda.
                 @else
-                Hak akses ini diatur secara global oleh <strong>Autorisasi Aplikasi (RBAC)</strong>. Hubungi Administrator sistem jika Anda memerlukan izin ke halaman ini.
-                @if (! empty($requiredPermissions))
-                <div class="mt-2 pt-2 border-top d-flex flex-wrap align-items-center gap-1">
-                    <span class="fw-semibold text-dark me-1">Izin yang dibutuhkan:</span>
-                    @foreach ($requiredPermissions as $perm)
-                    <code class="px-2 py-1 rounded bg-white border text-danger fw-semibold">{{ $perm }}</code>
-                    @endforeach
-                </div>
-                @endif
+                    Hak akses ini diatur secara global oleh <strong>Autorisasi Aplikasi (RBAC)</strong>. Hubungi
+                    Administrator sistem jika Anda memerlukan izin ke halaman ini.
+                    @if (!empty($requiredPermissions))
+                        <div class="mt-2 pt-2 border-top d-flex flex-wrap align-items-center gap-1">
+                            <span class="fw-semibold text-dark me-1">Izin yang dibutuhkan:</span>
+                            @foreach ($requiredPermissions as $perm)
+                                <code
+                                    class="px-2 py-1 rounded bg-white border text-danger fw-semibold">{{ $perm }}</code>
+                            @endforeach
+                        </div>
+                    @endif
                 @endif
             </div>
         </div>
 
         <div class="d-flex flex-wrap align-items-center justify-content-center gap-2 fade-item fade-item-4">
-            <button type="button" onclick="window.history.back()" class="btn btn-light border px-3 py-2 rounded-3 fw-semibold btn-syncboard">
+            <button type="button" onclick="window.history.back()"
+                class="btn btn-light border px-3 py-2 rounded-3 fw-semibold btn-syncboard">
                 <i class="fa-solid fa-arrow-left me-1"></i> Kembali
             </button>
-            <a href="{{ url('/') }}" class="btn btn-primary px-4 py-2 rounded-3 fw-semibold shadow-sm btn-syncboard">
+            <a href="{{ url('/') }}"
+                class="btn btn-primary px-4 py-2 rounded-3 fw-semibold shadow-sm btn-syncboard">
                 <i class="fa-solid fa-house me-1"></i> Beranda
             </a>
         </div>
