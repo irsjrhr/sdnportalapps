@@ -48,6 +48,7 @@ Setiap pembuatan fitur, method, controller, service, model, dan view baru wajib 
 - [Panduan Autentikasi & RBAC (`db_sdnportalapps`)](AUTH_AND_RBAC_GUIDE.md)
 - [Materi Lengkap: Autorisasi Role & Permission Project Workspace](WORKSPACE_PROJECT_AUTHORIZATION_GUIDE.md)
 - [Implementation Plan — Project-Level Workspace Authorization](PROJECT_AUTHORIZATION_IMPLEMENTATION_PLAN.md)
+- [Implementation Plan — Aplikasi Cardstock (Kartu Stok Flow)](CARDSTOCK_IMPLEMENTATION_PLAN.md)
 - [Indeks Skrip SQL Server (`database/sql/sql_server`)](../database/sql/sql_server/README.md)
 - [SQL DDL Project-Level Workspace Authorization](../database/sql/sql_server/03_project_authorization/db_sdnportalapps_project_auth_ddl.sql)
 - [SQL Seed Project-Level Workspace Authorization (11 Modules & Permissions)](../database/sql/sql_server/03_project_authorization/db_sdnportalapps_project_auth_seed.sql)
