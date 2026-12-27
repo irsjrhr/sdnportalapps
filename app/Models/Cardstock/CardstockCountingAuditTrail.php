@@ -14,6 +14,8 @@ class CardstockCountingAuditTrail extends Model
 
     protected $table = 'cardstock_counting_audit_trails';
 
+    protected $dateFormat = 'Y-m-d H:i:sP';
+
     protected $fillable = [
         'header_id',
         'detail_id',

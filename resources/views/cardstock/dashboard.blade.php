@@ -8,39 +8,38 @@
 
 @push('styles')
 <link rel="stylesheet" href="{{ asset('assets/css/warehouse.css') }}">
+<link rel="stylesheet" href="{{ asset('assets/vendor/flatpickr/flatpickr.min.css') }}">
+<style>
+    .kpi-slider-wrapper {
+        position: relative;
+    }
+    .kpi-slider-track {
+        display: flex;
+        flex-wrap: nowrap;
+        gap: 0.875rem;
+        overflow-x: auto;
+        scroll-behavior: smooth;
+        scroll-snap-type: x proximity;
+        padding-bottom: 0.5rem;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(100, 116, 139, 0.35) transparent;
+    }
+    .kpi-slider-track::-webkit-scrollbar {
+        height: 6px;
+    }
+    .kpi-slider-track::-webkit-scrollbar-track {
+        background: transparent;
+    }
+    .kpi-slider-track::-webkit-scrollbar-thumb {
+        background: rgba(100, 116, 139, 0.3);
+        border-radius: 999px;
+    }
+    .kpi-slider-item {
+        flex: 0 0 265px;
+        scroll-snap-align: start;
+    }
+</style>
 @endpush
-
-@php
-    $totalSku = 48;
-    $stockAwal = 1250;
-    $stockIn = 640;
-    $stockOut = 415;
-    $saldoAkhir = $stockAwal + $stockIn - $stockOut;
-    $totalTransactions = 124;
-
-    $skuGroups = [
-        [
-            'id' => 'sku-grp-1',
-            'sku' => 'SKU-ULI-001',
-            'name' => 'Lifebuoy Bodywash Refill 450ml',
-            'cat' => 'Personal Care',
-            'rows' => [
-                ['tanggal' => '26 Des 2026 10:24', 'keterangan' => 'Penerimaan Gudang Utama', 'barcode' => '8991002101011', 'lokasi' => 'JKT-DC1 · Gudang Utama', 'in_kar' => 12, 'in_pack' => 0, 'in_pcs' => 0, 'out_kar' => 0, 'out_pack' => 0, 'out_pcs' => 0, 'petugas' => 'Budi Santoso'],
-                ['tanggal' => '26 Des 2026 09:40', 'keterangan' => 'Pengiriman Depo Bekasi', 'barcode' => '8991002101011', 'lokasi' => 'BKS-01 · Depo Bekasi', 'in_kar' => 0, 'in_pack' => 0, 'in_pcs' => 0, 'out_kar' => 4, 'out_pack' => 2, 'out_pcs' => 0, 'petugas' => 'Rina Wijaya'],
-            ],
-        ],
-        [
-            'id' => 'sku-grp-2',
-            'sku' => 'SKU-ULI-003',
-            'name' => 'Kecap Bango Manis Pouch 520ml',
-            'cat' => 'Foods & Seasoning',
-            'rows' => [
-                ['tanggal' => '26 Des 2026 10:18', 'keterangan' => 'Retur & Repackaging', 'barcode' => '8991002103039', 'lokasi' => 'JKT-DC1 · Gudang Utama', 'in_kar' => 6, 'in_pack' => 4, 'in_pcs' => 12, 'out_kar' => 0, 'out_pack' => 0, 'out_pcs' => 0, 'petugas' => 'Andi Pratama'],
-                ['tanggal' => '26 Des 2026 08:50', 'keterangan' => 'Dispatch Outlet Surabaya', 'barcode' => '8991002103046', 'lokasi' => 'SBY-01 · Hub Surabaya', 'in_kar' => 0, 'in_pack' => 0, 'in_pcs' => 0, 'out_kar' => 5, 'out_pack' => 0, 'out_pcs' => 0, 'petugas' => 'Siti Aminah'],
-            ],
-        ],
-    ];
-@endphp
 
 @section('content')
 <section class="project-header p-4 bg-white border-bottom d-flex flex-wrap align-items-center justify-content-between gap-3">
@@ -50,251 +49,236 @@
         </div>
         <div>
             <div class="d-flex align-items-center gap-2">
-                <h1 class="project-title h4 fw-extrabold mb-0 text-dark">Admin Panel & Monitoring Gudang</h1>
-                <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle fs-9">UI STATIS</span>
+                <h1 class="project-title h4 fw-extrabold mb-0 text-dark">Admin Panel &amp; Monitoring Gudang</h1>
+                <span class="badge bg-success-subtle text-success border border-success-subtle fs-9">LIVE DB</span>
             </div>
-            <span class="text-muted fs-7">Ringkasan stok barang, aktivitas scan IN/OUT, dan manajemen data transaksi</span>
+            <span class="text-muted fs-7">Ringkasan stok barang, aktivitas scan IN/OUT, dan analisis kartu stok per cabang</span>
         </div>
     </div>
 
-    <div class="d-flex align-items-center gap-2">
-        <a href="{{ route('cardstock.scanner', ['mode' => 'in']) }}" class="btn btn-success px-3 py-2 fw-semibold rounded-3 d-flex align-items-center gap-2 shadow-xs">
-            <i class="fa-solid fa-barcode"></i> Mulai Scan IN
-        </a>
-        <a href="{{ route('cardstock.scans') }}" class="btn btn-primary px-3 py-2 fw-semibold rounded-3 d-flex align-items-center gap-2 shadow-xs">
-            <i class="fa-solid fa-list-check"></i> Manage Data Scan
-        </a>
+    <div class="d-flex flex-wrap align-items-center gap-2">
+        @can('cardstock.dashboard.export')
+            <button type="button" id="btnExportDashboardCsv" class="btn btn-outline-secondary px-3 py-2 fw-semibold rounded-3 d-flex align-items-center gap-2 shadow-xs">
+                <i class="fa-solid fa-file-csv text-success"></i> Export CSV
+            </button>
+        @endcan
+        @can('cardstock.scanner.view')
+            <a href="{{ route('cardstock.scanner', ['mode' => 'in']) }}" class="btn btn-success px-3 py-2 fw-semibold rounded-3 d-flex align-items-center gap-2 shadow-xs">
+                <i class="fa-solid fa-barcode"></i> Mulai Scan IN
+            </a>
+        @endcan
+        @can('cardstock.scans.view')
+            <a href="{{ route('cardstock.scans') }}" class="btn btn-primary px-3 py-2 fw-semibold rounded-3 d-flex align-items-center gap-2 shadow-xs">
+                <i class="fa-solid fa-list-check"></i> Manage Data Scan
+            </a>
+        @endcan
     </div>
 </section>
 
 <div class="view-wrapper flex-grow-1 p-4 bg-main">
-    <!-- KPI Cards Row 1 -->
-    <div class="row g-3 mb-4">
-        <div class="col-12 col-sm-6 col-xl-3">
-            <div class="card border rounded-4 shadow-xs bg-white p-3 h-100">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <span class="text-muted fs-8 fw-bold text-uppercase d-block mb-1">Total SKU Barang</span>
-                        <h2 class="fw-extrabold mb-0 text-dark">{{ $totalSku }}</h2>
-                        <span class="fs-9 text-muted">Terdaftar dengan Barcode</span>
-                    </div>
-                    <div class="rounded-3 bg-primary-subtle text-primary p-3">
-                        <i class="fa-solid fa-boxes-stacked fs-4"></i>
-                    </div>
+    {{-- Filter Bar (Submit-Only + Proper Flatpickr Calendar Date-Range Picker) --}}
+    <div class="card border rounded-4 shadow-xs bg-white p-3 mb-4">
+        <form id="dashboardFilterForm" class="row g-2 align-items-end">
+            <div class="col-12 col-md-6 col-xl-3">
+                <label class="form-label fs-9 fw-bold text-uppercase text-muted mb-1">Periode Tanggal (Calendar)</label>
+                <div class="input-group input-group-sm">
+                    <span class="input-group-text bg-light border-end-0 text-primary">
+                        <i class="fa-regular fa-calendar-days"></i>
+                    </span>
+                    <input type="text" class="form-control border-start-0 bg-white cursor-pointer" id="filterCalendarRange" placeholder="Pilih rentang tanggal..." readonly>
+                    <button type="button" class="btn btn-light border" id="btnResetCalendarMonth" title="Bulan Berjalan">
+                        <i class="fa-solid fa-calendar-day text-muted"></i>
+                    </button>
                 </div>
+                <input type="hidden" id="filterDateFrom" name="date_from" value="{{ $defaultDateFrom }}">
+                <input type="hidden" id="filterDateTo" name="date_to" value="{{ $defaultDateTo }}">
             </div>
-        </div>
 
-        <div class="col-12 col-sm-6 col-xl-3">
-            <div class="card border rounded-4 shadow-xs bg-white p-3 h-100">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <span class="text-muted fs-8 fw-bold text-uppercase d-block mb-1">Scan Masuk (IN)</span>
-                        <h2 class="fw-extrabold mb-0 text-success">+{{ number_format($stockIn, 0, ',', '.') }}</h2>
-                        <span class="fs-9 text-success fw-semibold">Total unit masuk</span>
-                    </div>
-                    <div class="rounded-3 bg-success-subtle text-success p-3">
-                        <i class="fa-solid fa-arrow-right-to-bracket fs-4"></i>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-12 col-sm-6 col-xl-3">
-            <div class="card border rounded-4 shadow-xs bg-white p-3 h-100">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <span class="text-muted fs-8 fw-bold text-uppercase d-block mb-1">Scan Keluar (OUT)</span>
-                        <h2 class="fw-extrabold mb-0 text-danger">-{{ number_format($stockOut, 0, ',', '.') }}</h2>
-                        <span class="fs-9 text-danger fw-semibold">Total unit keluar</span>
-                    </div>
-                    <div class="rounded-3 bg-danger-subtle text-danger p-3">
-                        <i class="fa-solid fa-arrow-right-from-bracket fs-4"></i>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-12 col-sm-6 col-xl-3">
-            <div class="card border rounded-4 shadow-xs bg-white p-3 h-100 border-primary border-opacity-25">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <span class="text-muted fs-8 fw-bold text-uppercase d-block mb-1">Total Transaksi Scan</span>
-                        <h2 class="fw-extrabold mb-0 text-primary">{{ $totalTransactions }}</h2>
-                        <span class="fs-9 text-dark fw-semibold">Tercatat otomatis</span>
-                    </div>
-                    <div class="rounded-3 bg-primary-subtle text-primary p-3">
-                        <i class="fa-solid fa-database fs-4"></i>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- KPI Cards Row 2 -->
-    <div class="row g-3 mb-4">
-        <div class="col-12 col-sm-6 col-xl-3">
-            <div class="card border rounded-4 shadow-xs bg-white p-3 h-100">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <span class="text-muted fs-8 fw-bold text-uppercase d-block mb-1">Stock Awal</span>
-                        <h2 class="fw-extrabold mb-0 text-dark">{{ number_format($stockAwal, 0, ',', '.') }}</h2>
-                        <span class="fs-9 text-muted">Saldo awal periode</span>
-                    </div>
-                    <div class="rounded-3 bg-secondary-subtle text-secondary p-3">
-                        <i class="fa-solid fa-warehouse fs-4"></i>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-12 col-sm-6 col-xl-3">
-            <div class="card border rounded-4 shadow-xs bg-white p-3 h-100">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <span class="text-muted fs-8 fw-bold text-uppercase d-block mb-1">Stock In</span>
-                        <h2 class="fw-extrabold mb-0 text-success">+{{ number_format($stockIn, 0, ',', '.') }}</h2>
-                        <span class="fs-9 text-success fw-semibold">Total barang masuk</span>
-                    </div>
-                    <div class="rounded-3 bg-success-subtle text-success p-3">
-                        <i class="fa-solid fa-circle-plus fs-4"></i>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-12 col-sm-6 col-xl-3">
-            <div class="card border rounded-4 shadow-xs bg-white p-3 h-100">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <span class="text-muted fs-8 fw-bold text-uppercase d-block mb-1">Stock Out</span>
-                        <h2 class="fw-extrabold mb-0 text-danger">-{{ number_format($stockOut, 0, ',', '.') }}</h2>
-                        <span class="fs-9 text-danger fw-semibold">Total barang keluar</span>
-                    </div>
-                    <div class="rounded-3 bg-danger-subtle text-danger p-3">
-                        <i class="fa-solid fa-circle-minus fs-4"></i>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-12 col-sm-6 col-xl-3">
-            <div class="card border rounded-4 shadow-xs bg-white p-3 h-100" style="border-color: rgba(79, 70, 229, 0.3) !important;">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <span class="text-muted fs-8 fw-bold text-uppercase d-block mb-1">Saldo Akhir</span>
-                        <h2 class="fw-extrabold mb-0 text-primary">{{ number_format($saldoAkhir, 0, ',', '.') }}</h2>
-                        <span class="fs-9 text-muted">Stock Awal + In − Out</span>
-                    </div>
-                    <div class="rounded-3 bg-primary-subtle text-primary p-3">
-                        <i class="fa-solid fa-scale-balanced fs-4"></i>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Grouped Per-SKU Scan Summary -->
-    <div class="row g-4">
-        <div class="col-12">
-            <div class="card border rounded-4 shadow-xs bg-white overflow-hidden">
-                <div class="p-3 border-bottom bg-light d-flex flex-wrap justify-content-between align-items-center gap-2">
-                    <div>
-                        <h6 class="fw-bold text-dark mb-0"><i class="fa-solid fa-layer-group text-primary me-2"></i> Ringkasan Scan IN & OUT (Grouped Per SKU)</h6>
-                        <span class="fs-9 text-muted">1 SKU dapat memiliki beberapa barcode berbeda dari aktivitas scan gudang</span>
-                    </div>
-                    <a href="{{ route('cardstock.scans') }}" class="fs-8 fw-semibold text-decoration-none">Kelola Semua &raquo;</a>
-                </div>
-
-                <div class="p-3 d-flex flex-column gap-3 bg-main">
-                    @foreach($skuGroups as $sg)
-                        @php
-                            $rows = collect($sg['rows']);
-                            $totInKar = $rows->sum('in_kar');
-                            $totInPack = $rows->sum('in_pack');
-                            $totInPcs = $rows->sum('in_pcs');
-                            $totOutKar = $rows->sum('out_kar');
-                            $totOutPack = $rows->sum('out_pack');
-                            $totOutPcs = $rows->sum('out_pcs');
-                        @endphp
-                        <div class="border rounded-4 overflow-hidden bg-white shadow-xs">
-                            <div class="px-3 py-2 bg-light border-bottom d-flex flex-wrap align-items-center justify-content-between gap-2">
-                                <div class="d-flex align-items-center gap-2">
-                                    <span class="badge bg-primary text-white font-mono fs-9 px-2.5 py-1">{{ $sg['sku'] }}</span>
-                                    <strong class="text-dark fs-7">{{ $sg['name'] }}</strong>
-                                    <span class="text-muted fs-9 d-none d-sm-inline">· {{ $sg['cat'] }}</span>
-                                </div>
-                                <div class="d-flex align-items-center gap-1">
-                                    <span class="badge bg-white text-dark border fs-9 font-mono">{{ $rows->count() }} Transaksi</span>
-                                    <button type="button" class="btn btn-sm btn-light border px-2 py-0 ms-1" data-bs-toggle="collapse" data-bs-target="#{{ $sg['id'] }}" aria-expanded="true">
-                                        <i class="fa-solid fa-chevron-down fs-9"></i>
-                                    </button>
-                                </div>
-                            </div>
-                            <div class="collapse show" id="{{ $sg['id'] }}">
-                                <div class="table-responsive">
-                                    <table class="table table-bordered table-hover align-middle mb-0 fs-7">
-                                        <thead class="table-light fs-8 text-uppercase text-muted text-center align-middle">
-                                            <tr>
-                                                <th rowspan="2" style="width: 48px;">No</th>
-                                                <th rowspan="2" class="text-start">Tanggal</th>
-                                                <th rowspan="2" class="text-start">Keterangan</th>
-                                                <th rowspan="2" class="text-start">Lokasi</th>
-                                                <th colspan="3" class="bg-success-subtle text-success">Masuk</th>
-                                                <th colspan="3" class="bg-danger-subtle text-danger">Keluar</th>
-                                                <th rowspan="2" class="text-start">Petugas</th>
-                                            </tr>
-                                            <tr>
-                                                <th class="bg-success-subtle text-success" style="width: 56px;">Kar</th>
-                                                <th class="bg-success-subtle text-success" style="width: 56px;">Pack</th>
-                                                <th class="bg-success-subtle text-success" style="width: 56px;">Pcs</th>
-                                                <th class="bg-danger-subtle text-danger" style="width: 56px;">Kar</th>
-                                                <th class="bg-danger-subtle text-danger" style="width: 56px;">Pack</th>
-                                                <th class="bg-danger-subtle text-danger" style="width: 56px;">Pcs</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            @foreach($rows as $i => $row)
-                                                <tr>
-                                                    <td class="text-center fw-semibold text-muted">{{ $i + 1 }}</td>
-                                                    <td class="text-nowrap fs-8 text-dark">{{ $row['tanggal'] }}</td>
-                                                    <td>
-                                                        <span class="fw-semibold text-dark d-block">{{ $row['keterangan'] }}</span>
-                                                        <span class="badge bg-light text-secondary border font-mono fs-9">{{ $row['barcode'] }}</span>
-                                                    </td>
-                                                    <td class="fs-8 text-secondary text-nowrap">
-                                                        <i class="fa-solid fa-location-dot text-primary me-1"></i>{{ $row['lokasi'] }}
-                                                    </td>
-                                                    <td class="text-center font-mono {{ $row['in_kar'] > 0 ? 'fw-bold text-success' : 'text-muted' }}">{{ $row['in_kar'] }}</td>
-                                                    <td class="text-center font-mono {{ $row['in_pack'] > 0 ? 'fw-bold text-success' : 'text-muted' }}">{{ $row['in_pack'] }}</td>
-                                                    <td class="text-center font-mono {{ $row['in_pcs'] > 0 ? 'fw-bold text-success' : 'text-muted' }}">{{ $row['in_pcs'] }}</td>
-                                                    <td class="text-center font-mono {{ $row['out_kar'] > 0 ? 'fw-bold text-danger' : 'text-muted' }}">{{ $row['out_kar'] }}</td>
-                                                    <td class="text-center font-mono {{ $row['out_pack'] > 0 ? 'fw-bold text-danger' : 'text-muted' }}">{{ $row['out_pack'] }}</td>
-                                                    <td class="text-center font-mono {{ $row['out_pcs'] > 0 ? 'fw-bold text-danger' : 'text-muted' }}">{{ $row['out_pcs'] }}</td>
-                                                    <td class="fs-8 text-dark text-nowrap">{{ $row['petugas'] }}</td>
-                                                </tr>
-                                            @endforeach
-                                        </tbody>
-                                        <tfoot class="table-light fw-bold fs-8">
-                                            <tr>
-                                                <td colspan="4" class="text-end text-muted text-uppercase">Total {{ $sg['sku'] }}</td>
-                                                <td class="text-center font-mono text-success">{{ $totInKar }}</td>
-                                                <td class="text-center font-mono text-success">{{ $totInPack }}</td>
-                                                <td class="text-center font-mono text-success">{{ $totInPcs }}</td>
-                                                <td class="text-center font-mono text-danger">{{ $totOutKar }}</td>
-                                                <td class="text-center font-mono text-danger">{{ $totOutPack }}</td>
-                                                <td class="text-center font-mono text-danger">{{ $totOutPcs }}</td>
-                                                <td></td>
-                                            </tr>
-                                        </tfoot>
-                                    </table>
-                                </div>
-                            </div>
-                        </div>
+            <div class="col-12 col-sm-6 col-xl-2">
+                <label class="form-label fs-9 fw-bold text-uppercase text-muted mb-1">Cabang</label>
+                <select class="form-select form-select-sm" id="filterCabang" name="kode_cabang">
+                    <option value="">Semua Cabang Akses</option>
+                    @foreach ($cabangs as $cab)
+                        <option value="{{ $cab->kode_cabang }}">{{ $cab->kode_cabang }} · {{ $cab->nama_cabang }}</option>
                     @endforeach
+                </select>
+            </div>
+
+            <div class="col-6 col-sm-6 col-xl-2">
+                <label class="form-label fs-9 fw-bold text-uppercase text-muted mb-1">Kategori Kegiatan</label>
+                <select class="form-select form-select-sm" id="filterKategori" name="kategori_kegiatan_id">
+                    <option value="">Semua Kategori</option>
+                    @foreach ($categories as $cat)
+                        <option value="{{ $cat->id }}">{{ $cat->name }}</option>
+                    @endforeach
+                </select>
+            </div>
+
+            <div class="col-6 col-sm-4 col-xl-1">
+                <label class="form-label fs-9 fw-bold text-uppercase text-muted mb-1">Lokasi</label>
+                <select class="form-select form-select-sm" id="filterLokasi" name="lokasi_stok">
+                    <option value="">Semua</option>
+                    <option value="GOOD">GOOD</option>
+                    <option value="BAD">BAD</option>
+                </select>
+            </div>
+
+            <div class="col-6 col-sm-4 col-xl-1">
+                <label class="form-label fs-9 fw-bold text-uppercase text-muted mb-1">Tipe</label>
+                <select class="form-select form-select-sm" id="filterTipe" name="tipe_transaksi">
+                    <option value="">Semua</option>
+                    <option value="MASUK">IN</option>
+                    <option value="KELUAR">OUT</option>
+                </select>
+            </div>
+
+            <div class="col-6 col-sm-4 col-xl-3">
+                <label class="form-label fs-9 fw-bold text-uppercase text-muted mb-1">Cari SKU / Barcode</label>
+                <div class="input-group input-group-sm">
+                    <input type="text" class="form-control" id="filterSearch" name="search" placeholder="SKU / Nama / Barcode...">
+                    <button type="submit" id="btnSubmitDashboardFilter" class="btn btn-primary fw-semibold px-3">
+                        <i class="fa-solid fa-magnifying-glass me-1"></i> Cari
+                    </button>
+                    <button type="button" id="btnResetDashboardFilter" class="btn btn-light border" title="Reset Filter">
+                        <i class="fa-solid fa-rotate-left"></i>
+                    </button>
                 </div>
             </div>
+        </form>
+    </div>
+
+    {{-- Async Container: KPI Row 1, KPI Row 2 & Grouped Per-SKU Summary --}}
+    <div id="asyncDashboardContainer">
+        <div class="text-center py-5 text-muted">
+            <div class="spinner-border text-primary mb-2" role="status"></div>
+            <div class="small">Memuat data Dashboard Inventory...</div>
         </div>
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script src="{{ asset('assets/vendor/flatpickr/flatpickr.min.js') }}"></script>
+<script src="{{ asset('assets/vendor/flatpickr/id.js') }}"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const asyncUrl = @json(route('cardstock.dashboard.async'));
+    const exportUrl = @json(route('cardstock.dashboard.export'));
+    const form = document.getElementById('dashboardFilterForm');
+    const container = document.getElementById('asyncDashboardContainer');
+    const defaultDateFrom = @json($defaultDateFrom);
+    const defaultDateTo = @json($defaultDateTo);
+    const inputDateFrom = document.getElementById('filterDateFrom');
+    const inputDateTo = document.getElementById('filterDateTo');
+
+    const parseYmd = (ymd) => {
+        const [y, m, d] = String(ymd).split('-').map(Number);
+        return new Date(y, (m || 1) - 1, d || 1);
+    };
+
+    const formatYmd = (d) => {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+    };
+
+    // Inisialisasi Proper Flatpickr Calendar Date-Range Picker (Self-Hosted, Default Hari Ini)
+    let fpInstance = null;
+    if (typeof window.flatpickr === 'function') {
+        fpInstance = window.flatpickr('#filterCalendarRange', {
+            mode: 'range',
+            locale: 'id',
+            dateFormat: 'd M Y',
+            defaultDate: [parseYmd(defaultDateFrom), parseYmd(defaultDateTo)],
+            allowInput: false,
+            onChange: function (selectedDates) {
+                if (selectedDates.length === 1) {
+                    const d1 = formatYmd(selectedDates[0]);
+                    inputDateFrom.value = d1;
+                    inputDateTo.value = d1;
+                } else if (selectedDates.length >= 2) {
+                    inputDateFrom.value = formatYmd(selectedDates[0]);
+                    inputDateTo.value = formatYmd(selectedDates[1]);
+                }
+            }
+        });
+    } else {
+        document.getElementById('filterCalendarRange').value = `${defaultDateFrom} s/d ${defaultDateTo}`;
+    }
+
+    document.getElementById('btnResetCalendarMonth')?.addEventListener('click', function () {
+        inputDateFrom.value = defaultDateFrom;
+        inputDateTo.value = defaultDateTo;
+        if (fpInstance) {
+            fpInstance.setDate([parseYmd(defaultDateFrom), parseYmd(defaultDateTo)], false);
+        }
+    });
+
+    function getFilterParamsObject() {
+        const obj = {};
+        for (const [k, v] of new FormData(form).entries()) {
+            obj[k] = v;
+        }
+        return obj;
+    }
+
+    function buildQueryString() {
+        return new URLSearchParams(new FormData(form)).toString();
+    }
+
+    async function loadDashboardAsync() {
+        const paramsObj = getFilterParamsObject();
+
+        if (typeof window.AppApi !== 'undefined' && typeof window.AppApi.loadHtml === 'function') {
+            window.AppApi.loadHtml(asyncUrl, paramsObj, '#asyncDashboardContainer');
+            return;
+        }
+
+        const qs = buildQueryString();
+        const url = asyncUrl + (qs ? '?' + qs : '');
+        container.innerHTML = '<div class="text-center py-5 text-muted"><div class="spinner-border text-primary mb-2"></div><div class="small">Memuat data...</div></div>';
+        try {
+            const res = await fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+            container.innerHTML = await res.text();
+        } catch (err) {
+            container.innerHTML = '<div class="alert alert-danger rounded-4">Gagal memuat data dashboard.</div>';
+        }
+    }
+
+    form?.addEventListener('submit', function (e) {
+        e.preventDefault();
+        loadDashboardAsync();
+    });
+
+    document.getElementById('btnResetDashboardFilter')?.addEventListener('click', function () {
+        form.reset();
+        inputDateFrom.value = defaultDateFrom;
+        inputDateTo.value = defaultDateTo;
+        if (fpInstance) {
+            fpInstance.setDate([parseYmd(defaultDateFrom), parseYmd(defaultDateTo)], false);
+        }
+        loadDashboardAsync();
+    });
+
+    document.getElementById('btnExportDashboardCsv')?.addEventListener('click', function () {
+        const qs = buildQueryString();
+        window.location.href = exportUrl + (qs ? '?' + qs : '');
+    });
+
+    // Event delegation tombol geser kiri/kanan pada KPI Slider Overflow
+    container?.addEventListener('click', function (e) {
+        const prevBtn = e.target.closest('[data-kpi-scroll="prev"]');
+        const nextBtn = e.target.closest('[data-kpi-scroll="next"]');
+        if (!prevBtn && !nextBtn) return;
+        const track = container.querySelector('.kpi-slider-track');
+        if (!track) return;
+        const delta = prevBtn ? -320 : 320;
+        track.scrollBy({ left: delta, behavior: 'smooth' });
+    });
+
+    // Load awal saat halaman dibuka
+    loadDashboardAsync();
+});
+</script>
+@endpush

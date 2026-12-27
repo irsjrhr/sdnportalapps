@@ -87,65 +87,67 @@ Seluruh skrip dibuatkan versi **PostgreSQL (`database/sql/sql_postgree/10_cardst
 
 ---
 
-## 5. State Machine, Timezone & Cut-Off Rules
+## 5. Alur Transaksi Aktual (Simplified 1-Click Direct Commit — Tanpa Draft/Status)
+
+> **Penyesuaian Operasional (Final)**: Mengikuti alur mockup Quantum Scanner & kebutuhan gudang, proses **Draft / Submit bertahap / Validasi terpisah ditiadakan**. Seluruh transaksi yang dikonfirmasi di Terminal Scanner langsung tercatat valid di database (`cardstock_counting_headers` telah disederhanakan melalui migrasi dual-engine `2026_01_01_100002_simplify_cardstock_counting_headers` tanpa kolom `status`, `draft_*`, `validated_*`, `rejected_*`, `cancelled_*`, `reminded_*`).
 
 ```text
-[DRAFT] (Hari H, tgl_counting = NULL, maks. 1 aktif per picker)
-  ├── Picker Batal (khusus 0 item aktif) ─────────────────────────▶ [CANCELLED] (Final)
-  ├── Picker Submit ("Yes" + Idempotency-Key, min. 1 item aktif) ─▶ [SUBMITTED] (tgl_counting = H cabang)
-  │     ├── Admin/BLC Edit Qty per line (version optimistic lock + counting_audit_trail)
-  │     ├── Admin/BLC Validate Header (real-time cek H-1) ────────▶ [VALIDATED] (Final, Kunci Permanen, Masuk Laporan)
-  │     ├── Admin/BLC Reject Header (wajib reason) ───────────────▶ [REJECTED] (Final, Picker Count Ulang)
-  │     └── Lewat 23:59:59 H+1 lokal cabang ──────────────────────▶ [EXPIRED] (Final, Arsip)
-  └── Lewat 23:59:59 H lokal cabang (Scheduler / Real-time) ──────▶ [DRAFT_LOCKED] (H-1, Picker bebas buka draft baru)
-        ├── Admin/BLC Force Submit & Validate (wajib reason, tgl = H-1) ▶ [VALIDATED]
-        ├── Admin/BLC Reject / Cancel Draft (wajib reason) ───────▶ [CANCELLED]
-        └── Lewat 23:59:59 H+1 lokal cabang ──────────────────────▶ [EXPIRED]
+[Terminal Scanner (/cardstock/scanner)]
+  └── Operator pilih Mode (IN/OUT), Cabang, Kategori Kegiatan, Lokasi (GOOD/BAD)
+        └── Scan Barcode (Kamera Live / USB Gun) atau Cari SKU Manual (submit-only min. 3 huruf)
+              └── Atur Qty Multi-UoM (NUMERIC(18,4)) di Box Pending
+                    └── Klik 1x "Konfirm Item" / "Konfirm Semua" (CountingPickerService::quickCommit)
+                          ├── Langsung tersimpan valid ke cardstock_counting_headers + cardstock_counting_details
+                          ├── Tercatat ke cardstock_counting_audit_trails (HEADER_CREATED, ITEM_ADDED)
+                          ├── Langsung tampil Read-Only di "Riwayat Scan Operator" (khusus Hari Ini)
+                          ├── Langsung tampil di "Manage Data Scan" (/cardstock/scans — Admin koreksi Qty/UoM optimistic lock `version` atau Void/Aktifkan)
+                          └── Langsung terhitung real-time di "Dashboard Inventory" (/cardstock/dashboard — Stock Awal + In − Out)
 ```
 
-- **Defense-in-Depth Cut-Off**:
-  1. **Scheduler (`app/Console/Commands/Cardstock/EvaluateCutoffCommand.php`)** dijadwalkan setiap menit (`Schedule::command('cardstock:evaluate-cutoff')->everyMinute()`) untuk mengevaluasi `CarbonImmutable::now($cabang->timezone)` per cabang (`WIB` / `WITA` / `WIT`).
-  2. **Validasi Real-Time di Service**: Setiap aksi `submit`, `updateItem`, `validate`, `reject`, `forceSubmitValidate`, `cancelDraft` memeriksa ulang cut-off waktu lokal cabang di dalam DB transaction agar bebas *race condition* tengah malam.
+- **Standarisasi Timezone & Carbon (`AppDateTime`)**:
+  - `config/app.php` memakai `timezone = env('APP_TIMEZONE', 'Asia/Jakarta')` dan helper global `App\Support\DateTime\AppDateTime` (`WIB` / `WITA` / `WIT`).
+  - Model `CardstockCountingHeader`, `CardstockCountingDetail`, dan `CardstockCountingAuditTrail` memakai `protected $dateFormat = 'Y-m-d H:i:sP';` agar PostgreSQL `TIMESTAMPTZ` selalu menyimpan offset timezone eksplisit.
 
 ---
 
 ## 6. Arsitektur Kode (`sdnportalapps` Standard)
 
 ### 6.1 Models & Mandatory Observers
-- **Models**: `app/Models/Cardstock/` (`CardstockKategoriKegiatan`, `CardstockKategoriKegiatanRule`, `CardstockSkuMaster`, `CardstockSkuBarcode`, `CardstockSkuUom`, `CardstockOpeningBalance`, `CardstockCountingHeader`, `CardstockCountingDetail`, `CardstockCountingAuditTrail`, `CardstockIdempotencyKey`).
-- **Observers**: `app/Observers/Cardstock/*Observer.php` (didaftarkan di `AppServiceProvider::boot()`), menerapkan `Auditable::recordModelAudit()` (`log_models`) dan larangan hard delete pada `deleting()`.
+- **Models**: `app/Models/Cardstock/` (`CardstockKategoriKegiatan`, `CardstockKategoriKegiatanRule`, `CardstockSkuMaster`, `CardstockSkuBarcode`, `CardstockSkuUom`, `CardstockOpeningBalance`, `CardstockCountingHeader`, `CardstockCountingDetail`, `CardstockCountingAuditTrail`, `CardstockIdempotencyKey`). Tanpa `SoftDeletes`.
+- **Observers**: `app/Observers/Cardstock/*Observer.php` (didaftarkan di `AppServiceProvider::boot()`), menerapkan `Auditable::recordModelAudit()` (`log_models`).
 
 ### 6.2 3-Tier Services Pipeline (`app/Services/CardstockServices/`)
-- `CardstockScopeService` (helper otorisasi cakupan cabang dari `users_karyawan` + `karyawan_cabang` + anti-IDOR).
-- `SkuMasterFacade` / `SkuMasterService` (`get_search_products` Blank Start ≥ 3 karakter, `get_by_barcode` 1:N + UoM dinamis, `store`, `update`, `toggleActive`, `import`).
-- `KategoriKegiatanFacade` / `KategoriKegiatanService` (`get_data`, `get_active_rules`, `store`, `update`, `toggleActive`).
-- `OpeningBalanceFacade` / `OpeningBalanceService` (`get_filters`, `get_data`, `store`, `import`, `rollForward`).
-- `CountingPickerFacade` / `CountingPickerService` (`get_active_draft`, `get_today_history`, `startSession`, `cancelEmptyDraft`, `addItems`, `updateDraftItem`, `voidDraftItem`, `submitSession`).
-- `CountingValidationFacade` / `CountingValidationService` (`get_sessions_by_tab`, `get_session_detail`, `get_audit_trail`, `remindPicker`, `updateSubmittedItem`, `validateHeader`, `rejectHeader`, `forceSubmitValidate`, `cancelLockedDraft`).
-- `CardstockReportFacade` / `CardstockReportService` (`get_filters`, `get_analysis`, `get_sku_drilldown`, `exportCsvXlsx` dengan sanitasi anti formula-injection `= + - @ \t \r`).
+- `CardstockScopeService` — helper otorisasi cakupan cabang dari `users_karyawan` + `karyawan_cabang` + `cardstock.scope.all` (`HO_ALL`) + anti-IDOR.
+- `SkuMasterFacade` / `SkuMasterService` — CRUD Master Barang & Barcode 1:N, UoM dinamis `L1..Ln`, `get_by_barcode`, `get_quick_lookup`.
+- `KategoriKegiatanFacade` / `KategoriKegiatanService` — CRUD Kategori Kegiatan + matriks aturan valid `MASUK/KELUAR × GOOD/BAD`.
+- `OpeningBalanceFacade` / `OpeningBalanceService` — CRUD Saldo Awal Bulan & `rollForward`.
+- `CountingPickerFacade` / `CountingPickerService` — `get_context_options`, `get_operator_logs` (khusus Hari Ini, Read-Only), `quickCommit` (1× konfirmasi langsung valid).
+- `ScanManagementFacade` / `ScanManagementService` — `get_filters`, `get_data` (Grouped Per Cabang, 6 filter identik dengan Dashboard), `updateItem` (optimistic locking `version` 409 Conflict), `voidItem` (`is_voided = true`), `restoreVoidItem`.
+- `CardstockReportFacade` / `CardstockReportService` — `get_filters`, `get_dashboard_data` (6 KPI Horizontal Slider + Grouped Per SKU `Kar/Pack/Pcs` + rounding *half-up* maks. 2 desimal), `get_export_rows` (CSV anti formula-injection).
 
 ### 6.3 Controllers & Routing (`routes/web.php` — SECTION FE vs SECTION BE `api-data`)
-- **Controller (`app/Http/Controllers/Cardstock/`)**: 0-Query HTTP Interface, pemisahan `SECTION: VIEW / CLIENT FE` dan `SECTION: SERVICE / SERVER BE`, PHPDoc + `@route`:
-  - `ItemsController` (Master Product & UoM Dinamis — `/cardstock/items`, `/cardstock/items/async`, `/cardstock/api-data/items/*`)
-  - `CategoriesController` (Master Kategori Kegiatan & Rules — `/cardstock/categories`, `/cardstock/categories/async`, `/cardstock/api-data/categories/*`)
-  - `OpeningBalanceController` (Saldo Awal Bulan — `/cardstock/opening-balances`, `/cardstock/opening-balances/async`, `/cardstock/api-data/opening-balances/*`)
-  - `ScannerController` (Counting Picker 3 Layar — `/cardstock/scanner`, `/cardstock/scanner/active-draft`, `/cardstock/scanner/history-today`, `/cardstock/api-data/counting/*`)
-  - `ScansController` (Hasil Counting 3 Tab Admin/BLC — `/cardstock/scans`, `/cardstock/scans/async`, `/cardstock/scans/{id}/detail`, `/cardstock/api-data/scans/*`)
-  - `DashboardController` (Report Analysis & Drill-Down — `/cardstock/dashboard`, `/cardstock/dashboard/async`, `/cardstock/dashboard/drilldown/{sku}`, `/cardstock/dashboard/export`)
-  - `MutationsController` (Audit Trail Mutasi — `/cardstock/mutations`, `/cardstock/mutations/async`)
+- **Master Cardstock (`/master/cardstock/*`)**:
+  - `ItemsController` (`/master/cardstock/items`, `/async`, `/master/api-data/cardstock/items/*`, `/cardstock/items/{quick-lookup,by-barcode}`)
+  - `CategoriesController` (`/master/cardstock/categories`, `/async`, `/master/api-data/cardstock/categories/*`)
+  - `OpeningBalanceController` (`/master/cardstock/opening-balances`, `/async`, `/master/api-data/cardstock/opening-balances/*`)
+- **Operasional Cardstock (`/cardstock/*`)**:
+  - `ScannerController` (`/cardstock/scanner`, `/cardstock/scanner/operator-logs`, `/cardstock/api-data/counting/quick-commit`)
+  - `ScansController` (`/cardstock/scans`, `/cardstock/scans/async`, `/cardstock/api-data/scans/items/{detailId}`, `/void`, `/restore`)
+  - `DashboardController` (`/cardstock/dashboard`, `/cardstock/dashboard/async`, `/cardstock/dashboard/export`)
+  - `MutationsController` (`/cardstock/mutations`, `/cardstock/mutations/async` — *Wave 6*)
 
 ---
 
-## 7. Rencana Eksekusi Bertahap (Waves)
+## 7. Status Eksekusi Bertahap (Waves)
 
-| Wave | Fokus & Deliverable | Kriteria Selesai (DoD) |
-| :--- | :--- | :--- |
-| **Wave 1 — Fondasi Data, Master HR Timezone & RBAC** | 1. Alter `cabang` (`timezone`, `is_active`) dual-engine (`sql_postgree` & `sql_server`) + update form Master Cabang.<br>2. DDL 10 tabel `cardstock_*` + partial unique index + `pg_trgm` index.<br>3. Seed `CardstockRbacSeeder` (tambah `cardstock-opening-balance` + granular permission `cardstock.scans.*` / `cardstock.scanner.*`) + seed default `kategori_kegiatan` & `rules`.<br>4. 10 Model + 10 Observer + `CardstockScopeService`. | Migrasi jalan bersih di PostgreSQL (`pqsql_db_sdnportalapps`), semua permission muncul di `/master/role/{id}/createrolepermission`, dan scope cabang terbaca dari `users_karyawan` / `karyawan_cabang`. |
-| **Wave 2 — Master Product (Blank Start), Kategori & Saldo Awal** | 1. Dinamisasi `/cardstock/items` (`SkuMasterFacade/Service`, pencarian Blank Start min. 3 karakter `< 500 ms`, multi-barcode 1:N, UoM dinamis `L1..Ln`, toggle `is_active`, import CSV/XLSX).<br>2. Dinamisasi `/cardstock/categories` (CRUD Kategori Kegiatan + matriks valid `MASUK/KELUAR × GOOD/BAD`).<br>3. Modul baru `/cardstock/opening-balances` (input manual, import, dan `Roll-Forward` bulan lalu). | TC-05 lulus (query `< 3` karakter tidak full scan), CRUD & import tercatat di `log_services` & `log_models`, saldo awal menyimpan `NUMERIC(18,4)` eksak. |
-| **Wave 3 — Counting Flow Picker (3 Layar + Kamera Barcode)** | 1. Refactor `/cardstock/scanner` menjadi 3 layar bertahap responsif mobile/desktop:<br>&nbsp;&nbsp;- **Layar 1**: Konteks (`Kategori`, `Tipe`, `Lokasi` terfilter rules, tgl H lokal terkunci, auto-resume 1 `DRAFT` aktif, tombol Batal Draft 0 item).<br>&nbsp;&nbsp;- **Layar 2**: Kamera barcode (`html5-qrcode` / `@zxing/browser`, HTTPS) + fallback manual, bottom-sheet 1 barcode Multi-SKU, input UoM dinamis (`qty > 0`, desimal OK), scan ulang tambah baris baru, banner Remind in-app, Save Draft & Submit `"Yes"` + `Idempotency-Key`.<br>&nbsp;&nbsp;- **Layar 3**: History Hari H Read-Only + Back ke Layar 1. | TC-06 s/d TC-13, TC-23 lulus; 1 picker tidak bisa punya 2 `DRAFT` aktif; double-tap Submit aman via `Idempotency-Key`. |
-| **Wave 4 — Hasil Counting (3 Tab), Validasi & Scheduler Timezone** | 1. Dinamisasi `/cardstock/scans` dengan 3 Tab Async (`Belum Submit`, `Siap Validasi`, `Terkunci`).<br>2. Fitur `Remind` manual (in-app banner + salin pesan / `wa.me`), `Force Submit & Validate` / `Reject/Cancel` untuk `DRAFT_LOCKED` H-1 (wajib reason).<br>3. Edit qty per baris saat `SUBMITTED` (optimistic locking `version` 409 Conflict + badge `"SKU ganda di sesi ini"` + `cardstock_counting_audit_trails`), `Validate Header` (kunci permanen), `Reject Header` (wajib reason).<br>4. Scheduler `cardstock:evaluate-cutoff` per menit sesuai `cabang.timezone` (WIB/WITA/WIT) + real-time cut-off guard. | TC-14 s/d TC-19, TC-24 lulus; header `VALIDATED` immutable; edit paralel Admin & BLC ditolak `409 Conflict`. |
-| **Wave 5 — Report Analysis, Drill-Down, Export & Audit Mutations** | 1. Dinamisasi `/cardstock/dashboard` sebagai **Report Analysis / Kartu Stok**: filter **Cabang** (multi-select sesuai scope `karyawan_cabang` / `HO_ALL`, tanpa filter BU/Region), Lokasi `GOOD/BAD`, Kategori Kegiatan, Tipe Transaksi, SKU, Periode Bulan/Tahun; rumus `Saldo Awal + Masuk (VALIDATED) - Keluar (VALIDATED)` dengan rounding display *half up* maks. 2 desimal.<br>2. Drill-down per SKU (daftar sesi `VALIDATED`, picker, validator, waktu, lokasi/kategori).<br>3. Export CSV & XLSX native dengan sanitasi anti formula-injection (`=`, `+`, `-`, `@`).<br>4. Dinamisasi `/cardstock/mutations` untuk riwayat `cardstock_counting_audit_trails`. | TC-21 & TC-22 lulus; angka laporan hanya berasal dari `VALIDATED` sesuai scope cabang; export aman dari formula injection. |
-| **Wave 6 — QA, Security & UAT Lapangan** | 1. Feature & Integration Test (PHPUnit) mencakup skenario kritis (anti-IDOR lintas cabang, partial unique index, optimistic locking, idempotency, cut-off WIB/WITA/WIT, kalkulasi saldo & filter lokasi `GOOD/BAD`, export safety).<br>2. Uji kamera barcode pada perangkat HP nyata via HTTPS.<br>3. Update `.agents/rules/`, `.ai/brain/`, dan `documentation/README.md`. | 100% test hijau pada DB test PostgreSQL, uji kamera HTTPS sukses, zero temuan High/Critical. |
+| Wave | Status | Fokus & Deliverable |
+| :--- | :---: | :--- |
+| **Wave 1 — Fondasi Data, Timezone & RBAC** | **SELESAI** | Alter `cabang` (`timezone`, `is_active`), DDL & Seeder dual-engine (`sql_postgree` & `sql_server`), 10 Model + 10 Observer (tanpa `SoftDeletes`), `CardstockScopeService`, `CardstockRbacSeeder`. |
+| **Wave 2 — Master Cardstock (`/master/cardstock/*`)** | **SELESAI** | CRUD async penuh + modal interaktif & filter submit-only untuk `items` (multi-barcode + UoM dinamis, paginasi langsung 10/halaman), `categories` (rules matrix), dan `opening-balances` (manual + roll-forward). |
+| **Wave 3 — Terminal Scanner (`/cardstock/scanner`)** | **SELESAI** | Mempertahankan 100% mockup **Quantum Barcode & Camera Terminal** (`scanner.css`), lookup DB barcode 1:N Multi-SKU + cari SKU manual (submit-only), 1× klik **Konfirm Item / Konfirm Semua** langsung tersimpan valid (`quickCommit`), dan **Riwayat Scan Operator** Read-Only khusus Hari Ini. |
+| **Wave 4 — Manage Data Scan (`/cardstock/scans`) & Simplify DB** | **SELESAI** | Migrasi dual-engine `2026_01_01_100002_simplify_cardstock_counting_headers` (hapus kolom `status`/draft/validasi), dinamisasi `/cardstock/scans` Grouped Per Cabang dengan 6 filter submit-only identik Dashboard + self-hosted **Flatpickr Calendar** default Hari Ini, Edit Qty/UoM (optimistic lock `version` 409) & Void/Aktifkan (`is_voided`). |
+| **Wave 5 — Dashboard Inventory (`/cardstock/dashboard`)** | **SELESAI** | Mempertahankan mockup `warehouse.css`: **6 KPI Horizontal Overflow Slider** (`Stock Awal`, `Stock In`, `Stock Out`, `Saldo Akhir`, `Total SKU Barang`, `Total Transaksi Scan`), tabel **Grouped Per SKU (`Kar/Pack/Pcs`)**, Flatpickr Calendar default Hari Ini, 6 filter submit-only, dan Export CSV anti formula-injection. |
+| **Wave 6 — Log Mutasi (`/cardstock/mutations`) & QA/UAT** | **BERIKUTNYA** | Dinamisasi `/cardstock/mutations` untuk menampilkan riwayat `cardstock_counting_audit_trails`, pengujian kamera HTTPS di perangkat mobile, dan Feature Test otomatis. |
 
 ---
 

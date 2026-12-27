@@ -11,7 +11,7 @@
 | **Entry Hub & App Entry Points** | `/entry`, `/master`, `/workspace`, `/cardstock`, `/monitoring`, `/setting` | Pintu masuk utama setelah login (`/entry`, bebas autorisasi modul, hanya `auth`) serta **App Entry Point** kanonis per App yang merender section & kartu modul sesuai permission `.view` yang dimiliki user via `AppLandingResolver::catalog()` (auto-hide section kosong & 403 bila 0 modul diizinkan). |
 | **Workspace** | `/workspace/*` | Manajemen portofolio proyek & sprint: **Kanban Project** (5 tab async), **Kanban Task** (11 section tab: Board, List, Portofolio Dashboard, Sprint Analytics, Timeline, Documentation, Teams, Whiteboard, Setting, GitHub Stream, Overview), **Calendar & Timeline** (Gantt & Unified Scheduler), **Teams**, **Master SLA Tier**, **Whiteboard**, **Messages**, dan **Documentation Suite & Unified CMS Studio** (`BRD`, `FSD`, `PRD`, `ERD`, `Blueprints`, `Tracking Version`, `Document Templates`, `Comments`). |
 | **Master Enterprise** | `/master/*` | Pusat tata kelola **Global RBAC** (`App → Module → Permission`, `Role`, `Users`, `Active Authorization Matrix`), **Master Workspace** (`SLA Tier` & dropdown **Project RBAC**: `Project Role`, `Project Module`, `Project Permission`, `Project Auth Matrix`), **Master HR & Organisasi** (`Cabang` + Geo Map Leaflet, `Departemen`, `Jabatan`, `Karyawan` dengan aturan `1 User = 1 Karyawan` & `Multi-Cabang`), serta **Master Barcode** (`Items`, `Categories`). |
-| **Cardstock** | `/cardstock/*` | Terminal operasional gudang: **Quantum Barcode & Camera Scanner (IN/OUT)**, **Dashboard Inventory**, **Manage Data Scan**, dan **Log Mutasi Stok**, terhubung dengan master items/categories & RBAC `cardstock.*`. |
+| **Cardstock** | `/cardstock/*` & `/master/cardstock/*` | Operasional gudang live DB: **Quantum Barcode & Camera Terminal (IN/OUT)** (1× konfirmasi langsung valid + Riwayat Scan Operator Read-Only Hari Ini), **Dashboard Inventory** (6 KPI Horizontal Overflow Slider + Grouped Per SKU `Kar/Pack/Pcs` + Export CSV anti formula-injection), **Manage Data Scan** (Grouped Per Cabang, Edit Qty/UoM optimistic lock `version`, Void/Aktifkan via `is_voided`, tanpa `SoftDeletes`), dan **Master Cardstock** (`Items & Multi-Barcode`, `Kategori Kegiatan & Rules`, `Saldo Awal Bulan`), dengan scope akses cabang via `CardstockScopeService`. |
 | **Monitoring & Logs** | `/monitoring/*` | Pemantauan infrastruktur produksi terisolasi (tanpa FK ke Workspace): **Dashboard**, **Servers**, **API Traffic Tester** (Key-Value headers/payload + snapshot), **Database Explorer** (`Konfig Koneksi`, `Konfig Database`, `Konfig SP`, `SP Collector` multi-database + export `.xlsx` native), **Domains & SSL Scanner** (Live Ping & Cascade Delete), serta **System Audit Logs** (`Log Model`, `Log Services`, `Log Login` + grafik Chart.js). |
 | **Setting** | `/setting/*` | Pengaturan akun & tampilan dinamis: **Account Information** (`username` & `email` read-only, upload avatar ke disk `uploadapp` via `/media/avatar`), **Account Security** (ubah password & riwayat login dari `log_logins`), serta **UI View Templating** (warna latar, font, & warna font Secondary Sidebar per `App`). |
 
@@ -77,16 +77,16 @@ sdnportalapps/
 │   ├── Http/Controllers/      # Controller modular per App (Auth, Cardstock, Entry, Master, Monitoring, Setting, Workspace)
 │   ├── Models/                # Model dikelompokkan per domain data (Cardstock, Hr, Logging, Monitoring, Rbac, Setting, Workspace)
 │   ├── Observers/             # Mandatory Observer per domain (Cardstock, Hr, Monitoring, Rbac, Setting, Workspace) + BaseAuditObserver
-│   ├── Services/              # Core Pipeline + {Auth,Master,Monitoring,Setting,Workspace}Services
-│   ├── Support/               # Database runners (PostgresScriptRunner, SqlServerScriptRunner) & Navigation (AppLandingResolver)
+│   ├── Services/              # Core Pipeline + {Auth,Cardstock,Master,Monitoring,Setting,Workspace}Services
+│   ├── Support/               # Database runners, Navigation (AppLandingResolver), & DateTime (AppDateTime)
 │   └── Traits/                # Auditable trait untuk log_models
-├── config/                    # database.php (dual-engine), permission.php, auth.php, dll.
+├── config/                    # database.php (dual-engine), app.php (Asia/Jakarta), permission.php, auth.php
 ├── database/
 │   ├── migrations/            # sql_postgree/ & sql_server/
 │   ├── seeders/               # sql_postgree/ & sql_server/
-│   └── sql/                   # Skrip SQL terstruktur per domain (01_core_rbac_logging s.d. 09_master_hr)
+│   └── sql/                   # Skrip SQL terstruktur per domain (01_core_rbac_logging s.d. 10_cardstock)
 ├── documentation/             # BRD, FSD, ERD, Flowchart, Implementation Plans, & Guides
-├── public/assets/             # CSS, JS (api-client.js, auth.js, splash_screen.js), dan gambar
+├── public/assets/             # CSS, JS (api-client.js, auth.js), & self-hosted vendor (bootstrap, sweetalert2, flatpickr)
 ├── resources/views/           # View modular per App/Menu + layouts & auth
 └── routes/                    # web.php (SECTION FE & SECTION BE api-data) & auth.php
 ```

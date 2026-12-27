@@ -756,12 +756,24 @@ Route::middleware('auth')->group(function () {
     Route::get('/cardstock/scanner', [CardstockScannerController::class, 'index'])
         ->can('cardstock.scanner.view')
         ->name('cardstock.scanner');
+    Route::get('/cardstock/scanner/operator-logs', [CardstockScannerController::class, 'operatorLogs'])
+        ->can('cardstock.scanner.view')
+        ->name('cardstock.scanner.operator-logs');
     Route::get('/cardstock/dashboard', [CardstockDashboardController::class, 'index'])
         ->can('cardstock.dashboard.view')
         ->name('cardstock.dashboard');
+    Route::get('/cardstock/dashboard/async', [CardstockDashboardController::class, 'indexAsync'])
+        ->can('cardstock.dashboard.view')
+        ->name('cardstock.dashboard.async');
+    Route::get('/cardstock/dashboard/export', [CardstockDashboardController::class, 'export'])
+        ->can('cardstock.dashboard.export')
+        ->name('cardstock.dashboard.export');
     Route::get('/cardstock/scans', [CardstockScansController::class, 'index'])
         ->can('cardstock.scans.view')
         ->name('cardstock.scans');
+    Route::get('/cardstock/scans/async', [CardstockScansController::class, 'indexAsync'])
+        ->can('cardstock.scans.view')
+        ->name('cardstock.scans.async');
     Route::get('/cardstock/mutations', [CardstockMutationsController::class, 'index'])
         ->can('cardstock.mutations.view')
         ->name('cardstock.mutations');
@@ -804,6 +816,12 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/master/api-data/cardstock/opening-balances', [CardstockOpeningBalanceController::class, 'store'])->name('cardstock.opening-balances.store');
     Route::post('/master/api-data/cardstock/opening-balances/roll-forward', [CardstockOpeningBalanceController::class, 'rollForward'])->name('cardstock.opening-balances.roll-forward');
+
+    // Counting Terminal Scanner & Manage Data Scan (BE - API-DATA)
+    Route::post('/cardstock/api-data/counting/quick-commit', [CardstockScannerController::class, 'quickCommit'])->name('cardstock.counting.quick-commit');
+    Route::put('/cardstock/api-data/scans/items/{detailId}', [CardstockScansController::class, 'updateItem'])->name('cardstock.scans.items.update');
+    Route::post('/cardstock/api-data/scans/items/{detailId}/void', [CardstockScansController::class, 'voidItem'])->name('cardstock.scans.items.void');
+    Route::post('/cardstock/api-data/scans/items/{detailId}/restore', [CardstockScansController::class, 'restoreVoidItem'])->name('cardstock.scans.items.restore');
     //++++++ END OF CARDSTOCK (BE - API-DATA)
 });
 

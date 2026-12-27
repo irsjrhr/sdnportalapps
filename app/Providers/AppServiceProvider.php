@@ -106,6 +106,8 @@ use App\Observers\Workspace\WorkspaceSlaTierObserver;
 use App\Observers\Workspace\WorkspaceTaskObserver;
 use App\Services\SettingServices\FaceCade\UiTemplatingFacade;
 use App\Services\WorkspaceServices\ProjectAuthorizationService;
+use Carbon\Carbon;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Gate;
@@ -127,6 +129,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Standarisasi locale Carbon global sesuai config/app.php (default: id / Asia/Jakarta)
+        $appLocale = (string) config('app.locale', 'id');
+        Carbon::setLocale($appLocale);
+        CarbonImmutable::setLocale($appLocale);
+
         Relation::morphMap([
             'App\Models\User' => User::class,
         ]);
