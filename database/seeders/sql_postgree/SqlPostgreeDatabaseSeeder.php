@@ -15,6 +15,8 @@ class SqlPostgreeDatabaseSeeder extends Seeder
             MasterProjectRbacSeeder::class,
             WorkspaceModulesPermissionsSeeder::class,
             BarcodeWarehouseRbacSeeder::class,
+            SettingRbacSeeder::class,
+            MasterHrRbacSeeder::class,
             SyncPermissionModulesSeeder::class,
             ConcatAppSlugPermissionsSeeder::class,
             WorkspaceSeeder::class,
@@ -34,6 +36,8 @@ class SqlPostgreeDatabaseSeeder extends Seeder
             MonitoringSeeder::class,
             SdnMiddlewareTrafficEndpointsSeeder::class,
             HrisTrafficEndpointsSeeder::class,
+            SettingsUiTemplateSeeder::class,
+            MasterHrSeeder::class,
         ]);
     }
 }

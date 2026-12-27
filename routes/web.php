@@ -8,7 +8,11 @@ use App\Http\Controllers\BarcodeWarehouse\ScannerController as BarcodeWarehouseS
 use App\Http\Controllers\BarcodeWarehouse\ScansController as BarcodeWarehouseScansController;
 use App\Http\Controllers\Master\ActiveAuthorizationController;
 use App\Http\Controllers\Master\AppController;
+use App\Http\Controllers\Master\CabangController;
 use App\Http\Controllers\Master\DashboardController as MasterDashboardController;
+use App\Http\Controllers\Master\DepartemenController;
+use App\Http\Controllers\Master\JabatanController;
+use App\Http\Controllers\Master\KaryawanController;
 use App\Http\Controllers\Master\ModuleController;
 use App\Http\Controllers\Master\PermissionController;
 use App\Http\Controllers\Master\ProjectActiveAuthorizationController;
@@ -25,14 +29,10 @@ use App\Http\Controllers\Monitoring\LogController as MonitoringLogController;
 use App\Http\Controllers\Monitoring\NetworkDashboardController;
 use App\Http\Controllers\Monitoring\ServersController;
 use App\Http\Controllers\Monitoring\TrafficController;
-use App\Http\Controllers\StartingController;
+use App\Http\Controllers\Entry\EntryController;
 use App\Http\Controllers\Setting\AccountController;
 use App\Http\Controllers\Setting\AccountSecurityController;
-use App\Http\Controllers\Setting\GeneralController;
-use App\Http\Controllers\Setting\IntegrationsController;
-use App\Http\Controllers\Setting\KanbanController;
-use App\Http\Controllers\Setting\NotificationsController;
-use App\Http\Controllers\Setting\SecurityController;
+use App\Http\Controllers\Setting\UiTemplatingController;
 use App\Http\Controllers\Workspace\BoardController;
 use App\Http\Controllers\Workspace\CalendarTimelineController;
 use App\Http\Controllers\Workspace\CategoryStatusController;
@@ -59,11 +59,11 @@ Route::middleware('auth')->group(function () {
     // SECTION FE (View Halaman, Partial Async & Download) - Tanpa Middleware Permission
     // =========================================================================
 
-    // ++++++ ROOT & STARTING HUB (BEBAS AUTORISASI MODUL)
+    // ++++++ ROOT & ENTRY HUB (BEBAS AUTORISASI MODUL)
     // [FE - PAGE]
-    Route::get('/', fn() => redirect()->route('starting.index'));
-    Route::get('/starting', [StartingController::class, 'index'])->name('starting.index');
-    //++++++ END OF ROOT & STARTING HUB
+    Route::get('/', fn() => redirect()->route('entry.index'));
+    Route::get('/entry', [EntryController::class, 'index'])->name('entry.index');
+    //++++++ END OF ROOT & ENTRY HUB
 
     // -------------------------------------------------------------------------
     // [App: Workspace]
@@ -456,20 +456,32 @@ Route::middleware('auth')->group(function () {
     Route::get('/master/sla-tier/async', [SlaTierController::class, 'indexAsync'])->can('master.sla-tier.view')->name('master.sla-tier.async');
     //++++++ END OF MASTER - SLA TIER
 
+    // ++++++ MASTER - HR & ORGANISASI (CABANG, DEPARTEMEN, JABATAN, KARYAWAN)
+    Route::get('/master/cabang', [CabangController::class, 'index'])->can('master.cabang.view')->name('master.cabang');
+    Route::get('/master/cabang/async', [CabangController::class, 'indexAsync'])->can('master.cabang.view')->name('master.cabang.async');
+
+    Route::get('/master/departemen', [DepartemenController::class, 'index'])->can('master.departemen.view')->name('master.departemen');
+    Route::get('/master/departemen/async', [DepartemenController::class, 'indexAsync'])->can('master.departemen.view')->name('master.departemen.async');
+
+    Route::get('/master/jabatan', [JabatanController::class, 'index'])->can('master.jabatan.view')->name('master.jabatan');
+    Route::get('/master/jabatan/async', [JabatanController::class, 'indexAsync'])->can('master.jabatan.view')->name('master.jabatan.async');
+
+    Route::get('/master/karyawan', [KaryawanController::class, 'index'])->can('master.karyawan.view')->name('master.karyawan');
+    Route::get('/master/karyawan/async', [KaryawanController::class, 'indexAsync'])->can('master.karyawan.view')->name('master.karyawan.async');
+    //++++++ END OF MASTER - HR & ORGANISASI
+
     // -------------------------------------------------------------------------
     // [App: Setting]
     // -------------------------------------------------------------------------
 
     // ++++++ SETTING - PENGATURAN APLIKASI
     // [FE - PAGE]
-    Route::get('/setting', fn() => redirect()->route('setting.general'))->name('setting.index');
-    Route::get('/setting/general', [GeneralController::class, 'index'])->name('setting.general');
-    Route::get('/setting/account', [AccountController::class, 'index'])->name('setting.account');
-    Route::get('/setting/account-security', [AccountSecurityController::class, 'index'])->name('setting.account-security');
-    Route::get('/setting/kanban', [KanbanController::class, 'index'])->name('setting.kanban');
-    Route::get('/setting/notifications', [NotificationsController::class, 'index'])->name('setting.notifications');
-    Route::get('/setting/integrations', [IntegrationsController::class, 'index'])->name('setting.integrations');
-    Route::get('/setting/security', [SecurityController::class, 'index'])->name('setting.security');
+    Route::get('/setting', fn() => redirect()->route('setting.account'))->name('setting.index');
+    Route::get('/setting/account', [AccountController::class, 'index'])->can('setting.account.view')->name('setting.account');
+    Route::get('/setting/account/async', [AccountController::class, 'indexAsync'])->can('setting.account.view')->name('setting.account.async');
+    Route::get('/setting/account-security', [AccountSecurityController::class, 'index'])->can('setting.account-security.view')->name('setting.account-security');
+    Route::get('/setting/ui-templating', [UiTemplatingController::class, 'index'])->can('setting.ui-templating.view')->name('setting.ui-templating');
+    Route::get('/setting/ui-templating/async', [UiTemplatingController::class, 'indexAsync'])->can('setting.ui-templating.view')->name('setting.ui-templating.async');
     //++++++ END OF SETTING - PENGATURAN APLIKASI
 
     // =========================================================================
@@ -693,6 +705,37 @@ Route::middleware('auth')->group(function () {
     Route::put('/master/api-data/sla-tier/{id}', [SlaTierController::class, 'update'])->name('master.sla-tier.update');
     Route::delete('/master/api-data/sla-tier/{id}', [SlaTierController::class, 'destroy'])->name('master.sla-tier.destroy');
     //++++++ END OF MASTER - SLA TIER (API-DATA)
+
+    // ++++++ SETTING - UI VIEW TEMPLATING (DINAMIS PER APP)
+    Route::post('/setting/api-data/ui-templating', [UiTemplatingController::class, 'save'])->name('setting.ui-templating.save');
+    Route::post('/setting/api-data/ui-templating/reset', [UiTemplatingController::class, 'reset'])->name('setting.ui-templating.reset');
+    //++++++ END OF SETTING - UI VIEW TEMPLATING
+
+    // ++++++ SETTING - ACCOUNT INFORMATION (DINAMIS)
+    Route::put('/setting/api-data/account', [AccountController::class, 'update'])->name('setting.account.update');
+    Route::post('/setting/api-data/account/avatar', [AccountController::class, 'uploadAvatar'])->name('setting.account.avatar.upload');
+    Route::delete('/setting/api-data/account/avatar', [AccountController::class, 'removeAvatar'])->name('setting.account.avatar.remove');
+    //++++++ END OF SETTING - ACCOUNT INFORMATION
+
+    // ++++++ MASTER - HR & ORGANISASI (API-DATA)
+    Route::post('/master/api-data/cabang', [CabangController::class, 'store'])->name('master.cabang.store');
+    Route::put('/master/api-data/cabang/{kode_cabang}', [CabangController::class, 'update'])->name('master.cabang.update');
+    Route::delete('/master/api-data/cabang/{kode_cabang}', [CabangController::class, 'destroy'])->name('master.cabang.destroy');
+
+    Route::post('/master/api-data/departemen', [DepartemenController::class, 'store'])->name('master.departemen.store');
+    Route::put('/master/api-data/departemen/{kode_dept}', [DepartemenController::class, 'update'])->name('master.departemen.update');
+    Route::delete('/master/api-data/departemen/{kode_dept}', [DepartemenController::class, 'destroy'])->name('master.departemen.destroy');
+
+    Route::post('/master/api-data/jabatan', [JabatanController::class, 'store'])->name('master.jabatan.store');
+    Route::put('/master/api-data/jabatan/{kode_jabatan}', [JabatanController::class, 'update'])->name('master.jabatan.update');
+    Route::delete('/master/api-data/jabatan/{kode_jabatan}', [JabatanController::class, 'destroy'])->name('master.jabatan.destroy');
+
+    Route::post('/master/api-data/karyawan', [KaryawanController::class, 'store'])->name('master.karyawan.store');
+    Route::put('/master/api-data/karyawan/{nik}', [KaryawanController::class, 'update'])->name('master.karyawan.update');
+    Route::delete('/master/api-data/karyawan/{nik}', [KaryawanController::class, 'destroy'])->name('master.karyawan.destroy');
+    Route::post('/master/api-data/karyawan/{nik}/link-user', [KaryawanController::class, 'linkUser'])->name('master.karyawan.link-user');
+    Route::delete('/master/api-data/karyawan/{nik}/unlink-user', [KaryawanController::class, 'unlinkUser'])->name('master.karyawan.unlink-user');
+    //++++++ END OF MASTER - HR & ORGANISASI (API-DATA)
 
     // ++++++ BARCODE WAREHOUSE (UI STATIS)
     Route::get('/barcode-warehouse/scanner', [BarcodeWarehouseScannerController::class, 'index'])

@@ -53,6 +53,16 @@ class User extends Authenticatable
         ];
     }
 
+    public function userKaryawan(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(UserKaryawan::class, 'id_user');
+    }
+
+    public function profile(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(\App\Models\Setting\SettingsUserProfile::class, 'user_id');
+    }
+
     /**
      * Memeriksa hak akses user pada proyek tertentu berdasarkan Project Role Permission (string atau array).
      *

@@ -33,7 +33,8 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <!-- Custom Unified Stylesheet -->
-    <link rel="stylesheet" href="{{ asset('assets/css/styles.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/styles.css') }}?v={{ filemtime(public_path('assets/css/styles.css')) }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/layout.css') }}?v={{ filemtime(public_path('assets/css/layout.css')) }}">
 
     @stack('styles')
 </head>
@@ -205,6 +206,67 @@
     @endauth
 
     @stack('scripts')
+
+    <!-- Global UI View Templating Applier -->
+    <script>
+        (function () {
+            function hexToRgb(hex) {
+                const clean = (hex || '').replace('#', '').trim();
+                if (!/^[0-9a-fA-F]{6}$/.test(clean)) return null;
+                return {
+                    r: parseInt(clean.slice(0, 2), 16),
+                    g: parseInt(clean.slice(2, 4), 16),
+                    b: parseInt(clean.slice(4, 6), 16),
+                };
+            }
+
+            function isDarkColor(hex) {
+                const rgb = hexToRgb(hex);
+                if (!rgb) return false;
+                const luminance = (0.299 * rgb.r + 0.587 * rgb.g + 0.114 * rgb.b) / 255;
+                return luminance < 0.55;
+            }
+
+            window.applyUiTemplateConfig = function (cfg) {
+                const sb2 = document.getElementById('nav_project_sidebar');
+                if (!sb2) return;
+
+                const bg = cfg && (cfg.secondary_sidebar_bg || cfg.secondarySidebarBg)
+                    ? String(cfg.secondary_sidebar_bg || cfg.secondarySidebarBg).trim()
+                    : '';
+                if (!bg || bg.toLowerCase() === '#ffffff') {
+                    sb2.classList.remove('sb2-themed');
+                    sb2.classList.add('bg-white');
+                    sb2.style.removeProperty('background-color');
+                    ['--sb2-bg', '--sb2-text', '--sb2-muted', '--sb2-hover-bg', '--sb2-active-bg', '--sb2-border'].forEach(v => sb2.style.removeProperty(v));
+                    return;
+                }
+
+                const dark = isDarkColor(bg);
+                sb2.classList.remove('bg-white');
+                sb2.classList.add('sb2-themed');
+                sb2.style.setProperty('background-color', bg, 'important');
+                sb2.style.setProperty('--sb2-bg', bg);
+                sb2.style.setProperty('--sb2-text', dark ? '#f8fafc' : '#0f172a');
+                sb2.style.setProperty('--sb2-muted', dark ? '#cbd5e1' : '#475569');
+                sb2.style.setProperty('--sb2-hover-bg', dark ? 'rgba(255, 255, 255, 0.10)' : 'rgba(15, 23, 42, 0.06)');
+                sb2.style.setProperty('--sb2-active-bg', dark ? 'rgba(255, 255, 255, 0.16)' : 'rgba(15, 23, 42, 0.09)');
+                sb2.style.setProperty('--sb2-border', dark ? 'rgba(255, 255, 255, 0.12)' : '#e2e8f0');
+            };
+
+            const serverUiTemplate = @json($resolvedUiTemplate ?? []);
+            if (serverUiTemplate && typeof serverUiTemplate === 'object' && Object.keys(serverUiTemplate).length > 0) {
+                window.applyUiTemplateConfig(serverUiTemplate);
+            } else {
+                try {
+                    const saved = JSON.parse(localStorage.getItem('sdn_ui_template_config') || 'null');
+                    if (saved && typeof saved === 'object') {
+                        window.applyUiTemplateConfig(saved);
+                    }
+                } catch (e) {}
+            }
+        })();
+    </script>
 </body>
 
 </html>

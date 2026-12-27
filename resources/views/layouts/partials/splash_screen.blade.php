@@ -1,3 +1,16 @@
+
+<script>
+        
+    $(document).ready(function(){
+
+        let input = $('input');
+        $(document).on( 'input', 'click', function(){} )
+
+    });
+
+
+</script>
+
     <!-- Splash Screen Curtain Loader -->
     <div class="splash_screen" id="appSplashScreen">
         <div class="container_content">

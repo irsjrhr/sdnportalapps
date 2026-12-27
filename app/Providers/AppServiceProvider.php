@@ -3,6 +3,13 @@
 namespace App\Providers;
 
 use App\Models\Master\App;
+use App\Models\Master\Cabang;
+use App\Models\Master\Departemen;
+use App\Models\Master\Jabatan;
+use App\Models\Master\Karyawan;
+use App\Models\Master\UserKaryawan;
+use App\Models\Setting\SettingsUiTemplate;
+use App\Models\Setting\SettingsUserProfile;
 use App\Models\Master\Module;
 use App\Models\Monitoring\MonitoringDatabase;
 use App\Models\Monitoring\MonitoringDatabaseServer;
@@ -36,6 +43,13 @@ use App\Models\Workspace\WorkspaceSlaPolicy;
 use App\Models\Workspace\WorkspaceSlaTier;
 use App\Models\Workspace\WorkspaceTask;
 use App\Observers\Master\AppObserver;
+use App\Observers\Master\CabangObserver;
+use App\Observers\Master\DepartemenObserver;
+use App\Observers\Master\JabatanObserver;
+use App\Observers\Master\KaryawanObserver;
+use App\Observers\Master\UserKaryawanObserver;
+use App\Observers\Setting\SettingsUiTemplateObserver;
+use App\Observers\Setting\SettingsUserProfileObserver;
 use App\Observers\Master\ModuleObserver;
 use App\Observers\Monitoring\MonitoringDatabaseObserver;
 use App\Observers\Monitoring\MonitoringDatabaseServerObserver;
@@ -68,10 +82,12 @@ use App\Observers\Workspace\WorkspaceSettingObserver;
 use App\Observers\Workspace\WorkspaceSlaPolicyObserver;
 use App\Observers\Workspace\WorkspaceSlaTierObserver;
 use App\Observers\Workspace\WorkspaceTaskObserver;
+use App\Services\SettingServices\FaceCade\UiTemplatingFacade;
 use App\Services\WorkspaceServices\ProjectAuthorizationService;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -133,6 +149,28 @@ class AppServiceProvider extends ServiceProvider
         MonitoringDatabaseSpTemplate::observe(MonitoringDatabaseSpTemplateObserver::class);
         MonitoringDatabaseType::observe(MonitoringDatabaseTypeObserver::class);
         MonitoringTrafficEndpoint::observe(MonitoringTrafficEndpointObserver::class);
+
+        // Master HR Observers
+        Cabang::observe(CabangObserver::class);
+        Departemen::observe(DepartemenObserver::class);
+        Jabatan::observe(JabatanObserver::class);
+        Karyawan::observe(KaryawanObserver::class);
+        UserKaryawan::observe(UserKaryawanObserver::class);
+
+        // Setting Observers
+        SettingsUiTemplate::observe(SettingsUiTemplateObserver::class);
+        SettingsUserProfile::observe(SettingsUserProfileObserver::class);
+
+        // Inject konfigurasi UI View Templating aktif per App ($currentModule) ke layouts.app
+        View::composer('layouts.app', function ($view): void {
+            $data = $view->getData();
+            $slug = strtolower((string) (request()->query('app') === 'barcode-warehouse'
+                ? 'barcode-warehouse'
+                : ($data['currentModule'] ?? 'workspace')));
+
+            $res = UiTemplatingFacade::execute('get_resolved_template_by_app', ['app_slug' => $slug], false, false);
+            $view->with('resolvedUiTemplate', $res['data'] ?? []);
+        });
 
         // Implicitly grant "super admin" role all permissions (matching sdnportal)
         Gate::before(function ($user, $ability) {

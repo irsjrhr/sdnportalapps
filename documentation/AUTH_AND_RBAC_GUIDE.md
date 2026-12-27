@@ -19,6 +19,8 @@ Semua proses autentikasi (`config/auth.php` -> `App\Models\User`) dan autorisasi
   - `role_has_permissions`
 - Skrip SQL Server DDL tersedia di [db_sdnprojectmanagement_auth_rbac_ddl.sql](../database/sql/sql_server/db_sdnprojectmanagement_auth_rbac_ddl.sql).
 - Skrip SQL PostgreSQL untuk RBAC Barcode Warehouse (App `barcode-warehouse` & Master Barcode di App `master` + assign `super admin`) tersedia di [db_sdnprojectmanagement_barcode_warehouse_rbac_seed.sql](../database/sql/sql_postgree/01_core_rbac_logging/db_sdnprojectmanagement_barcode_warehouse_rbac_seed.sql) (dijalankan melalui `Database\Seeders\sql_postgree\BarcodeWarehouseRbacSeeder`).
+- Skrip SQL RBAC App `setting` (`account`, `account-security`, `ui-templating` + assign `super admin`) tersedia untuk PostgreSQL di [db_sdnprojectmanagement_setting_rbac_seed.sql](../database/sql/sql_postgree/01_core_rbac_logging/db_sdnprojectmanagement_setting_rbac_seed.sql) dan SQL Server di [db_sdnprojectmanagement_setting_rbac_seed.sql](../database/sql/sql_server/01_core_rbac_logging/db_sdnprojectmanagement_setting_rbac_seed.sql) (`SettingRbacSeeder`).
+- Skrip SQL RBAC Master HR (`cabang`, `departemen`, `jabatan`, `karyawan` + pivot `users_karyawan` `1 User = 1 Karyawan`) tersedia untuk PostgreSQL di [db_sdnprojectmanagement_master_hr_rbac_seed.sql](../database/sql/sql_postgree/01_core_rbac_logging/db_sdnprojectmanagement_master_hr_rbac_seed.sql) dan SQL Server di [db_sdnprojectmanagement_master_hr_rbac_seed.sql](../database/sql/sql_server/01_core_rbac_logging/db_sdnprojectmanagement_master_hr_rbac_seed.sql) (`MasterHrRbacSeeder`).
 
 ## 3. Alur Login & Logout (`AuthFacade` -> `AuthService`)
 - **Login Page** (`GET /login`): Menampilkan template **2-Column Split Curtain** (`resources/views/auth/login.blade.php`).
@@ -44,8 +46,8 @@ Fitur pemulihan kata sandi di [ForgotPasswordController.php](file:///c:/xampp/ht
    - Memperbarui password user (min. 8 karakter + konfirmasi) di `db_sdnprojectmanagement.users`, lalu menghapus sesi reset dan mengarahkan kembali ke halaman login.
 
 ## 5. Penggunaan & Standar Format Autorisasi Aplikasi
-- **Entry Hub Bebas Autorisasi (`GET /` & `GET /starting`)**:
-  Route `starting.index` (`StartingController@index`) hanya menggunakan middleware `auth` agar setiap user yang berhasil login selalu memiliki landing page yang aman tanpa terkena `403`. Di dalamnya, daftar card aplikasi & quick-links, serta ikon aplikasi pada sidebar utama (`#sidebarRail`) dan dropdown *Switch Module*, tetap difilter otomatis sesuai permission yang dimiliki user.
+- **Entry Hub Bebas Autorisasi (`GET /` & `GET /entry`)**:
+  Route `entry.index` (`App\Http\Controllers\Entry\EntryController@index`) hanya menggunakan middleware `auth` agar setiap user yang berhasil login selalu memiliki landing page yang aman tanpa terkena `403`. Di dalamnya, daftar card aplikasi & quick-links, serta ikon aplikasi pada sidebar utama (`#sidebarRail`) dan dropdown *Switch Module*, tetap difilter otomatis sesuai permission yang dimiliki user.
 - **Route Middleware (`->can('PERMISSION_APPLICATION')`)**:
   Berlaku untuk seluruh App, Module, dan Fitur (lookup ke `users`, `roles`, `permissions`, `model_has_roles`, `role_has_permissions`, `module`, `app`):
   ```php

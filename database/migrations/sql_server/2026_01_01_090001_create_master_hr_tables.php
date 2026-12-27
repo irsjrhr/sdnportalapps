@@ -1,0 +1,25 @@
+<?php
+
+use App\Support\Database\SqlServerScriptRunner;
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    protected $connection = 'db_sdnprojectmanagement';
+
+    public function up(): void
+    {
+        SqlServerScriptRunner::run('09_master_hr/db_sdnprojectmanagement_master_hr_ddl.sql', $this->connection);
+    }
+
+    public function down(): void
+    {
+        $schema = Schema::connection($this->connection);
+        $schema->dropIfExists('users_karyawan');
+        $schema->dropIfExists('karyawan');
+        $schema->dropIfExists('jabatan');
+        $schema->dropIfExists('departemen');
+        $schema->dropIfExists('cabang');
+    }
+};

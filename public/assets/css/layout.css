@@ -325,3 +325,50 @@
         border-left: 1px solid var(--border-color) !important;
     }
 }
+
+/* -------------------------------------------------------------------------- */
+/* 5. SECONDARY SIDEBAR DYNAMIC TEMPLATING (UI View Templating)               */
+/* -------------------------------------------------------------------------- */
+#nav_project_sidebar.sb2-themed {
+    background-color: var(--sb2-bg, #ffffff) !important;
+    border-color: var(--sb2-border, #e2e8f0) !important;
+}
+
+#nav_project_sidebar.sb2-themed .sidebar-header {
+    border-color: var(--sb2-border, #e2e8f0) !important;
+}
+
+#nav_project_sidebar.sb2-themed .workspace-selector:hover,
+#nav_project_sidebar.sb2-themed .nav-link:hover,
+#nav_project_sidebar.sb2-themed .category-item:hover,
+#nav_project_sidebar.sb2-themed .team-item:hover {
+    background-color: var(--sb2-hover-bg, rgba(148, 163, 184, 0.14)) !important;
+}
+
+#nav_project_sidebar.sb2-themed .workspace-title,
+#nav_project_sidebar.sb2-themed .nav-link.active,
+#nav_project_sidebar.sb2-themed .team-name,
+#nav_project_sidebar.sb2-themed .category-item.bg-light .category-name {
+    color: var(--sb2-text, #0f172a) !important;
+}
+
+#nav_project_sidebar.sb2-themed .workspace-sub,
+#nav_project_sidebar.sb2-themed .section-title,
+#nav_project_sidebar.sb2-themed .nav-link,
+#nav_project_sidebar.sb2-themed .nav-link .icon,
+#nav_project_sidebar.sb2-themed .dropdown-arrow,
+#nav_project_sidebar.sb2-themed .submenu-arrow,
+#nav_project_sidebar.sb2-themed .category-name,
+#nav_project_sidebar.sb2-themed .team-role {
+    color: var(--sb2-muted, #64748b) !important;
+}
+
+#nav_project_sidebar.sb2-themed .nav-link.active .icon {
+    color: var(--sb2-text, #0f172a) !important;
+}
+
+#nav_project_sidebar.sb2-themed .nav-link.active,
+#nav_project_sidebar.sb2-themed .category-item.bg-light {
+    background-color: var(--sb2-active-bg, rgba(148, 163, 184, 0.2)) !important;
+    border-color: var(--sb2-border, #e2e8f0) !important;
+}

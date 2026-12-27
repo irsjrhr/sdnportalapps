@@ -1,0 +1,613 @@
+@extends('layouts.app')
+
+@php
+    $pageTitle = 'Master Karyawan - Syncboard';
+    $currentPage = 'karyawan';
+    $currentModule = 'master';
+@endphp
+
+@section('content')
+<section class="project-header p-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+    <div class="project-title-area d-flex align-items-center gap-3">
+        <div class="project-icon-badge rounded-3 d-flex align-items-center justify-content-center text-white bg-primary">
+            <i class="fa-solid fa-id-card-clip fs-4"></i>
+        </div>
+        <div>
+            <h1 class="project-title h3 fw-extrabold mb-0">Master Karyawan &amp; Users Karyawan</h1>
+            <span class="text-muted fs-7">Kelola data karyawan (cabang, departemen, jabatan) dan mapping akun pada pivot <code>users_karyawan</code></span>
+        </div>
+    </div>
+    @can('master.karyawan.create')
+        <button type="button" class="btn btn-primary btn-sm rounded-3 px-3" data-bs-toggle="modal" data-bs-target="#karyawanModal" id="btnAddKaryawan">
+            <i class="fa-solid fa-plus me-1"></i> Tambah Karyawan
+        </button>
+    @endcan
+</section>
+
+<div class="view-wrapper flex-grow-1 p-4">
+    <div class="card shadow-sm border rounded-4 bg-white p-4">
+        <form id="filterKaryawanForm" class="row g-2 align-items-center mb-3">
+            <div class="col-12 col-md-4">
+                <input type="text" class="form-control form-control-sm" id="filterSearch" placeholder="Cari NIK, nama, atau No. HP...">
+            </div>
+            <div class="col-6 col-md-2">
+                <select class="form-select form-select-sm" id="filterCabang">
+                    <option value="">Semua Cabang</option>
+                    @foreach ($cabangs ?? [] as $c)
+                        <option value="{{ $c->kode_cabang }}">{{ $c->nama_cabang }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="col-6 col-md-2">
+                <select class="form-select form-select-sm" id="filterDept">
+                    <option value="">Semua Departemen</option>
+                    @foreach ($departemens ?? [] as $d)
+                        <option value="{{ $d->kode_dept }}">{{ $d->nama_dept }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="col-auto">
+                <select class="form-select form-select-sm" id="filterPerPage">
+                    <option value="10">10 / hal</option>
+                    <option value="25">25 / hal</option>
+                    <option value="50">50 / hal</option>
+                </select>
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-sm btn-primary px-3"><i class="fa-solid fa-magnifying-glass me-1"></i> Cari</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" id="btnResetFilter">Reset</button>
+            </div>
+        </form>
+
+        <div id="karyawanTableContainer">
+            <div class="text-center py-5 text-muted"><div class="spinner-border spinner-border-sm text-primary me-2"></div>Memuat data...</div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Add/Edit Karyawan -->
+<div class="modal fade" id="karyawanModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+        <form class="modal-content rounded-4 border-0 shadow-lg overflow-hidden" id="karyawanForm">
+            <div class="modal-header border-bottom bg-white px-4 py-3">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="rounded-3 bg-primary text-white d-flex align-items-center justify-content-center shadow-sm" style="width: 42px; height: 42px;">
+                        <i class="fa-solid fa-id-card-clip fs-5"></i>
+                    </div>
+                    <div>
+                        <h5 class="modal-title fw-bold mb-0" id="karyawanModalTitle">Tambah Karyawan</h5>
+                        <small class="text-muted" id="karyawanModalSubtitle">Lengkapi identitas personal, penempatan cabang/dept/jabatan, dan tautan akun user</small>
+                    </div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body bg-light p-4">
+                <input type="hidden" id="karyawanEditMode" value="create">
+
+                <!-- Section 1: Identitas Personal -->
+                <div class="card border rounded-4 shadow-sm mb-3">
+                    <div class="card-body p-3 p-md-4">
+                        <div class="d-flex align-items-center gap-2 mb-3 pb-2 border-bottom">
+                            <span class="badge bg-primary-subtle text-primary rounded-circle p-2"><i class="fa-regular fa-user"></i></span>
+                            <h6 class="fw-bold mb-0 text-dark">1. Identitas Personal</h6>
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-12 col-md-4">
+                                <label class="form-label fs-7 fw-bold">NIK <span class="text-danger">*</span></label>
+                                <div class="input-group input-group-sm">
+                                    <span class="input-group-text bg-light text-muted"><i class="fa-solid fa-hashtag"></i></span>
+                                    <input type="text" class="form-control fs-7" name="nik" id="fNik" maxlength="20" placeholder="Mis. 202600001" required>
+                                </div>
+                            </div>
+                            <div class="col-12 col-md-4">
+                                <label class="form-label fs-7 fw-bold">No. KTP</label>
+                                <div class="input-group input-group-sm">
+                                    <span class="input-group-text bg-light text-muted"><i class="fa-regular fa-id-card"></i></span>
+                                    <input type="text" class="form-control fs-7" name="no_ktp" id="fNoKtp" maxlength="20" placeholder="16 digit NIK KTP">
+                                </div>
+                            </div>
+                            <div class="col-12 col-md-4">
+                                <label class="form-label fs-7 fw-bold">Jenis Kelamin</label>
+                                <select class="form-select form-select-sm fs-7" name="jenis_kelamin" id="fJenisKelamin">
+                                    <option value="L">Laki-laki</option>
+                                    <option value="P">Perempuan</option>
+                                </select>
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label class="form-label fs-7 fw-bold">Nama Lengkap Karyawan <span class="text-danger">*</span></label>
+                                <div class="input-group input-group-sm">
+                                    <span class="input-group-text bg-light text-muted"><i class="fa-solid fa-user-tie"></i></span>
+                                    <input type="text" class="form-control fs-7" name="nama_karyawan" id="fNamaKaryawan" maxlength="120" placeholder="Nama lengkap sesuai KTP" required>
+                                </div>
+                            </div>
+                            <div class="col-12 col-md-3">
+                                <label class="form-label fs-7 fw-bold">Tempat Lahir</label>
+                                <input type="text" class="form-control form-control-sm fs-7" name="tempat_lahir" id="fTempatLahir" maxlength="60" placeholder="Kota lahir">
+                            </div>
+                            <div class="col-12 col-md-3">
+                                <label class="form-label fs-7 fw-bold">Tanggal Lahir</label>
+                                <input type="date" class="form-control form-control-sm fs-7" name="tanggal_lahir" id="fTanggalLahir">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 2: Penempatan & Status Kepegawaian -->
+                <div class="card border rounded-4 shadow-sm mb-3">
+                    <div class="card-body p-3 p-md-4">
+                        <div class="d-flex align-items-center gap-2 mb-3 pb-2 border-bottom">
+                            <span class="badge bg-info-subtle text-info rounded-circle p-2"><i class="fa-solid fa-sitemap"></i></span>
+                            <h6 class="fw-bold mb-0 text-dark">2. Penempatan Organisasi &amp; Status Kerja</h6>
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-12 col-md-4">
+                                <label class="form-label fs-7 fw-bold">Cabang <span class="text-danger">*</span></label>
+                                <select class="form-select form-select-sm fs-7" name="kode_cabang" id="fKodeCabang" required>
+                                    <option value="">-- Pilih Cabang --</option>
+                                    @foreach ($cabangs ?? [] as $c)
+                                        <option value="{{ $c->kode_cabang }}">{{ $c->nama_cabang }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div class="col-12 col-md-4">
+                                <label class="form-label fs-7 fw-bold">Departemen <span class="text-danger">*</span></label>
+                                <select class="form-select form-select-sm fs-7" name="kode_dept" id="fKodeDept" required>
+                                    <option value="">-- Pilih Departemen --</option>
+                                    @foreach ($departemens ?? [] as $d)
+                                        <option value="{{ $d->kode_dept }}">{{ $d->nama_dept }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div class="col-12 col-md-4">
+                                <label class="form-label fs-7 fw-bold">Jabatan <span class="text-danger">*</span></label>
+                                <select class="form-select form-select-sm fs-7" name="kode_jabatan" id="fKodeJabatan" required>
+                                    <option value="">-- Pilih Jabatan --</option>
+                                    @foreach ($jabatans ?? [] as $j)
+                                        <option value="{{ $j->kode_jabatan }}">{{ $j->nama_jabatan }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div class="col-12 col-md-4">
+                                <label class="form-label fs-7 fw-bold">Status Karyawan</label>
+                                <select class="form-select form-select-sm fs-7" name="status_karyawan" id="fStatusKaryawan">
+                                    <option value="T">Tetap (T)</option>
+                                    <option value="K">Kontrak (K)</option>
+                                    <option value="M">Magang (M)</option>
+                                    <option value="H">Harian (H)</option>
+                                    <option value="O">Outsourcing (O)</option>
+                                </select>
+                            </div>
+                            <div class="col-12 col-md-4">
+                                <label class="form-label fs-7 fw-bold">Tanggal Masuk</label>
+                                <input type="date" class="form-control form-control-sm fs-7" name="tanggal_masuk" id="fTanggalMasuk">
+                            </div>
+                            <div class="col-12 col-md-4">
+                                <label class="form-label fs-7 fw-bold">Status Aktif</label>
+                                <select class="form-select form-select-sm fs-7" name="status_aktif_karyawan" id="fStatusAktif">
+                                    <option value="1">Aktif</option>
+                                    <option value="0">Non-Aktif</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 3: Kontak & Alamat Domisili -->
+                <div class="card border rounded-4 shadow-sm mb-0">
+                    <div class="card-body p-3 p-md-4">
+                        <div class="d-flex align-items-center gap-2 mb-3 pb-2 border-bottom">
+                            <span class="badge bg-success-subtle text-success rounded-circle p-2"><i class="fa-solid fa-address-book"></i></span>
+                            <h6 class="fw-bold mb-0 text-dark">3. Kontak &amp; Alamat Domisili</h6>
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-12 col-md-4">
+                                <label class="form-label fs-7 fw-bold">No. HP / WhatsApp</label>
+                                <div class="input-group input-group-sm">
+                                    <span class="input-group-text bg-light text-muted"><i class="fa-solid fa-phone"></i></span>
+                                    <input type="text" class="form-control fs-7" name="no_hp" id="fNoHp" maxlength="20" placeholder="+62 812-xxxx-xxxx">
+                                </div>
+                            </div>
+                            <div class="col-12 col-md-8">
+                                <label class="form-label fs-7 fw-bold">Alamat Domisili</label>
+                                <textarea class="form-control form-control-sm fs-7" name="alamat" id="fAlamat" rows="2" maxlength="255" placeholder="Alamat lengkap tempat tinggal saat ini..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer border-top bg-white px-4 py-3 d-flex justify-content-between align-items-center">
+                <button type="button" class="btn btn-outline-info btn-sm rounded-3 px-3" id="btnFillDummyKaryawan">
+                    <i class="fa-solid fa-wand-magic-sparkles me-1"></i> Isi Data Dummy
+                </button>
+                <div class="d-flex gap-2 ms-auto">
+                    <button type="button" class="btn btn-light border btn-sm rounded-3 px-3" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-primary btn-sm rounded-3 px-4 shadow-sm">
+                        <i class="fa-solid fa-floppy-disk me-1"></i> Simpan Karyawan
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+<!-- Modal Tautkan / Buat User untuk Karyawan (1 User = 1 Karyawan) -->
+<div class="modal fade" id="createUserKaryawanModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content rounded-4 border-0 shadow-lg overflow-hidden" id="createUserKaryawanForm">
+            <div class="modal-header border-bottom bg-white px-4 py-3">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="rounded-3 bg-primary text-white d-flex align-items-center justify-content-center shadow-sm" style="width: 38px; height: 38px;">
+                        <i class="fa-solid fa-user-plus"></i>
+                    </div>
+                    <div>
+                        <h5 class="modal-title fw-bold mb-0">Tautkan / Buat Akun User</h5>
+                        <small class="text-muted">Aturan <strong>1 User = 1 Karyawan</strong></small>
+                    </div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <input type="hidden" id="cuNik">
+                <input type="hidden" id="cuMode" value="existing">
+
+                <div class="alert alert-light border rounded-3 fs-8 mb-3">
+                    <i class="fa-solid fa-id-badge me-1 text-primary"></i>
+                    Karyawan: <strong id="cuNamaDisplay">-</strong> (NIK: <code id="cuNikDisplay">-</code>)
+                </div>
+
+                <!-- 2 Tabs: Buat User Baru (Default) vs Sambungkan User Ada -->
+                <ul class="nav nav-tabs nav-fill mb-3" id="cuLinkTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active fs-7 fw-semibold" id="cuTabNewBtn" data-bs-toggle="tab"
+                            data-bs-target="#cuTabNew" type="button" role="tab" data-cu-mode="new">
+                            <i class="fa-solid fa-user-plus me-1"></i> Buat User Baru
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link fs-7 fw-semibold" id="cuTabExistingBtn" data-bs-toggle="tab"
+                            data-bs-target="#cuTabExisting" type="button" role="tab" data-cu-mode="existing">
+                            <i class="fa-solid fa-link me-1"></i> Sambungkan User Ada
+                        </button>
+                    </li>
+                </ul>
+
+                <div class="tab-content" id="cuLinkTabsContent">
+                    <!-- Tab 1: Sambungkan ke User yang Sudah Ada (Typing Search) -->
+                    <div class="tab-pane fade" id="cuTabExisting" role="tabpanel">
+                        <input type="hidden" name="id_user" id="cuExistingUserId" value="" disabled>
+                        <div class="mb-2 position-relative">
+                            <label class="form-label fs-7 fw-bold">Cari &amp; Pilih User Existing <span class="text-danger">*</span></label>
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text bg-light text-muted"><i class="fa-solid fa-magnifying-glass"></i></span>
+                                <input type="text" class="form-control fs-7" id="cuExistingUserSearch"
+                                       placeholder="Ketik nama, username, atau email user..." autocomplete="off" disabled>
+                                <button type="button" class="btn btn-outline-secondary d-none" id="btnClearSelectedUser" title="Hapus pilihan">
+                                    <i class="fa-solid fa-xmark"></i>
+                                </button>
+                            </div>
+                            <div id="cuSelectedUserPreview" class="mt-2 d-none">
+                                <span class="badge bg-success-subtle text-success border border-success-subtle px-2.5 py-1.5 fs-8">
+                                    <i class="fa-solid fa-user-check me-1"></i>
+                                    <span id="cuSelectedUserLabel">-</span>
+                                </span>
+                            </div>
+                            <div class="list-group mt-2 shadow-sm border rounded-3 overflow-auto d-none" id="cuExistingUserList" style="max-height: 200px;"></div>
+                            <small class="text-muted fs-8 d-block mt-1">Rekomendasi user muncul saat Anda mengetik nama, username, atau email.</small>
+                        </div>
+                    </div>
+
+                    <!-- Tab 2: Buat User Baru (Default Tab & Default Role: karyawan) -->
+                    <div class="tab-pane fade show active" id="cuTabNew" role="tabpanel">
+                        <div class="alert alert-info-subtle bg-light border rounded-3 fs-8 mb-3 py-2 px-3 text-muted">
+                            <i class="fa-solid fa-wand-magic-sparkles text-primary me-1"></i>
+                            Default otomatis: <code>username = NIK</code>, <code>password = NIK</code>, <code>email = NIK@sdn.id</code>, role <code>karyawan</code>.
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fs-7 fw-bold">Username <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control form-control-sm fs-7" name="username" id="cuUsername" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fs-7 fw-bold">Email <span class="text-danger">*</span></label>
+                            <input type="email" class="form-control form-control-sm fs-7" name="email" id="cuEmail" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fs-7 fw-bold">Password <span class="text-danger">*</span></label>
+                            <input type="password" class="form-control form-control-sm fs-7" name="password" id="cuPassword" minlength="3" required>
+                        </div>
+                        <div class="mb-0">
+                            <label class="form-label fs-7 fw-bold">Role Aplikasi (Default: <code>karyawan</code>)</label>
+                            <select class="form-select form-select-sm fs-7" name="role" id="cuRole">
+                                @php
+                                    $hasKaryawanRole = collect($roles ?? [])->contains(fn ($r) => strtolower($r->name) === 'karyawan');
+                                @endphp
+                                @if (!$hasKaryawanRole)
+                                    <option value="karyawan" selected>karyawan (Default)</option>
+                                @endif
+                                @foreach ($roles ?? [] as $r)
+                                    <option value="{{ $r->name }}" {{ strtolower($r->name) === 'karyawan' ? 'selected' : '' }}>
+                                        {{ $r->name }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer border-top bg-white px-4 py-3">
+                <button type="button" class="btn btn-light border btn-sm rounded-3 px-3" data-bs-dismiss="modal">Batal</button>
+                <button type="submit" class="btn btn-primary btn-sm rounded-3 px-4 shadow-sm" id="btnSubmitLinkUser">
+                    <i class="fa-solid fa-floppy-disk me-1"></i> Simpan Tautan User
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+@endsection
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const asyncUrl = "{{ route('master.karyawan.async') }}";
+    const storeUrl = "{{ route('master.karyawan.store') }}";
+    const updateBaseUrl = "{{ url('/master/api-data/karyawan') }}";
+    const $container = $('#karyawanTableContainer');
+
+    let availableUnlinkedUsers = @json($users ?? []);
+
+    function syncUnlinkedUsersDropdown() {
+        const raw = document.getElementById('unlinkedUsersPayload')?.textContent;
+        if (!raw) return;
+        try {
+            const users = JSON.parse(raw);
+            if (Array.isArray(users)) {
+                availableUnlinkedUsers = users;
+            }
+        } catch (e) {}
+    }
+
+    function renderUserSuggestions(keyword = '') {
+        const q = String(keyword || '').trim().toLowerCase();
+        const $list = $('#cuExistingUserList');
+        $list.empty();
+
+        if (!q) {
+            $list.addClass('d-none');
+            return;
+        }
+
+        const matches = availableUnlinkedUsers.filter((u) => {
+            return (u.name && u.name.toLowerCase().includes(q))
+                || (u.username && u.username.toLowerCase().includes(q))
+                || (u.email && u.email.toLowerCase().includes(q));
+        }).slice(0, 20);
+
+        if (matches.length === 0) {
+            $list.append('<div class="list-group-item text-muted fs-8 py-2">Tidak ada user yang cocok atau semua user sudah terhubung.</div>');
+        } else {
+            matches.forEach((u) => {
+                const sub = [u.username ? `@${u.username}` : '', u.email || ''].filter(Boolean).join(' • ');
+                const $item = $('<button type="button" class="list-group-item list-group-item-action py-2 px-3 cu-user-option"></button>')
+                    .data('user', u)
+                    .append($('<div class="fw-semibold fs-7 text-dark"></div>').text(u.name))
+                    .append($('<div class="text-muted fs-8"></div>').text(sub));
+                $list.append($item);
+            });
+        }
+        $list.removeClass('d-none');
+    }
+
+    function clearSelectedExistingUser() {
+        $('#cuExistingUserId').val('');
+        $('#cuExistingUserSearch').val('');
+        $('#cuSelectedUserPreview').addClass('d-none');
+        $('#btnClearSelectedUser').addClass('d-none');
+    }
+
+    function loadTable(page = 1) {
+        AppApi.loadHtml(asyncUrl, {
+            search: $('#filterSearch').val(),
+            kode_cabang: $('#filterCabang').val(),
+            kode_dept: $('#filterDept').val(),
+            per_page: $('#filterPerPage').val(),
+            page: page
+        }, $container, {
+            onSuccess: function () {
+                syncUnlinkedUsersDropdown();
+            }
+        });
+    }
+
+    $('#filterKaryawanForm').on('submit', function (e) { e.preventDefault(); loadTable(1); });
+    $('#btnResetFilter').on('click', function () {
+        $('#filterSearch').val(''); $('#filterCabang').val(''); $('#filterDept').val(''); $('#filterPerPage').val('10');
+        loadTable(1);
+    });
+    $container.on('click', '.pagination a', function (e) {
+        e.preventDefault();
+        const url = new URL($(this).attr('href'), window.location.origin);
+        loadTable(url.searchParams.get('page') || 1);
+    });
+
+    $('#btnAddKaryawan').on('click', function () {
+        $('#karyawanEditMode').val('create');
+        $('#karyawanModalTitle').text('Tambah Karyawan');
+        $('#karyawanModalSubtitle').text('Lengkapi identitas personal, penempatan cabang/dept/jabatan, dan tautan akun user');
+        $('#karyawanForm')[0].reset();
+        $('#fNik').prop('readonly', false);
+        $('#btnFillDummyKaryawan').removeClass('d-none');
+    });
+
+    $('#btnFillDummyKaryawan').on('click', function () {
+        const randNum = Math.floor(10000 + Math.random() * 89999);
+        const samples = [
+            { nama: 'Budi Santoso', jk: 'L', kota: 'Bandung', alamat: 'Jl. Soekarno Hatta No. 45, Bandung' },
+            { nama: 'Siti Rahmawati', jk: 'P', kota: 'Jakarta', alamat: 'Jl. Kemang Raya No. 18, Jakarta Selatan' },
+            { nama: 'Andi Wijaya', jk: 'L', kota: 'Surabaya', alamat: 'Jl. Dharmahusada No. 102, Surabaya' },
+            { nama: 'Dewi Lestari', jk: 'P', kota: 'Yogyakarta', alamat: 'Jl. Kaliurang KM 6, Sleman, Yogyakarta' },
+            { nama: 'Rizky Pratama', jk: 'L', kota: 'Semarang', alamat: 'Jl. Pandanaran No. 77, Semarang' },
+        ];
+        const pick = samples[Math.floor(Math.random() * samples.length)];
+        const pickOption = (sel) => {
+            const opts = $(`${sel} option`).filter((_, o) => $(o).val() !== '');
+            if (opts.length > 0) {
+                const chosen = opts.eq(Math.floor(Math.random() * opts.length)).val();
+                $(sel).val(chosen);
+            }
+        };
+
+        $('#fNik').val(`2026${randNum}`);
+        $('#fNoKtp').val(`320101${Math.floor(1000000000 + Math.random() * 8999999999)}`);
+        $('#fNamaKaryawan').val(pick.nama);
+        $('#fJenisKelamin').val(pick.jk);
+        $('#fTempatLahir').val(pick.kota);
+        $('#fTanggalLahir').val('1996-05-14');
+        pickOption('#fKodeCabang');
+        pickOption('#fKodeDept');
+        pickOption('#fKodeJabatan');
+        $('#fStatusKaryawan').val('T');
+        $('#fTanggalMasuk').val('2025-01-15');
+        $('#fStatusAktif').val('1');
+        $('#fNoHp').val(`+62 812-${Math.floor(1000 + Math.random() * 8999)}-${Math.floor(1000 + Math.random() * 8999)}`);
+        $('#fAlamat').val(pick.alamat);
+
+        if (typeof window.showAppToast === 'function') {
+            window.showAppToast('Form karyawan diisi dengan data dummy.', 'info');
+        }
+    });
+
+    $container.on('click', '.btn-edit-karyawan', function () {
+        const d = $(this).data();
+        $('#karyawanEditMode').val('edit');
+        $('#karyawanModalTitle').text('Edit Karyawan');
+        $('#karyawanModalSubtitle').text(`Perbarui data karyawan NIK ${d.nik}`);
+        $('#btnFillDummyKaryawan').addClass('d-none');
+        $('#fNik').val(d.nik).prop('readonly', true);
+        $('#fNoKtp').val(d.ktp || '');
+        $('#fNamaKaryawan').val(d.nama);
+        $('#fTempatLahir').val(d.tempatLahir || '');
+        $('#fTanggalLahir').val(d.tglLahir || '');
+        $('#fKodeCabang').val(d.cabang);
+        $('#fKodeDept').val(d.dept);
+        $('#fKodeJabatan').val(d.jabatan);
+        $('#fNoHp').val(d.hp || '');
+        $('#fJenisKelamin').val(d.jk || 'L');
+        $('#fStatusKaryawan').val(d.status || 'T');
+        $('#fTanggalMasuk').val(d.tglMasuk || '');
+        $('#fStatusAktif').val(String(d.aktif ?? '1'));
+        $('#fAlamat').val(d.alamat || '');
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('karyawanModal')).show();
+    });
+
+    $('#karyawanForm').on('submit', function (e) {
+        e.preventDefault();
+        const isEdit = $('#karyawanEditMode').val() === 'edit';
+        const nik = $('#fNik').val();
+        const payload = $(this).serialize();
+        const req = isEdit
+            ? AppApi.put(`${updateBaseUrl}/${encodeURIComponent(nik)}`, payload)
+            : AppApi.post(storeUrl, payload);
+
+        req.then(() => {
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('karyawanModal')).hide();
+            loadTable(1);
+        });
+    });
+
+    $container.on('click', '.btn-delete-karyawan', function () {
+        const nik = $(this).data('nik');
+        const nama = $(this).data('nama');
+        window.appConfirm(`Hapus data karyawan "${nama}" (${nik})?`).then((ok) => {
+            if (!ok) return;
+            AppApi.delete(`${updateBaseUrl}/${encodeURIComponent(nik)}`).then(() => loadTable(1));
+        });
+    });
+
+    function setCuTabMode(mode) {
+        $('#cuMode').val(mode);
+        const isExisting = mode === 'existing';
+        $('#cuExistingUserId').prop('disabled', !isExisting);
+        $('#cuExistingUserSearch').prop('disabled', !isExisting);
+        $('#cuUsername, #cuEmail, #cuPassword').prop('disabled', isExisting).prop('required', !isExisting);
+        $('#cuRole').prop('disabled', isExisting);
+    }
+
+    $('#cuLinkTabs button[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
+        setCuTabMode($(e.target).data('cuMode') || 'existing');
+    });
+
+    $('#cuExistingUserSearch').on('input', function () {
+        if ($('#cuExistingUserId').val()) {
+            $('#cuExistingUserId').val('');
+            $('#cuSelectedUserPreview').addClass('d-none');
+            $('#btnClearSelectedUser').addClass('d-none');
+        }
+        renderUserSuggestions($(this).val());
+    });
+
+    $(document).on('click', '.cu-user-option', function () {
+        const u = $(this).data('user');
+        if (!u) return;
+        const label = `${u.name} (${u.username || u.email})`;
+        $('#cuExistingUserId').val(u.id);
+        $('#cuExistingUserSearch').val(label);
+        $('#cuSelectedUserLabel').text(label);
+        $('#cuSelectedUserPreview').removeClass('d-none');
+        $('#btnClearSelectedUser').removeClass('d-none');
+        $('#cuExistingUserList').addClass('d-none');
+    });
+
+    $('#btnClearSelectedUser').on('click', function () {
+        clearSelectedExistingUser();
+        $('#cuExistingUserList').addClass('d-none').empty();
+        $('#cuExistingUserSearch').focus();
+    });
+
+    $container.on('click', '.btn-create-user-karyawan', function () {
+        const nik = String($(this).data('nik') || '').trim();
+        const nama = $(this).data('nama');
+        $('#createUserKaryawanForm')[0].reset();
+        clearSelectedExistingUser();
+        $('#cuExistingUserList').addClass('d-none').empty();
+        $('#cuNik').val(nik);
+        $('#cuNikDisplay').text(nik);
+        $('#cuNamaDisplay').text(nama);
+        $('#cuUsername').val(nik);
+        $('#cuEmail').val(`${nik}@sdn.id`);
+        $('#cuPassword').val(nik);
+        bootstrap.Tab.getOrCreateInstance(document.getElementById('cuTabNewBtn')).show();
+        setCuTabMode('new');
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('createUserKaryawanModal')).show();
+    });
+
+    $('#createUserKaryawanForm').on('submit', function (e) {
+        e.preventDefault();
+        if ($('#cuMode').val() === 'existing' && !$('#cuExistingUserId').val()) {
+            if (typeof window.showAppToast === 'function') {
+                window.showAppToast('Pilih user dari daftar hasil pencarian terlebih dahulu.', 'warning');
+            }
+            $('#cuExistingUserSearch').focus();
+            renderUserSuggestions($('#cuExistingUserSearch').val());
+            return;
+        }
+        const nik = $('#cuNik').val();
+        AppApi.post(`${updateBaseUrl}/${encodeURIComponent(nik)}/link-user`, $(this).serialize()).then(() => {
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('createUserKaryawanModal')).hide();
+            loadTable(1);
+        });
+    });
+
+    $container.on('click', '.btn-delete-user-karyawan', function () {
+        const nik = $(this).data('nik');
+        const nama = $(this).data('nama');
+        const username = $(this).data('username');
+        window.appConfirm(`Lepas relasi akun user "${username}" dari karyawan "${nama}"? (Akun User tidak akan terhapus)`).then((ok) => {
+            if (!ok) return;
+            AppApi.delete(`${updateBaseUrl}/${encodeURIComponent(nik)}/unlink-user`).then(() => loadTable(1));
+        });
+    });
+
+    loadTable(1);
+});
+</script>
+@endpush

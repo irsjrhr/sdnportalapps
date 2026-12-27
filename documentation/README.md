@@ -3,20 +3,20 @@
 Aplikasi manajemen proyek internal SDN berbasis Laravel 12 dengan arsitektur modular per menu, database utama **`db_sdnprojectmanagement`**, serta autentikasi LDAP `@sdn.id`/lokal dan RBAC Spatie.
 
 ## Daftar Modul & Menu
-0. **Starting Hub** (`/starting`)
-   - Pintu masuk utama aplikasi (`starting.index`) yang bebas dari autorisasi modul (`auth` saja) sebagai tujuan default setelah login; menampilkan card & quick-links aplikasi yang difilter sesuai hak akses user, selaras dengan filter autorisasi pada sidebar utama (`#sidebarRail`) dan dropdown *Switch Module*.
+0. **Entry Hub** (`/entry`)
+   - Pintu masuk utama aplikasi (`entry.index`) yang bebas dari autorisasi modul (`auth` saja) sebagai tujuan default setelah login; menampilkan card & quick-links aplikasi yang difilter sesuai hak akses user, selaras dengan filter autorisasi pada sidebar utama (`#sidebarRail`) dan dropdown *Switch Module*.
 1. **Workspace** (`/workspace/*`)
    - `dashboard`, `kanban-project` (tab: `Kanban Board`, `Board & List View`, `Portofolio Dashboard`, `Calendar & Timeline`, `Role & Permission Project`), `kanban-task` (tab: `Kanban Board`, `Board & List View`, `Portofolio Dashboard`, `Sprint Analytics`, `Calendar & Timeline`, `Documentation`, `Teams`, `Board (Whiteboard)`, `Setting`, `GitHub Stream`, `Overview`), `calendar-timeline` (`timeline` redirect; tab: `Calendar & Timeline`, `Delivery Roadmap & Milestones`, `Lifecycle & Milestone Config`), `teams`, `sla`, `board`, `messages`, `category-status`, `setting`
    - **Documentation** (`/workspace/documentation/*`): `brd`, `fsd`, `prd`, `erd`, `blueprints`, `tracking-version`
 2. **Monitoring** (`/monitoring/*`)
    - `dashboard` (agregasi live + **Sync dari Workspace** tanpa FK), `servers`, `traffic`, `database`, `domains` (Live Ping, Scan All SSL, `#deleteDomainImpactModal` + Cascade Hard Delete), serta **System & Audit Logs**: `logs/models` (`log_models`), `logs/services` (`log_services`), `logs/logins` (`log_logins`) lengkap dengan grafik Chart.js.
 3. **Master** (`/master/*`)
-   - `dashboard` (Chart.js Analytics Dashboard), `role`, `permission`, `module`, `app`, `users`, `active-authorization`, `sla-tier` (**Master SLA Tier**), **Project RBAC**: `project-role`, `project-module`, `project-permission`, `project-active-authorization`, serta section terpisah **Master Barcode Warehouse** (`barcode-items`, `barcode-categories`)
+   - `dashboard` (Chart.js Analytics Dashboard), `role`, `permission`, `module`, `app`, `users`, `active-authorization`, `sla-tier` (**Master SLA Tier**), **Project RBAC**: `project-role`, `project-module`, `project-permission`, `project-active-authorization`, **Master Barcode Warehouse** (`barcode-items`, `barcode-categories`), serta **Master HR & Organisasi** (`cabang` dengan `lat`/`long` & Leaflet Geo Map, `departemen`, `jabatan`, `karyawan` + pivot `users_karyawan` `1 User = 1 Karyawan` dengan modal 2-tab `Buat User Baru` / `Sambungkan User Ada` & `Lepas User`)
    - Pemisahan route di `routes/web.php`:
      - `[FE]` View Halaman & Partial Async (`/master/{menu}`, `/master/{menu}/async`)
      - `[BE - SERVICE]` Mutasi Data (`/master/api-data/{menu}...`) via Full AJAX CRUD (`AppApi.bindCrud` & `Controller::crudResponse`)
 4. **Setting** (`/setting/*`)
-   - `general`, `account`, `account-security`, `kanban`, `notifications`, `integrations`, `security`
+   - `account` (Account Information dinamis berbasis `users` + `users_karyawan` + `settings_user_profiles`, upload/hapus avatar & skills), `account-security` (Account Security), dan `ui-templating` (UI View Templating dinamis warna Secondary Sidebar per `app` pada tabel `settings_ui_templates` via `UiTemplatingFacade`/`Service` & `SettingsUiTemplateObserver`), dilindungi RBAC `setting.*` (`SettingRbacSeeder`).
 5. **Barcode Warehouse — UI Statis** (`/barcode-warehouse/*`)
    - `scanner` (Quantum Barcode & Camera Terminal IN/OUT), `dashboard` (Dashboard Inventory), `scans` (Manage Data Scan), `mutations` (Log Mutasi Stok), dengan master menu (`items`, `categories`) ditempatkan di section terpisah pada modul `Master`, controller terpisah di `app/Http/Controllers/BarcodeWarehouse/`, serta RBAC App/Module/Permission melalui `BarcodeWarehouseRbacSeeder` (`super admin`).
 
@@ -26,7 +26,7 @@ Setiap pembuatan fitur, method, controller, service, model, dan view baru wajib 
 2. **3-Tier Services Pipeline**: `{Name}Facade::execute($method, $payload = [], $async = false, $recordLog = true)` -> `ProcessSync`/`ProcessAsync` -> `{Name}Service` (0-parameter).
    - Operasi read-only memakai prefix **`get_*`** dengan `recordLog: false`.
    - Operasi mutasi memakai default `recordLog: true` dan tercatat di `log_services.payload`.
-3. **Controller (0-Query HTTP Interface)**: Bebas query Eloquent langsung, terpisah antara `SECTION: VIEW / CLIENT FE` dan `SECTION: SERVICE / SERVER BE`, memiliki komentar fungsional PHPDoc pada setiap method, serta anotasi `@route <HTTP_METHOD> <URL> (<route.name>)` pada setiap method yang memiliki route URL.
+3. **Controller (0-Query HTTP Interface)**: Dikelompokkan dalam folder per App (`app/Http/Controllers/{Auth,BarcodeWarehouse,Entry,Master,Monitoring,Setting,Workspace}/` — tidak diletakkan langsung di root `app/Http/Controllers/`), bebas query Eloquent langsung, terpisah antara `SECTION: VIEW / CLIENT FE` dan `SECTION: SERVICE / SERVER BE`, memiliki komentar fungsional PHPDoc pada setiap method, serta anotasi `@route <HTTP_METHOD> <URL> (<route.name>)` pada setiap method yang memiliki route URL.
 4. **View Async & FE JS**: Shell `index.blade.php` + partial `index_async.blade.php` via `AppApi.loadHtml(...)`, dengan action form edit mengarah ke prefix `api-data`, serta notifikasi/konfirmasi global berbasis **SweetAlert2** (`window.showAppToast`, `window.appConfirm`, `window.appAlert`).
 
 ## Indeks Dokumentasi
@@ -72,6 +72,10 @@ Setiap pembuatan fitur, method, controller, service, model, dan view baru wajib 
 - [Migrations & Seeders SQL Server (`db_sdnprojectmanagement`)](../database/migrations/sql_server) / [Seeders](../database/seeders/sql_server)
 - [Migrations & Seeders PostgreSQL (`pqsql-dbsdnprojectmanagement`)](../database/migrations/sql_postgree) / [Seeders](../database/seeders/sql_postgree)
 - [SQL Seed RBAC PostgreSQL App & Module Barcode Warehouse (`barcode-warehouse.*`, `master.barcode-*`)](../database/sql/sql_postgree/01_core_rbac_logging/db_sdnprojectmanagement_barcode_warehouse_rbac_seed.sql)
+- [SQL Seed RBAC App Setting (`setting.*`) — PostgreSQL](../database/sql/sql_postgree/01_core_rbac_logging/db_sdnprojectmanagement_setting_rbac_seed.sql) / [SQL Server](../database/sql/sql_server/01_core_rbac_logging/db_sdnprojectmanagement_setting_rbac_seed.sql)
+- [SQL DDL & Seed `settings_ui_templates` (UI View Templating Sidebar per App) — PostgreSQL](../database/sql/sql_postgree/08_settings/db_sdnprojectmanagement_settings_ddl.sql) / [SQL Server](../database/sql/sql_server/08_settings/db_sdnprojectmanagement_settings_ddl.sql)
+- [SQL DDL `settings_user_profiles` (Dynamic Account Settings) — PostgreSQL](../database/sql/sql_postgree/08_settings/db_sdnprojectmanagement_settings_account_ddl.sql) / [SQL Server](../database/sql/sql_server/08_settings/db_sdnprojectmanagement_settings_account_ddl.sql)
+- [SQL DDL, Seed & RBAC Master HR (`cabang`, `departemen`, `jabatan`, `karyawan`, `users_karyawan`) — PostgreSQL](../database/sql/sql_postgree/09_master_hr/db_sdnprojectmanagement_master_hr_ddl.sql) / [SQL Server](../database/sql/sql_server/09_master_hr/db_sdnprojectmanagement_master_hr_ddl.sql)
 - [SQL Seed Data Dummy Repository Dokumentasi (`project_id = 4`)](../database/sql/sql_server/04_documentation_cms/db_sdnprojectmanagement_documents_seed.sql)
 - [SQL DDL & Seed Master `workspace_project_roles`](../database/sql/sql_server/03_project_authorization/db_sdnprojectmanagement_project_roles_ddl.sql)
 - [SQL Query Pengecekan Hierarki RBAC User](../database/sql/sql_server/01_core_rbac_logging/db_sdnprojectmanagement_check_user_rbac_hierarchy.sql)
