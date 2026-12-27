@@ -7,10 +7,10 @@ use Illuminate\Database\Seeder;
 
 class ConcatAppSlugPermissionsSeeder extends Seeder
 {
-    protected string $connection = 'db_sdnprojectmanagement';
+    protected string $connection = 'sqlsrv_db_sdnportalapps';
 
     public function run(): void
     {
-        SqlServerScriptRunner::run('01_core_rbac_logging/db_sdnprojectmanagement_concat_app_slug_permissions.sql', $this->connection);
+        SqlServerScriptRunner::run('01_core_rbac_logging/db_sdnportalapps_concat_app_slug_permissions.sql', $this->connection);
     }
 }

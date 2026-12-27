@@ -110,14 +110,14 @@ class KanbanProjectController extends Controller
     public function store(Request $request): RedirectResponse|JsonResponse
     {
         $validated = $request->validate([
-            'code' => 'nullable|string|max:50|unique:pqsql-dbsdnprojectmanagement.workspace_projects,code',
+            'code' => 'nullable|string|max:50|unique:pqsql_db_sdnportalapps.workspace_projects,code',
             'title' => 'required|string|max:150',
             'domain' => 'nullable|string|max:150',
             'description' => 'nullable|string',
             'category' => 'nullable|string|max:100',
             'status' => 'required|in:todo,in-progress,review,completed',
             'priority' => 'required|in:Urgent,High,Medium,Normal',
-            'lead_user_id' => 'nullable|integer|exists:pqsql-dbsdnprojectmanagement.users,id',
+            'lead_user_id' => 'nullable|integer|exists:pqsql_db_sdnportalapps.users,id',
             'start_date' => 'nullable|date',
             'due_date' => 'nullable|date',
         ]);
@@ -151,7 +151,7 @@ class KanbanProjectController extends Controller
             'status' => 'required|in:todo,in-progress,review,completed',
             'priority' => 'required|in:Urgent,High,Medium,Normal',
             'progress' => 'nullable|integer|min:0|max:100',
-            'lead_user_id' => 'nullable|integer|exists:pqsql-dbsdnprojectmanagement.users,id',
+            'lead_user_id' => 'nullable|integer|exists:pqsql_db_sdnportalapps.users,id',
             'start_date' => 'nullable|date',
             'due_date' => 'nullable|date',
         ]);

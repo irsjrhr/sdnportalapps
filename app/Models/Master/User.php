@@ -14,7 +14,7 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, HasRoles;
 
-    protected $connection = 'pqsql-dbsdnprojectmanagement';
+    protected $connection = 'pqsql_db_sdnportalapps';
 
     protected $table = 'users';
 

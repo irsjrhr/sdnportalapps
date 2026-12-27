@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class SettingsUserProfile extends Model
 {
-    protected $connection = 'pqsql-dbsdnprojectmanagement';
+    protected $connection = 'pqsql_db_sdnportalapps';
 
     protected $table = 'settings_user_profiles';
 
@@ -31,5 +31,14 @@ class SettingsUserProfile extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
+    }
+
+    public static function resolveAvatarUrl(?string $avatarPath, string $displayName = 'User'): string
+    {
+        if (! $avatarPath) {
+            return 'https://ui-avatars.com/api/?name=' . urlencode($displayName) . '&background=0d6efd&color=ffffff&size=150&bold=true';
+        }
+
+        return route('setting.account.avatar.show', ['path' => $avatarPath]);
     }
 }

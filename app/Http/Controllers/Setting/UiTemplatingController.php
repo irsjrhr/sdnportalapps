@@ -54,6 +54,8 @@ class UiTemplatingController extends Controller
             'app_id' => 'nullable|string',
             'template_name' => 'nullable|string|max:100',
             'secondary_sidebar_bg' => 'required|string|max:20',
+            'secondary_sidebar_font' => 'nullable|string|max:80',
+            'secondary_sidebar_font_color' => 'nullable|string|max:20',
         ]);
 
         try {
@@ -61,6 +63,8 @@ class UiTemplatingController extends Controller
                 'app_id' => $validated['app_id'] ?? null,
                 'template_name' => $validated['template_name'] ?? '',
                 'secondary_sidebar_bg' => $validated['secondary_sidebar_bg'],
+                'secondary_sidebar_font' => $validated['secondary_sidebar_font'] ?? 'Plus Jakarta Sans',
+                'secondary_sidebar_font_color' => $validated['secondary_sidebar_font_color'] ?? 'auto',
             ]);
 
             return response()->json([

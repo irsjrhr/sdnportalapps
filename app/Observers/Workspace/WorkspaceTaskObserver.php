@@ -29,7 +29,7 @@ class WorkspaceTaskObserver extends BaseAuditObserver
      */
     private function syncSlaTier(Model $model): void
     {
-        if (! Schema::connection('pqsql-dbsdnprojectmanagement')->hasTable('workspace_sla_tiers')) {
+        if (! Schema::connection('pqsql_db_sdnportalapps')->hasTable('workspace_sla_tiers')) {
             return;
         }
 

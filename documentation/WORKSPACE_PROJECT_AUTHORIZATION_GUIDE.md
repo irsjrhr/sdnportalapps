@@ -1,6 +1,6 @@
 # Materi Lengkap: Autorisasi Role & Permission Project Workspace
 
-Dokumen ini menjelaskan konsep, struktur tabel database, alur eksekusi, daftar 11 module beserta 22 permission, serta panduan penggunaan **Project-Level Workspace Authorization** di SDN Project Management.
+Dokumen ini menjelaskan konsep, struktur tabel database, alur eksekusi, daftar 11 module beserta 22 permission, serta panduan penggunaan **Project-Level Workspace Authorization** di SDN Portal Apps.
 
 ---
 
@@ -20,7 +20,7 @@ Aplikasi memisahkan secara tegas antara **Autorisasi Level Aplikasi (Global RBAC
 
 ---
 
-## 2. Tabel Database Terkait (`db_sdnprojectmanagement`)
+## 2. Tabel Database Terkait (`db_sdnportalapps`)
 
 ### Diagram Relasi (ERD)
 ```mermaid
@@ -92,7 +92,7 @@ erDiagram
 5. **`workspace_project_role_has_permission`**: Tabel pivot yang memetakan izin apa saja yang dimiliki oleh setiap `workspace_project_roles`.
 6. **`workspace_project_model_has_role`**: Menghubungkan `model_id` (`user_id`) ke `project_id` beserta peran proyeknya (`project_role_id` -> `workspace_project_roles.id`) dan `availability_status` (hasil konsolidasi `workspace_project_members`). Satu user yang sama dapat memiliki peran berbeda di proyek A dan proyek B.
 
-*(Skrip SQL Server tersedia di `database/sql/sql_server/03_project_authorization/db_sdnprojectmanagement_project_auth_ddl.sql`, `db_sdnprojectmanagement_project_auth_seed.sql`, dan `db_sdnprojectmanagement_consolidate_members_to_model_has_role_ddl.sql`).*
+*(Skrip SQL Server tersedia di `database/sql/sql_server/03_project_authorization/db_sdnportalapps_project_auth_ddl.sql`, `db_sdnportalapps_project_auth_seed.sql`, dan `db_sdnportalapps_consolidate_members_to_model_has_role_ddl.sql`).*
 
 ---
 

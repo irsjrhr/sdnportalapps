@@ -7,7 +7,7 @@ use Spatie\Permission\Models\Permission as SpatiePermission;
 
 class Permission extends SpatiePermission
 {
-    protected $connection = 'pqsql-dbsdnprojectmanagement';
+    protected $connection = 'pqsql_db_sdnportalapps';
 
     protected $table = 'permissions';
 

@@ -1,14 +1,16 @@
 @php
-    $appName = config('app.name', 'SDN - Project Management');
+    $appName = config('app.name', 'SDN Portal Apps');
     $pageTitle = $appName . ' | Reset Password';
 @endphp
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="application-name" content="{{ $appName }}">
+    <meta name="theme-color" content="#0f172a">
     <link rel="icon" type="image/png" href="{{ asset('assets/img/sdnicon.png') }}">
     <link rel="apple-touch-icon" href="{{ asset('assets/img/sdnicon.png') }}">
     <title>{{ $pageTitle }}</title>
@@ -192,7 +194,7 @@
 
                         <h4 class="text-white fw-extrabold mb-2">Pembaruan Kredensial Aman</h4>
                         <p class="text-white-50 fs-7 mb-0">
-                            Setelah kata sandi diperbarui, Anda dapat langsung masuk kembali ke SDN Project Management dengan kredensial baru Anda.
+                            Setelah kata sandi diperbarui, Anda dapat langsung masuk kembali ke SDN Portal Apps dengan kredensial baru Anda.
                         </p>
                     </div>
 

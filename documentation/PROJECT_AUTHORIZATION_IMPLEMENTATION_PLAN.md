@@ -62,11 +62,11 @@ erDiagram
 
 ## 3. Skema Database & Seed SQL (`database/sql/sql_server/`)
 
-1. **DDL (`db_sdnprojectmanagement_project_auth_ddl.sql`)**:
+1. **DDL (`db_sdnportalapps_project_auth_ddl.sql`)**:
    - Membuat tabel `dbo.workspace_project_permissions` (`id`, `slug` UNIQUE, `name`, `group_name`, `description`, `created_at`, `updated_at`, `deleted_at`).
    - Membuat tabel pivot `dbo.workspace_project_role_has_permissions` (`project_role_id`, `project_permission_id`, composite PK `(project_role_id, project_permission_id)`).
    - Menambahkan kolom `project_role_id BIGINT NULL` pada `dbo.workspace_project_members` dengan FK ke `dbo.workspace_project_roles(id)` (mempertahankan kolom string `project_role` untuk kompatibilitas mundur).
-2. **Seed (`db_sdnprojectmanagement_project_auth_seed.sql`)**:
+2. **Seed (`db_sdnportalapps_project_auth_seed.sql`)**:
    - Daftar permission standar per project:
      - **Project**: `project.view`, `setting.manage`
      - **Task**: `task.view`, `task.create`, `task.update`, `task.move_status`, `task.delete`
@@ -127,7 +127,7 @@ Method utama:
 
 | Tahap | Pekerjaan | Output |
 | :--- | :--- | :--- |
-| **Step 1 (Database Script)** | Buat DDL & Seed SQL untuk `workspace_project_permissions`, `workspace_project_role_has_permissions`, dan `project_role_id` | `database/sql/sql_server/db_sdnprojectmanagement_project_auth_{ddl,seed}.sql` |
+| **Step 1 (Database Script)** | Buat DDL & Seed SQL untuk `workspace_project_permissions`, `workspace_project_role_has_permissions`, dan `project_role_id` | `database/sql/sql_server/db_sdnportalapps_project_auth_{ddl,seed}.sql` |
 | **Step 2 (Model & Observer)** | Buat `WorkspaceProjectPermission` + Observer, update `WorkspaceProjectRole` & `WorkspaceProjectMember`, daftar di `AppServiceProvider` | `app/Models/*.php`, `app/Observers/*.php`, `AppServiceProvider.php` |
 | **Step 3 (Service & Middleware)** | Buat `ProjectAuthorizationService` & middleware `project.can`, terapkan filter visibilitas di `ProjectService` & `TaskService` | `ProjectAuthorizationService.php`, `CheckProjectPermission.php`, `bootstrap/app.php`, `routes/web.php` |
 | **Step 4 (UI Role Permissions)** | Tambah UI checklist permission untuk tiap `workspace_project_roles` + endpoint simpan | `ProjectRoleController.php` / `TeamService.php`, view modal/halaman |
@@ -137,7 +137,7 @@ Method utama:
 
 ## 7. Status Implementasi Selesai
 Seluruh tahapan di atas telah diimplementasikan dan diverifikasi (`php -l` & `php artisan view:cache`):
-- **SQL DDL & Seed**: `database/sql/sql_server/db_sdnprojectmanagement_project_auth_ddl.sql` & `db_sdnprojectmanagement_project_auth_seed.sql`, mencakup penambahan tabel **`workspace_project_module`** dengan relasi **One-to-Many (`1:N`)** ke **`workspace_project_permissions`** (`project_module_id`).
+- **SQL DDL & Seed**: `database/sql/sql_server/db_sdnportalapps_project_auth_ddl.sql` & `db_sdnportalapps_project_auth_seed.sql`, mencakup penambahan tabel **`workspace_project_module`** dengan relasi **One-to-Many (`1:N`)** ke **`workspace_project_permissions`** (`project_module_id`).
 - **Models & Observers**: `WorkspaceProjectModule` + `WorkspaceProjectModuleObserver`, `WorkspaceProjectPermission` + `WorkspaceProjectPermissionObserver`, relasi di `WorkspaceProjectRole` & `WorkspaceProjectMember`, terdaftar di `AppServiceProvider`.
 - **Service, Middleware & Filters**: `ProjectAuthorizationService`, `CheckProjectPermission` (`project.can`), filter visibilitas proyek di `ProjectService` & `TaskService`, sinkronisasi `project_role_id` di `TeamService`, serta guard UI `$projectPermissions` di `KanbanTaskController` & `kanban-task/index.blade.php`.
 - **UI Role & Permission Project**: Tersedia di tab **Role & Permission Project** pada `/workspace/kanban-project` dan modal **Project Role Permissions** pada `/workspace/teams` (`role_permissions_async.blade.php`), lengkap dengan DOM live search & multi-select checkbox filter Role dan Permission.

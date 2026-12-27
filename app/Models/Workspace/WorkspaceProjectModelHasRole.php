@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class WorkspaceProjectModelHasRole extends Model
 {
-    protected $connection = 'pqsql-dbsdnprojectmanagement';
+    protected $connection = 'pqsql_db_sdnportalapps';
 
     protected $table = 'workspace_project_model_has_role';
 

@@ -479,7 +479,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/setting', fn() => redirect()->route('setting.account'))->name('setting.index');
     Route::get('/setting/account', [AccountController::class, 'index'])->can('setting.account.view')->name('setting.account');
     Route::get('/setting/account/async', [AccountController::class, 'indexAsync'])->can('setting.account.view')->name('setting.account.async');
+    Route::get('/media/avatar', [AccountController::class, 'avatarShow'])->name('setting.account.avatar.show');
     Route::get('/setting/account-security', [AccountSecurityController::class, 'index'])->can('setting.account-security.view')->name('setting.account-security');
+    Route::get('/setting/account-security/async', [AccountSecurityController::class, 'indexAsync'])->can('setting.account-security.view')->name('setting.account-security.async');
     Route::get('/setting/ui-templating', [UiTemplatingController::class, 'index'])->can('setting.ui-templating.view')->name('setting.ui-templating');
     Route::get('/setting/ui-templating/async', [UiTemplatingController::class, 'indexAsync'])->can('setting.ui-templating.view')->name('setting.ui-templating.async');
     //++++++ END OF SETTING - PENGATURAN APLIKASI
@@ -715,6 +717,7 @@ Route::middleware('auth')->group(function () {
     Route::put('/setting/api-data/account', [AccountController::class, 'update'])->name('setting.account.update');
     Route::post('/setting/api-data/account/avatar', [AccountController::class, 'uploadAvatar'])->name('setting.account.avatar.upload');
     Route::delete('/setting/api-data/account/avatar', [AccountController::class, 'removeAvatar'])->name('setting.account.avatar.remove');
+    Route::put('/setting/api-data/account-security/password', [AccountSecurityController::class, 'updatePassword'])->name('setting.account-security.password');
     //++++++ END OF SETTING - ACCOUNT INFORMATION
 
     // ++++++ MASTER - HR & ORGANISASI (API-DATA)

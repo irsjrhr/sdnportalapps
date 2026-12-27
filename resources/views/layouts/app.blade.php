@@ -1,19 +1,28 @@
 @php
-    $appName = 'SDN - Project Management';
+    $appName = config('app.name', 'SDN Portal Apps');
     $currentModule = $currentModule ?? 'workspace';
     $currentPage = $currentPage ?? 'dashboard';
     $fullTitle = isset($pageTitle) && $pageTitle !== '' ? $appName . ' | ' . $pageTitle : $appName;
+    $metaDescription = $metaDescription ?? 'SDN Portal Apps — Platform portal enterprise terpadu untuk Workspace Project & Documentation CMS, Master HR & RBAC, Barcode Warehouse, serta Infrastructure Monitoring.';
     $hideSidebar = isset($hideSidebar) ? (bool) $hideSidebar : false;
     $hideNavbar = isset($hideNavbar) ? (bool) $hideNavbar : false;
     $includeTracker = isset($includeTracker) ? (bool) $includeTracker : true;
 @endphp
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="application-name" content="{{ $appName }}">
+    <meta name="description" content="{{ $metaDescription }}">
+    <meta name="author" content="SDN Enterprise Platform">
+    <meta name="theme-color" content="#0f172a">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="{{ $appName }}">
+    <meta property="og:title" content="{{ $fullTitle }}">
+    <meta property="og:description" content="{{ $metaDescription }}">
 
     <link rel="icon" type="image/png" href="{{ asset('assets/img/sdnicon.png') }}">
     <link rel="apple-touch-icon" href="{{ asset('assets/img/sdnicon.png') }}">
@@ -23,7 +32,7 @@
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Nunito:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 
     <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -231,10 +240,26 @@
                 const sb2 = document.getElementById('nav_project_sidebar');
                 if (!sb2) return;
 
+                const font = cfg && (cfg.secondary_sidebar_font || cfg.secondarySidebarFont)
+                    ? String(cfg.secondary_sidebar_font || cfg.secondarySidebarFont).trim()
+                    : '';
+                if (font && font !== 'System Default') {
+                    sb2.style.setProperty('font-family', `'${font}', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif`);
+                } else if (font === 'System Default') {
+                    sb2.style.setProperty('font-family', 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif');
+                } else {
+                    sb2.style.removeProperty('font-family');
+                }
+
                 const bg = cfg && (cfg.secondary_sidebar_bg || cfg.secondarySidebarBg)
                     ? String(cfg.secondary_sidebar_bg || cfg.secondarySidebarBg).trim()
                     : '';
-                if (!bg || bg.toLowerCase() === '#ffffff') {
+                const fontColorRaw = cfg && (cfg.secondary_sidebar_font_color || cfg.secondarySidebarFontColor)
+                    ? String(cfg.secondary_sidebar_font_color || cfg.secondarySidebarFontColor).trim()
+                    : 'auto';
+                const hasCustomFontColor = /^#[0-9a-fA-F]{6}$/.test(fontColorRaw);
+
+                if ((!bg || bg.toLowerCase() === '#ffffff') && !hasCustomFontColor) {
                     sb2.classList.remove('sb2-themed');
                     sb2.classList.add('bg-white');
                     sb2.style.removeProperty('background-color');
@@ -242,17 +267,22 @@
                     return;
                 }
 
-                const dark = isDarkColor(bg);
+                const effectiveBg = bg || '#ffffff';
+                const dark = isDarkColor(effectiveBg);
                 sb2.classList.remove('bg-white');
                 sb2.classList.add('sb2-themed');
-                sb2.style.setProperty('background-color', bg, 'important');
-                sb2.style.setProperty('--sb2-bg', bg);
-                sb2.style.setProperty('--sb2-text', dark ? '#f8fafc' : '#0f172a');
-                sb2.style.setProperty('--sb2-muted', dark ? '#cbd5e1' : '#475569');
+                sb2.style.setProperty('background-color', effectiveBg, 'important');
+                sb2.style.setProperty('--sb2-bg', effectiveBg);
+                sb2.style.setProperty('--sb2-text', hasCustomFontColor ? fontColorRaw : (dark ? '#f8fafc' : '#0f172a'));
+                sb2.style.setProperty('--sb2-muted', hasCustomFontColor ? `color-mix(in srgb, ${fontColorRaw} 72%, transparent)` : (dark ? '#cbd5e1' : '#475569'));
                 sb2.style.setProperty('--sb2-hover-bg', dark ? 'rgba(255, 255, 255, 0.10)' : 'rgba(15, 23, 42, 0.06)');
                 sb2.style.setProperty('--sb2-active-bg', dark ? 'rgba(255, 255, 255, 0.16)' : 'rgba(15, 23, 42, 0.09)');
                 sb2.style.setProperty('--sb2-border', dark ? 'rgba(255, 255, 255, 0.12)' : '#e2e8f0');
             };
+
+            if (window.innerWidth >= 992 && localStorage.getItem('sdn_desktop_sidebar_collapsed') === '1') {
+                document.body.classList.add('sidebar-collapsed');
+            }
 
             const serverUiTemplate = @json($resolvedUiTemplate ?? []);
             if (serverUiTemplate && typeof serverUiTemplate === 'object' && Object.keys(serverUiTemplate).length > 0) {

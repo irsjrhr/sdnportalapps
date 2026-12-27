@@ -30,7 +30,7 @@ class UiTemplatingService extends BaseBusinessService
                 ->orderBy('name')
                 ->get(['id', 'name', 'slug', 'description']);
 
-            $tableReady = Schema::connection('pqsql-dbsdnprojectmanagement')->hasTable('settings_ui_templates');
+            $tableReady = Schema::connection('pqsql_db_sdnportalapps')->hasTable('settings_ui_templates');
             $templates = $tableReady
                 ? SettingsUiTemplate::with('app:id,name,slug')->get()->keyBy(fn ($t) => $t->app_id === null ? 'global' : (string) $t->app_id)
                 : collect();
@@ -83,7 +83,7 @@ class UiTemplatingService extends BaseBusinessService
         $defaults = $this->defaultAttributes();
 
         try {
-            if (! Schema::connection('pqsql-dbsdnprojectmanagement')->hasTable('settings_ui_templates')) {
+            if (! Schema::connection('pqsql_db_sdnportalapps')->hasTable('settings_ui_templates')) {
                 return ResponseContract::success_ok('Default template.', $defaults);
             }
 
@@ -141,6 +141,15 @@ class UiTemplatingService extends BaseBusinessService
             'is_active' => true,
         ];
 
+        if (Schema::connection('pqsql_db_sdnportalapps')->hasColumn('settings_ui_templates', 'secondary_sidebar_font')) {
+            $font = trim((string) $this->getPayloadValue('secondary_sidebar_font', 'Plus Jakarta Sans'));
+            $attributes['secondary_sidebar_font'] = $font !== '' ? $font : 'Plus Jakarta Sans';
+        }
+        if (Schema::connection('pqsql_db_sdnportalapps')->hasColumn('settings_ui_templates', 'secondary_sidebar_font_color')) {
+            $fontColor = trim((string) $this->getPayloadValue('secondary_sidebar_font_color', 'auto'));
+            $attributes['secondary_sidebar_font_color'] = $fontColor !== '' ? $fontColor : 'auto';
+        }
+
         $existing = $appId === null
             ? SettingsUiTemplate::query()->whereNull('app_id')->first()
             : SettingsUiTemplate::query()->where('app_id', $appId)->first();
@@ -193,6 +202,8 @@ class UiTemplatingService extends BaseBusinessService
         return [
             'template_name' => $record->template_name,
             'secondary_sidebar_bg' => $record->secondary_sidebar_bg,
+            'secondary_sidebar_font' => $record->secondary_sidebar_font ?? 'Plus Jakarta Sans',
+            'secondary_sidebar_font_color' => $record->secondary_sidebar_font_color ?? 'auto',
         ];
     }
 
@@ -201,6 +212,8 @@ class UiTemplatingService extends BaseBusinessService
         return [
             'template_name' => 'Global Default',
             'secondary_sidebar_bg' => '#ffffff',
+            'secondary_sidebar_font' => 'Plus Jakarta Sans',
+            'secondary_sidebar_font_color' => 'auto',
         ];
     }
 }

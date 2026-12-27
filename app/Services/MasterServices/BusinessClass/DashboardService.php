@@ -5,12 +5,22 @@ declare(strict_types=1);
 namespace App\Services\MasterServices\BusinessClass;
 
 use App\Models\Master\App;
+use App\Models\Master\Cabang;
+use App\Models\Master\Departemen;
+use App\Models\Master\Jabatan;
+use App\Models\Master\Karyawan;
 use App\Models\Master\Module;
 use App\Models\Master\Permission;
 use App\Models\Master\Role;
 use App\Models\Master\User;
+use App\Models\Master\UserKaryawan;
+use App\Models\Workspace\WorkspaceProjectModule;
+use App\Models\Workspace\WorkspaceProjectPermission;
+use App\Models\Workspace\WorkspaceProjectRole;
+use App\Models\Workspace\WorkspaceSlaTier;
 use App\Services\Core\Pattern\BaseBusinessService;
 use App\Services\Core\Pattern\ResponseContract;
+use Illuminate\Support\Facades\Schema;
 
 class DashboardService extends BaseBusinessService
 {
@@ -135,6 +145,108 @@ class DashboardService extends BaseBusinessService
             }
         }
 
+        // 7. Scope Master HR & Organisasi (Cabang, Departemen, Jabatan, Karyawan, users_karyawan)
+        $hrKpis = [
+            'totalCabang' => 0,
+            'totalDepartemen' => 0,
+            'totalJabatan' => 0,
+            'totalKaryawan' => 0,
+            'aktifKaryawan' => 0,
+            'linkedKaryawan' => 0,
+        ];
+        $hrCharts = [
+            'karyawanPerCabang' => ['labels' => [], 'counts' => []],
+            'karyawanPerDept' => ['labels' => [], 'counts' => []],
+            'karyawanPerJabatan' => ['labels' => [], 'counts' => []],
+            'karyawanAccountLink' => ['labels' => ['Terhubung User', 'Belum Terhubung'], 'counts' => [0, 0]],
+        ];
+
+        try {
+            $conn = Schema::connection('pqsql_db_sdnportalapps');
+            if ($conn->hasTable('karyawan') && $conn->hasTable('cabang')) {
+                $cabangsData = Cabang::withCount('karyawans')->orderByDesc('karyawans_count')->orderBy('nama_cabang')->get();
+                $deptsData = Departemen::withCount('karyawans')->orderByDesc('karyawans_count')->orderBy('nama_dept')->get();
+                $jabatansData = Jabatan::withCount('karyawans')->orderByDesc('karyawans_count')->orderBy('nama_jabatan')->get();
+
+                $totalKaryawan = Karyawan::count();
+                $aktifKaryawan = Karyawan::where('status_aktif_karyawan', '1')->count();
+                $linkedKaryawan = $conn->hasTable('users_karyawan') ? UserKaryawan::count() : 0;
+                $unlinkedKaryawan = max(0, $totalKaryawan - $linkedKaryawan);
+
+                $hrKpis = [
+                    'totalCabang' => $cabangsData->count(),
+                    'totalDepartemen' => $deptsData->count(),
+                    'totalJabatan' => $jabatansData->count(),
+                    'totalKaryawan' => $totalKaryawan,
+                    'aktifKaryawan' => $aktifKaryawan,
+                    'linkedKaryawan' => $linkedKaryawan,
+                ];
+
+                $hrCharts = [
+                    'karyawanPerCabang' => [
+                        'labels' => $cabangsData->pluck('nama_cabang')->values()->all(),
+                        'counts' => $cabangsData->pluck('karyawans_count')->map(fn ($c) => (int) $c)->values()->all(),
+                    ],
+                    'karyawanPerDept' => [
+                        'labels' => $deptsData->pluck('nama_dept')->values()->all(),
+                        'counts' => $deptsData->pluck('karyawans_count')->map(fn ($c) => (int) $c)->values()->all(),
+                    ],
+                    'karyawanPerJabatan' => [
+                        'labels' => $jabatansData->pluck('nama_jabatan')->values()->all(),
+                        'counts' => $jabatansData->pluck('karyawans_count')->map(fn ($c) => (int) $c)->values()->all(),
+                    ],
+                    'karyawanAccountLink' => [
+                        'labels' => ['Terhubung User', 'Belum Terhubung'],
+                        'counts' => [$linkedKaryawan, $unlinkedKaryawan],
+                    ],
+                ];
+            }
+        } catch (\Throwable $e) {
+            // Abaikan bila tabel HR belum dimigrasi
+        }
+
+        // 8. Scope Workspace & Project RBAC
+        $wsKpis = [
+            'totalProjectRoles' => 0,
+            'totalProjectModules' => 0,
+            'totalProjectPermissions' => 0,
+            'totalSlaTiers' => 0,
+        ];
+        $wsCharts = [
+            'projectPermissionsPerModule' => ['labels' => [], 'counts' => []],
+            'projectPermissionsPerRole' => ['labels' => [], 'counts' => []],
+        ];
+
+        try {
+            $conn = Schema::connection('pqsql_db_sdnportalapps');
+            if ($conn->hasTable('workspace_project_roles') && $conn->hasTable('workspace_project_module')) {
+                $projModules = WorkspaceProjectModule::withCount('permissions')->orderByDesc('permissions_count')->orderBy('name')->get();
+                $projRoles = WorkspaceProjectRole::withCount('permissions')->orderByDesc('permissions_count')->orderBy('name')->get();
+                $totalProjPerms = $conn->hasTable('workspace_project_permissions') ? WorkspaceProjectPermission::count() : 0;
+                $totalSlaTiers = $conn->hasTable('workspace_sla_tiers') ? WorkspaceSlaTier::count() : 0;
+
+                $wsKpis = [
+                    'totalProjectRoles' => $projRoles->count(),
+                    'totalProjectModules' => $projModules->count(),
+                    'totalProjectPermissions' => $totalProjPerms,
+                    'totalSlaTiers' => $totalSlaTiers,
+                ];
+
+                $wsCharts = [
+                    'projectPermissionsPerModule' => [
+                        'labels' => $projModules->pluck('name')->values()->all(),
+                        'counts' => $projModules->pluck('permissions_count')->map(fn ($c) => (int) $c)->values()->all(),
+                    ],
+                    'projectPermissionsPerRole' => [
+                        'labels' => $projRoles->pluck('name')->values()->all(),
+                        'counts' => $projRoles->pluck('permissions_count')->map(fn ($c) => (int) $c)->values()->all(),
+                    ],
+                ];
+            }
+        } catch (\Throwable $e) {
+            // Abaikan bila tabel Workspace Project RBAC belum dimigrasi
+        }
+
         return ResponseContract::success_ok('Data dashboard dimuat.', [
             'kpis' => [
                 'totalUsers' => $totalUsers,
@@ -148,6 +260,8 @@ class DashboardService extends BaseBusinessService
                 'totalModules' => $totalModules,
                 'assignedModules' => $assignedModules,
                 'unassignedModules' => $unassignedModules,
+                ...$hrKpis,
+                ...$wsKpis,
             ],
             'charts' => [
                 'usersPerRole' => [
@@ -170,6 +284,8 @@ class DashboardService extends BaseBusinessService
                     'labels' => $rolesData->pluck('name')->values()->all(),
                     'counts' => $rolesData->pluck('permissions_count')->map(fn ($c) => (int) $c)->values()->all(),
                 ],
+                ...$hrCharts,
+                ...$wsCharts,
             ],
         ]);
     }

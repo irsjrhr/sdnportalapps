@@ -9,7 +9,7 @@ class WorkspaceBoardLink extends Model
 {
     public $timestamps = false;
 
-    protected $connection = 'pqsql-dbsdnprojectmanagement';
+    protected $connection = 'pqsql_db_sdnportalapps';
 
     protected $table = 'workspace_project_boards';
 

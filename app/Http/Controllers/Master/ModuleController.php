@@ -114,7 +114,7 @@ class ModuleController extends Controller
         };
 
         return [
-            'app_id' => 'nullable|integer|exists:pqsql-dbsdnprojectmanagement.app,id',
+            'app_id' => 'nullable|integer|exists:pqsql_db_sdnportalapps.app,id',
             'name' => ['required', 'string', 'max:100', $uniquePerApp('name', 'Nama')],
             'slug' => ['nullable', 'string', 'max:100', $uniquePerApp('slug', 'Slug')],
             'description' => 'nullable|string|max:255',

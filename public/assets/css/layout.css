@@ -324,6 +324,23 @@
     .border-start-md {
         border-left: 1px solid var(--border-color) !important;
     }
+
+    .sidebar-rail,
+    .sidebar {
+        transition: width 0.22s ease, min-width 0.22s ease, opacity 0.18s ease, padding 0.22s ease;
+    }
+
+    body.sidebar-collapsed .sidebar-rail,
+    body.sidebar-collapsed .sidebar {
+        width: 0 !important;
+        min-width: 0 !important;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+        border-right: none !important;
+        overflow: hidden !important;
+        opacity: 0;
+        pointer-events: none;
+    }
 }
 
 /* -------------------------------------------------------------------------- */

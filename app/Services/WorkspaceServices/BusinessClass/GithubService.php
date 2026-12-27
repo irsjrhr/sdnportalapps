@@ -26,7 +26,7 @@ class GithubService extends BaseBusinessService
     {
         if (self::$hasConfigTable === null) {
             try {
-                self::$hasConfigTable = Schema::connection('pqsql-dbsdnprojectmanagement')
+                self::$hasConfigTable = Schema::connection('pqsql_db_sdnportalapps')
                     ->hasTable('workspace_project_github_configs');
             } catch (\Throwable) {
                 self::$hasConfigTable = false;

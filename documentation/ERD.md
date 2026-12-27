@@ -1,6 +1,6 @@
-# Entity Relationship Diagram (ERD) — `db_sdnprojectmanagement`
+# Entity Relationship Diagram (ERD) — `db_sdnportalapps`
 
-Seluruh entitas berikut dirancang untuk dijalankan pada database utama **`db_sdnprojectmanagement`** (SQL Server / `sqlsrv`).
+Seluruh entitas berikut dirancang untuk dijalankan pada database utama **`db_sdnportalapps`** (SQL Server / `sqlsrv`).
 
 ## 1. Diagram ERD
 

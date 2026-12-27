@@ -1,21 +1,14 @@
 @php
     $displayName = $user->name ?? 'User';
     $avatarPath = $profile->avatar_path ?? null;
-    $avatarUrl = $avatarPath
-        ? asset('storage/' . $avatarPath)
-        : 'https://ui-avatars.com/api/?name=' . urlencode($displayName) . '&background=0d6efd&color=ffffff&size=150&bold=true';
-    $skills = is_array($profile->skills ?? null) ? $profile->skills : [];
-    $language = $profile->language ?? 'id';
-    $timezone = $profile->timezone ?? 'wib';
-    $dateFormat = $profile->date_format ?? 'dd-mm-yyyy';
-    $themeMode = $profile->theme_mode ?? 'light';
+    $avatarUrl = \App\Models\Setting\SettingsUserProfile::resolveAvatarUrl($avatarPath, $displayName);
 @endphp
 
 <div class="row g-4">
-    <!-- Left Column: Primary Profile, HR Employment Info & Skills -->
-    <div class="col-12 col-xl-8">
+    <!-- Left Column: Primary Profile -->
+    <div class="col-12 col-xl-7">
         <!-- 1. Profile Details & Avatar Card -->
-        <div class="card shadow-sm border rounded-4 bg-white p-4 mb-4">
+        <div class="card shadow-sm border rounded-4 bg-white p-4 h-100">
             <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
                 <div>
                     <h2 class="h6 fw-bold mb-1 text-dark">Profile Details</h2>
@@ -59,20 +52,20 @@
                         <input type="text" class="form-control fs-7 rounded-3" id="inputFullName" value="{{ $user->name }}" required>
                     </div>
                     <div class="col-12 col-md-6">
-                        <label class="form-label fs-7 fw-bold">Username</label>
+                        <label class="form-label fs-7 fw-bold">Username <span class="badge bg-light text-muted border fw-normal ms-1" style="font-size: 10px;">Read-only</span></label>
                         <div class="input-group">
                             <span class="input-group-text bg-light fs-7">@</span>
-                            <input type="text" class="form-control fs-7 rounded-end-3" id="inputUsername" value="{{ $user->username }}">
+                            <input type="text" class="form-control fs-7 rounded-end-3 bg-light text-muted" id="inputUsername" value="{{ $user->username }}" readonly disabled>
                         </div>
                     </div>
                 </div>
 
                 <div class="row g-3 mb-3">
                     <div class="col-12 col-md-6">
-                        <label class="form-label fs-7 fw-bold">Alamat Email <span class="text-danger">*</span></label>
+                        <label class="form-label fs-7 fw-bold">Alamat Email <span class="badge bg-light text-muted border fw-normal ms-1" style="font-size: 10px;">Read-only</span></label>
                         <div class="input-group">
                             <span class="input-group-text bg-light fs-7"><i class="fa-regular fa-envelope text-muted"></i></span>
-                            <input type="email" class="form-control fs-7" id="inputEmail" value="{{ $user->email }}" required>
+                            <input type="email" class="form-control fs-7 bg-light text-muted" id="inputEmail" value="{{ $user->email }}" readonly disabled>
                             @if ($user->email_verified_at)
                                 <span class="input-group-text bg-success-subtle text-success fs-8 fw-semibold border-start-0 rounded-end-3">Verified</span>
                             @endif
@@ -102,14 +95,17 @@
                 <div class="mb-0">
                     <label class="form-label fs-7 fw-bold">Biografi Singkat</label>
                     <textarea class="form-control fs-7 rounded-3" rows="3" id="inputBio" maxlength="250"
-                              placeholder="Ceritakan keahlian, peran, atau deskripsi singkat mengenai Anda...">{{ $profile->bio ?? '' }}</textarea>
+                              placeholder="Ceritakan peran atau deskripsi singkat mengenai Anda...">{{ $profile->bio ?? '' }}</textarea>
                     <span class="fs-8 text-muted">Maksimal 250 karakter. Disimpan di <code>settings_user_profiles</code>.</span>
                 </div>
             </form>
         </div>
+    </div>
 
+    <!-- Right Column: Employment Data & Account Security -->
+    <div class="col-12 col-xl-5 d-flex flex-column gap-4">
         <!-- 2. Employment Data Card (Pivot users_karyawan -> karyawan -> cabang, departemen, jabatan) -->
-        <div class="card shadow-sm border rounded-4 bg-white p-4 mb-4">
+        <div class="card shadow-sm border rounded-4 bg-white p-4">
             <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
                 <div>
                     <h2 class="h6 fw-bold mb-1 text-dark">Data Kepegawaian (<code>users_karyawan</code>)</h2>
@@ -160,30 +156,9 @@
             @endif
         </div>
 
-        <!-- 3. Skills & Expertise -->
-        <div class="card shadow-sm border rounded-4 bg-white p-4 mb-4">
-            <h2 class="h6 fw-bold mb-1 text-dark">Keahlian &amp; Spesialisasi Teknis</h2>
-            <p class="text-muted fs-7 mb-3">Tag keahlian yang membantu rekan tim mengenali spesialisasi Anda.</p>
-
-            <div class="mb-0">
-                <label class="form-label fs-7 fw-bold">Keahlian Utama (Skills &amp; Tags)</label>
-                <div class="d-flex flex-wrap gap-2 mb-2" id="skillTagsContainer">
-                    @foreach ($skills as $skill)
-                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2.5 py-1.5 fs-8 rounded-pill d-inline-flex align-items-center gap-1 skill-tag-badge" data-skill="{{ $skill }}">
-                            {{ $skill }} <i class="fa-solid fa-xmark cursor-pointer fs-9 btn-remove-skill"></i>
-                        </span>
-                    @endforeach
-                </div>
-                <div class="input-group input-group-sm">
-                    <input type="text" class="form-control fs-7 rounded-start-3" id="inputNewSkill" placeholder="Ketik keahlian baru lalu tekan Enter / Tambah...">
-                    <button class="btn btn-outline-primary fs-8 rounded-end-3 px-3" type="button" id="btnAddSkill"><i class="fa-solid fa-plus me-1"></i> Tambah Tag</button>
-                </div>
-            </div>
-        </div>
-
-        <!-- 4. Account Security Banner Card -->
+        <!-- 3. Account Security Banner Card -->
         @can('setting.account-security.view')
-            <div class="card shadow-sm border rounded-4 p-4 bg-gradient text-white mb-4" style="background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);">
+            <div class="card shadow-sm border rounded-4 p-4 bg-gradient text-white" style="background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);">
                 <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
                     <div class="d-flex align-items-center gap-3">
                         <div class="rounded-circle bg-danger bg-opacity-25 text-danger p-3 d-flex align-items-center justify-content-center" style="width: 52px; height: 52px;">
@@ -200,50 +175,5 @@
                 </div>
             </div>
         @endcan
-    </div>
-
-    <!-- Right Column: Preferences -->
-    <div class="col-12 col-xl-4">
-        <div class="card shadow-sm border rounded-4 bg-white p-4 mb-4">
-            <h3 class="h6 fw-bold mb-3 text-dark"><i class="fa-solid fa-sliders text-primary me-2"></i>Preferensi Akun</h3>
-
-            <div class="mb-3">
-                <label class="form-label fs-7 fw-bold">Bahasa Antarmuka (Language)</label>
-                <select class="form-select fs-7 rounded-3" id="selectLanguage">
-                    <option value="id" {{ $language === 'id' ? 'selected' : '' }}>Bahasa Indonesia (ID)</option>
-                    <option value="en" {{ $language === 'en' ? 'selected' : '' }}>English (US)</option>
-                    <option value="ja" {{ $language === 'ja' ? 'selected' : '' }}>日本語 (Japanese)</option>
-                </select>
-            </div>
-
-            <div class="mb-3">
-                <label class="form-label fs-7 fw-bold">Zona Waktu (Timezone)</label>
-                <select class="form-select fs-7 rounded-3" id="selectTimezone">
-                    <option value="wib" {{ $timezone === 'wib' ? 'selected' : '' }}>(GMT+07:00) Asia/Jakarta (WIB)</option>
-                    <option value="wita" {{ $timezone === 'wita' ? 'selected' : '' }}>(GMT+08:00) Asia/Makassar (WITA)</option>
-                    <option value="wit" {{ $timezone === 'wit' ? 'selected' : '' }}>(GMT+09:00) Asia/Jayapura (WIT)</option>
-                    <option value="utc" {{ $timezone === 'utc' ? 'selected' : '' }}>(GMT+00:00) UTC Universal Time</option>
-                </select>
-            </div>
-
-            <div class="mb-3">
-                <label class="form-label fs-7 fw-bold">Format Tanggal</label>
-                <select class="form-select fs-7 rounded-3" id="selectDateFormat">
-                    <option value="dd-mm-yyyy" {{ $dateFormat === 'dd-mm-yyyy' ? 'selected' : '' }}>DD/MM/YYYY</option>
-                    <option value="yyyy-mm-dd" {{ $dateFormat === 'yyyy-mm-dd' ? 'selected' : '' }}>YYYY-MM-DD</option>
-                    <option value="mm-dd-yyyy" {{ $dateFormat === 'mm-dd-yyyy' ? 'selected' : '' }}>MM/DD/YYYY</option>
-                </select>
-            </div>
-
-            <div class="mb-0">
-                <label class="form-label fs-7 fw-bold">Tema Tampilan (Theme)</label>
-                <div class="btn-group w-100 btn-group-sm" id="themeSelector">
-                    <button type="button" class="btn btn-outline-secondary fs-8 py-1.5 {{ $themeMode === 'light' ? 'active' : '' }}" data-theme="light"><i class="fa-solid fa-sun me-1"></i> Light</button>
-                    <button type="button" class="btn btn-outline-secondary fs-8 py-1.5 {{ $themeMode === 'dark' ? 'active' : '' }}" data-theme="dark"><i class="fa-solid fa-moon me-1"></i> Dark</button>
-                    <button type="button" class="btn btn-outline-secondary fs-8 py-1.5 {{ $themeMode === 'auto' ? 'active' : '' }}" data-theme="auto"><i class="fa-solid fa-circle-half-stroke me-1"></i> Auto</button>
-                </div>
-                <input type="hidden" id="inputThemeMode" value="{{ $themeMode }}">
-            </div>
-        </div>
     </div>
 </div>

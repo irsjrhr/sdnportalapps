@@ -1,9 +1,9 @@
 -- =============================================================================
 -- Seed / Dump Endpoints HRIS (C:\xampp\htdocs\My_Script\hris\routes\api.php)
 -- ke dbo.monitoring_traffic_endpoints
--- Jalankan secara manual di SSMS pada database db_sdnprojectmanagement
+-- Jalankan secara manual di SSMS pada database db_sdnportalapps
 -- =============================================================================
-USE [db_sdnprojectmanagement];
+USE [db_sdnportalapps];
 GO
 
 SET NOCOUNT ON;

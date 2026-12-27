@@ -113,8 +113,8 @@ class TeamsController extends Controller
     public function store(Request $request): RedirectResponse|JsonResponse
     {
         $validated = $request->validate([
-            'project_id' => 'required|integer|exists:pqsql-dbsdnprojectmanagement.workspace_projects,id',
-            'user_id' => 'nullable|integer|exists:pqsql-dbsdnprojectmanagement.users,id|required_without:user_identifier',
+            'project_id' => 'required|integer|exists:pqsql_db_sdnportalapps.workspace_projects,id',
+            'user_id' => 'nullable|integer|exists:pqsql_db_sdnportalapps.users,id|required_without:user_identifier',
             'user_identifier' => 'nullable|string|max:255|required_without:user_id',
             'project_role' => 'required|string|max:80',
             'availability_status' => 'required|in:online,busy,offline',
@@ -132,8 +132,8 @@ class TeamsController extends Controller
     public function update(Request $request, WorkspaceProjectModelHasRole $member): RedirectResponse|JsonResponse
     {
         $validated = $request->validate([
-            'project_id' => 'required|integer|exists:pqsql-dbsdnprojectmanagement.workspace_projects,id',
-            'user_id' => 'required|integer|exists:pqsql-dbsdnprojectmanagement.users,id',
+            'project_id' => 'required|integer|exists:pqsql_db_sdnportalapps.workspace_projects,id',
+            'user_id' => 'required|integer|exists:pqsql_db_sdnportalapps.users,id',
             'project_role' => 'required|string|max:80',
             'availability_status' => 'required|in:online,busy,offline',
         ]);
@@ -162,9 +162,9 @@ class TeamsController extends Controller
     public function syncRolePermissions(Request $request): RedirectResponse|JsonResponse
     {
         $validated = $request->validate([
-            'project_role_id' => 'required|integer|exists:pqsql-dbsdnprojectmanagement.workspace_project_roles,id',
+            'project_role_id' => 'required|integer|exists:pqsql_db_sdnportalapps.workspace_project_roles,id',
             'permission_ids' => 'nullable|array',
-            'permission_ids.*' => 'integer|exists:pqsql-dbsdnprojectmanagement.workspace_project_permissions,id',
+            'permission_ids.*' => 'integer|exists:pqsql_db_sdnportalapps.workspace_project_permissions,id',
         ]);
 
         $res = TeamFacade::execute('sync_role_permissions', $validated);

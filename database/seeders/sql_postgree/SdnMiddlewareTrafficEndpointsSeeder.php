@@ -7,7 +7,7 @@ use Illuminate\Database\Seeder;
 
 class SdnMiddlewareTrafficEndpointsSeeder extends Seeder
 {
-    protected string $connection = 'pqsql-dbsdnprojectmanagement';
+    protected string $connection = 'pqsql_db_sdnportalapps';
 
     public function run(): void
     {

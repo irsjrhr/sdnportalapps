@@ -1,6 +1,6 @@
 # Implementation Plan — 3-Tier Services Pipeline, Observer & Dual Logging
 
-Dokumen ini merinci rencana implementasi arsitektur **3-Tier Services Pipeline** (mengadopsi standar `RECON` di `sdnportal`), **Model Observer wajib per Model**, serta **Dual Logging (`log_services` + `log_models`)** pada database utama **`db_sdnprojectmanagement`**.
+Dokumen ini merinci rencana implementasi arsitektur **3-Tier Services Pipeline** (mengadopsi standar `RECON` di `sdnportal`), **Model Observer wajib per Model**, serta **Dual Logging (`log_services` + `log_models`)** pada database utama **`db_sdnportalapps`**.
 
 ---
 
@@ -18,8 +18,8 @@ Dokumen ini merinci rencana implementasi arsitektur **3-Tier Services Pipeline**
 
 ## 2. Tahapan Implementasi
 
-### Fase A — Persiapan Tabel Log (`db_sdnprojectmanagement`)
-- Review dan jalankan `database/sql/sql_server/db_sdnprojectmanagement_logging_ddl.sql` pada SQL Server `db_sdnprojectmanagement` untuk membuat:
+### Fase A — Persiapan Tabel Log (`db_sdnportalapps`)
+- Review dan jalankan `database/sql/sql_server/db_sdnportalapps_logging_ddl.sql` pada SQL Server `db_sdnportalapps` untuk membuat:
   1. `dbo.log_services`
   2. `dbo.log_models`
 
@@ -36,7 +36,7 @@ Dokumen ini merinci rencana implementasi arsitektur **3-Tier Services Pipeline**
    - Entrypoint `static::execute($method, $payload, $async = false)` yang menentukan worker via `getBusinessClass()`.
 
 ### Fase C — Model Logging & Observer Wajib (`app/Models/` & `app/Observers/`) *(Selesai)*
-1. Buat Model `App\Models\LogService` (`$table = 'log_services'`) dan `App\Models\LogModel` (`$table = 'log_models'`) pada koneksi `db_sdnprojectmanagement` (keduanya **tidak boleh** di-observe untuk mencegah *infinite loop*).
+1. Buat Model `App\Models\LogService` (`$table = 'log_services'`) dan `App\Models\LogModel` (`$table = 'log_models'`) pada koneksi `db_sdnportalapps` (keduanya **tidak boleh** di-observe untuk mencegah *infinite loop*).
 2. Buat `App\Traits\Auditable` untuk mencatat `old_values` & `new_values` (dengan masking field sensitif seperti `password`, `remember_token`) ke `log_models` + `PipelineContext::getTransactionId()`.
 3. Buat Observer untuk setiap model yang ada:
    - `App\Observers\UserObserver`

@@ -1,4 +1,4 @@
-# ERD & Daftar Constraint Relasi Workspace (`db_sdnprojectmanagement`)
+# ERD & Daftar Constraint Relasi Workspace (`db_sdnportalapps`)
 
 Dokumen ini memetakan **20 tabel aktif** modul **Workspace** beserta relasi Entity-Relationship Diagram (Mermaid) dan seluruh constraint database (`PRIMARY KEY`, `UNIQUE`, `FOREIGN KEY`, `CHECK`, `ON DELETE`) serta penjagaan bisnis di Observer.
 

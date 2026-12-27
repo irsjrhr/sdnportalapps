@@ -5,15 +5,15 @@ use Illuminate\Database\Migrations\Migration;
 
 return new class extends Migration
 {
-    protected $connection = 'db_sdnprojectmanagement';
+    protected $connection = 'sqlsrv_db_sdnportalapps';
 
     public function up(): void
     {
-        SqlServerScriptRunner::run('04_documentation_cms/db_sdnprojectmanagement_document_comments_ddl.sql', $this->connection);
+        SqlServerScriptRunner::run('04_documentation_cms/db_sdnportalapps_document_comments_ddl.sql', $this->connection);
     }
 
     public function down(): void
     {
-        // Forward-only SQL Server DDL script: 04_documentation_cms/db_sdnprojectmanagement_document_comments_ddl.sql
+        // Forward-only SQL Server DDL script: 04_documentation_cms/db_sdnportalapps_document_comments_ddl.sql
     }
 };

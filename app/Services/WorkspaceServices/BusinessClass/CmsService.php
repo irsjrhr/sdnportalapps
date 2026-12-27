@@ -57,7 +57,7 @@ class CmsService extends BaseBusinessService
     public static function hasProjectOverviewColumn(): bool
     {
         if (self::$hasProjectOverviewCol === null) {
-            self::$hasProjectOverviewCol = Schema::connection('pqsql-dbsdnprojectmanagement')
+            self::$hasProjectOverviewCol = Schema::connection('pqsql_db_sdnportalapps')
                 ->hasColumn('workspace_projects', 'overview_body');
         }
 

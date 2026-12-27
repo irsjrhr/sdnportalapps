@@ -55,12 +55,12 @@ class BoardController extends Controller
     public function store(Request $request): RedirectResponse|JsonResponse
     {
         $validated = $request->validate([
-            'code' => 'nullable|string|max:50|unique:pqsql-dbsdnprojectmanagement.workspace_boards,code',
+            'code' => 'nullable|string|max:50|unique:pqsql_db_sdnportalapps.workspace_boards,code',
             'name' => 'required|string|max:150',
             'description' => 'nullable|string|max:500',
             'bg_pattern' => 'nullable|string|max:40',
-            'project_id' => 'nullable|integer|exists:pqsql-dbsdnprojectmanagement.workspace_projects,id',
-            'task_id' => 'nullable|integer|exists:pqsql-dbsdnprojectmanagement.workspace_project_tasks,id',
+            'project_id' => 'nullable|integer|exists:pqsql_db_sdnportalapps.workspace_projects,id',
+            'task_id' => 'nullable|integer|exists:pqsql_db_sdnportalapps.workspace_project_tasks,id',
             'sticky_notes_json' => 'nullable',
             'drawings_json' => 'nullable',
         ]);

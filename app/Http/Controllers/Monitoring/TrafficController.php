@@ -74,7 +74,7 @@ class TrafficController extends Controller
     {
         try {
             $validated = $request->validate([
-                'domain_id' => 'required|integer|exists:pqsql-dbsdnprojectmanagement.monitoring_domains,id',
+                'domain_id' => 'required|integer|exists:pqsql_db_sdnportalapps.monitoring_domains,id',
                 'method' => 'required|in:GET,POST,PUT,PATCH,DELETE',
                 'endpoint_path' => 'required|string|max:200',
                 'requests_24h' => 'required|integer|min:0',
@@ -103,7 +103,7 @@ class TrafficController extends Controller
     {
         try {
             $validated = $request->validate([
-                'domain_id' => 'required|integer|exists:pqsql-dbsdnprojectmanagement.monitoring_domains,id',
+                'domain_id' => 'required|integer|exists:pqsql_db_sdnportalapps.monitoring_domains,id',
                 'method' => 'required|in:GET,POST,PUT,PATCH,DELETE',
                 'endpoint_path' => 'required|string|max:200',
                 'requests_24h' => 'required|integer|min:0',

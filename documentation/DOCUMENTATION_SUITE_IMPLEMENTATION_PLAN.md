@@ -1,6 +1,6 @@
 # Implementation Plan — Documentation Suite (Wave 2D: BRD, FSD, PRD, ERD, Blueprints & Tracking Version)
 
-Dokumen ini menjadi rencana implementasi spesifik untuk mengubah seluruh fitur di grup `/workspace/documentation/*` (yang saat ini memakai `localStorage` di `doc-tracker.js` dan `tracking-version.js`) menjadi fitur dinamis berbasis **`db_sdnprojectmanagement`** sesuai standar proyek (**3-Tier Services Pipeline**, **0-Query Controller**, **Model Observer + Dual Audit**, **Route `[FE]`/`[BE - SERVICE]` (`api-data`)**, dan **RBAC `workspace.documentation.<type>.<view|manage>`**).
+Dokumen ini menjadi rencana implementasi spesifik untuk mengubah seluruh fitur di grup `/workspace/documentation/*` (yang saat ini memakai `localStorage` di `doc-tracker.js` dan `tracking-version.js`) menjadi fitur dinamis berbasis **`db_sdnportalapps`** sesuai standar proyek (**3-Tier Services Pipeline**, **0-Query Controller**, **Model Observer + Dual Audit**, **Route `[FE]`/`[BE - SERVICE]` (`api-data`)**, dan **RBAC `workspace.documentation.<type>.<view|manage>`**).
 
 ---
 
@@ -62,7 +62,7 @@ erDiagram
     }
 ```
 
-> **Penyesuaian DDL Tambahan (SQL Server)**: Tabel dasar `dbo.workspace_documents` & `dbo.workspace_document_versions` sudah tercantum di `db_sdnprojectmanagement_workspace_ddl.sql`. Untuk mendukung fitur upload PDF/dokumen dan metadata `sha256` dari mockup `doc-tracker.js`, disiapkan skrip `ALTER TABLE` terpisah (`db_sdnprojectmanagement_documentation_alter.sql`) guna menambahkan `description`, `file_name`, `file_path`, `file_size`, `revision_title`, `checksum_sha256`, dan `is_latest`.
+> **Penyesuaian DDL Tambahan (SQL Server)**: Tabel dasar `dbo.workspace_documents` & `dbo.workspace_document_versions` sudah tercantum di `db_sdnportalapps_workspace_ddl.sql`. Untuk mendukung fitur upload PDF/dokumen dan metadata `sha256` dari mockup `doc-tracker.js`, disiapkan skrip `ALTER TABLE` terpisah (`db_sdnportalapps_documentation_alter.sql`) guna menambahkan `description`, `file_name`, `file_path`, `file_size`, `revision_title`, `checksum_sha256`, dan `is_latest`.
 
 ---
 
@@ -128,7 +128,7 @@ flowchart TD
 
 | Tahap | Deskripsi Pekerjaan | Output |
 | :--- | :--- | :--- |
-| **Step 1 (Database Script)** | Tambah kolom file/hash & seed data awal dokumen (tanpa eksekusi otomatis ke SQL Server) | `db_sdnprojectmanagement_documentation_alter.sql`, `db_sdnprojectmanagement_documentation_seed.sql` |
+| **Step 1 (Database Script)** | Tambah kolom file/hash & seed data awal dokumen (tanpa eksekusi otomatis ke SQL Server) | `db_sdnportalapps_documentation_alter.sql`, `db_sdnportalapps_documentation_seed.sql` |
 | **Step 2 (Model & 3-Tier Service)** | Update `WorkspaceDocument` & `WorkspaceDocumentVersion`, buat `DocumentFacade` & `DocumentService` | `app/Services/WorkspaceServices/{FaceCade/DocumentFacade,BusinessClass/DocumentService}.php` |
 | **Step 3 (Controllers & Routes)** | Refaktor 6 Controller Documentation (0-Query + `crudResponse`) & update `routes/web.php` (`[FE]` + `api-data`) | `app/Http/Controllers/Workspace/Documentation/*.php`, `routes/web.php` |
 | **Step 4 (Views Async & AJAX Upload)** | Buat shared partial `_partials/` + update `brd`, `fsd`, `prd`, `erd`, `blueprints`, dan `tracking-version` | `resources/views/workspace/documentation/**/*.blade.php` |
@@ -136,7 +136,7 @@ flowchart TD
 ---
 
 ## 6. Status Implementasi Selesai (Wave 2D + Project Whiteboard)
-Seluruh cakupan Documentation Suite sudah terhubung penuh ke `db_sdnprojectmanagement`:
+Seluruh cakupan Documentation Suite sudah terhubung penuh ke `db_sdnportalapps`:
 - **Service & Facade**: `DocumentFacade` & `DocumentService` (`get_filters`, `get_data`, `get_category_data`, `get_versions`, `store`, `update`, `destroy`, `bumpVersion`), serta `BoardService::get_data()` dengan dukungan filter `project_id`.
 - **Controllers**: `BaseDocCategoryController` (abstrak) di-extend oleh `FsdController`, `PrdController`, `ErdController`, `BlueprintsController`; `BrdController` dan `TrackingVersionController` (Matrix & Tree view + KPI + Semantic Bump).
 - **Views & Shared Partials**: `resources/views/workspace/documentation/partials/category_{shell,async,scripts}.blade.php` dipakai oleh `fsd`, `prd`, `erd`, `blueprints`; `tracking-version/{index,index_async}.blade.php` disesuaikan dengan template `TrackingVersion.php` (header gradasi, 4 KPI cards, filter pill kategori + proyek + pencarian, tab Matrix & Tree, modal Release New Version & Version Details).

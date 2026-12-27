@@ -3,7 +3,7 @@
 @elseif (empty($tableReady))
     <div class="alert alert-warning border-0 rounded-4 shadow-sm fs-8 mb-0 d-flex align-items-center gap-2 p-3">
         <i class="fa-solid fa-database fs-5"></i>
-        <span>Tabel <code>workspace_project_github_configs</code> belum tersedia di database. Jalankan DDL <code>database/sql/db_sdnprojectmanagement_github_config_ddl.sql</code> terlebih dahulu.</span>
+        <span>Tabel <code>workspace_project_github_configs</code> belum tersedia di database. Jalankan DDL <code>database/sql/db_sdnportalapps_github_config_ddl.sql</code> terlebih dahulu.</span>
     </div>
 @else
     @php

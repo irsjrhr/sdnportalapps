@@ -60,9 +60,9 @@ class MessagesController extends Controller
     public function store(Request $request): RedirectResponse|JsonResponse
     {
         $validated = $request->validate([
-            'receiver_id' => 'nullable|integer|exists:pqsql-dbsdnprojectmanagement.users,id',
-            'project_id' => 'nullable|integer|exists:pqsql-dbsdnprojectmanagement.workspace_projects,id',
-            'task_id' => 'nullable|integer|exists:pqsql-dbsdnprojectmanagement.workspace_project_tasks,id',
+            'receiver_id' => 'nullable|integer|exists:pqsql_db_sdnportalapps.users,id',
+            'project_id' => 'nullable|integer|exists:pqsql_db_sdnportalapps.workspace_projects,id',
+            'task_id' => 'nullable|integer|exists:pqsql_db_sdnportalapps.workspace_project_tasks,id',
             'body' => 'required|string|max:4000',
         ]);
 

@@ -1,0 +1,210 @@
+=> Menyiapkan skema database & script SQL dual-engine (PostgreSQL & SQL Server) untuk Auth, RBAC & Logging X
+- Tabel users, roles, permissions, model_has_roles, role_has_permissions, app, module pada db_sdnportalapps / pqsql_db_sdnportalapps X
+- Tabel log_services, log_models, dan log_logins untuk audit trail dan riwayat autentikasi X
+- Migration & Seeder Laravel di database/migrations/{sql_postgree,sql_server}/ dan database/seeders/{sql_postgree,sql_server}/ X
+
+=> Membuat Model, Observer & konfigurasi core provider untuk RBAC level aplikasi X
+- Model di app/Models/Master/ (User, Role, Permission, Module, App) dan app/Models/Logging/ (LogService, LogModel, LogLogin) X
+- Observer di app/Observers/Master/ dengan Trait Auditable (recordModelAudit) dan method validateDeleteSoft() X
+- Registrasi Observer, Relation::morphMap, dan Gate::before ('super admin') di AppServiceProvider::boot() X
+
+=> Membangun 3-Tier Services Pipeline & Controller untuk fitur RBAC (Role, Permission, Module, App, Users, Active Auth) X
+- Facade & BusinessClass Service di app/Services/MasterServices/ dengan method 0-parameter dan prefix get_* untuk read-only X
+- Controller per menu di app/Http/Controllers/Master/ dengan pemisahan SECTION FE dan SECTION BE serta anotasi @route X
+- Routing di routes/web.php dipisah antara [FE - PAGE] (->can('app.module.action')), [FE - ASYNC], dan [BE - SERVICE] (/master/api-data/...) X
+- Penanganan pesan 403 [Autorisasi Aplikasi] di bootstrap/app.php & resources/views/errors/403.blade.php yang menyertakan required_permissions X
+
+=> Membuat UI async RBAC, Permission Format Builder, Active Auth Matrix & Entry Hub X
+- View index.blade.php + index_async.blade.php memakai AppApi.loadHtml() dan AppApi.bindCrud() X
+- Permission Format Builder (app.module.action & app.module.feature.action), halaman /master/role/{id}/createrolepermission, dan Active Auth Matrix X
+- Entry Hub (/entry) bebas ->can(...) sebagai landing page default serta filter #sidebarRail dan Switch Module via $canAppPerm X
+
+=> Menyiapkan tabel & relasi Master Data (HR & Organisasi, Workspace Master, Barcode Master) X
+- Master HR: cabang (lat, long, radius_cabang), departemen, jabatan, karyawan, karyawan_cabang (1 Karyawan : Banyak Cabang), dan users_karyawan (1 User : 1 Karyawan) X
+- Master Workspace: workspace_sla_tiers, workspace_project_roles, workspace_project_module, workspace_project_permissions X
+- Seed RBAC level aplikasi untuk seluruh menu Master (master.cabang.*, master.karyawan.*, master.sla-tier.*, master.project-*, master.barcode-*) dan assign ke super admin X
+
+=> Membuat Model, Observer, Service, Controller & UI Master Data X
+- Model & Observer di app/Models/Master/ & app/Observers/Master/ dengan validasi relasi aktif di validateDeleteSoft() X
+- MasterHrFacade/MasterHrService, SlaTierFacade/Service, serta ProjectRole/ProjectModule/ProjectPermission/ProjectActiveAuthorization Facade & Service X
+- Master Cabang dengan Leaflet Geo-Map, GPS picker, live radius geofence, dan modal Lihat Map X
+- Master Karyawan dengan modal 1-loop Cabang Utama & Multi-Cabang, tombol Isi Data Dummy, filter Cabang/Dept/Jabatan, modal Set Multi-Cabang + Live Map Preview, serta modal 2-tab linkUser/unlinkUser (tanpa menghapus users) X
+- Master Users dengan modal Detail User & Relasi Karyawan (#userKaryawanModal) X
+- Penempatan Project RBAC sebagai dropdown di bawah Master Workspace dan 3 Section Tabs pada /master/dashboard (RBAC, Master HR, Workspace) X
+
+=> Menyiapkan tabel, Model, Observer & RBAC untuk App Setting (Account, Account Security, UI View Templating) X
+- DDL, Migration & Seeder dual-engine untuk settings_user_profiles dan settings_ui_templates (FK ke app.id, kolom secondary_sidebar_bg, secondary_sidebar_font, secondary_sidebar_font_color) X
+- Seed RBAC setting.account.*, setting.account-security.*, dan setting.ui-templating.* (SettingRbacSeeder) X
+- Model & Observer di app/Models/Setting/ & app/Observers/Setting/ (SettingsUserProfile, SettingsUiTemplate) yang didaftarkan di AppServiceProvider::boot() X
+
+=> Membangun Service, Controller & UI untuk fitur Account, Account Security & UI View Templating X
+- Service AccountFacade/AccountService dan UiTemplatingFacade/UiTemplatingService di app/Services/SettingServices/ X
+- Controller AccountController, AccountSecurityController, dan UiTemplatingController di app/Http/Controllers/Setting/ X
+- /setting/account: form profil dinamis (users + users_karyawan + settings_user_profiles), username & email read-only, upload avatar ke disk uploadapp (storage/app/uploadapp/{nama_users}/) dengan hapus foto lama otomatis & endpoint GET /media/avatar X
+- /setting/account-security: form ubah password dinamis (update_account_password) + Riwayat Aktivitas Login dari log_logins X
+- /setting/ui-templating: pengaturan Global Default & Override per App untuk warna latar, jenis font, dan warna font Secondary Sidebar dengan Live Preview X
+- Inject konfigurasi UI Template aktif ke layouts/app.blade.php via View::composer + window.applyUiTemplateConfig() dan tombol #sidebarToggleBtn untuk collapse/expand sidebar desktop & mobile X
+
+=> Membuat 1 App Entry (/entry) yang terlepas dari autorisasi modul apapun sebagai landing page default setelah login X
+- Card dan Quick Access di /entry difilter otomatis sesuai autorisasi aplikasi user yang login X
+- Redirect default AuthenticatedSessionController & bootstrap/app.php diarahkan ke entry.index X
+
+=> Menerapkan autorisasi level aplikasi pada Sidebar Utama (#sidebarRail) dan dropdown Switch Module X
+- Menu app pada #sidebarRail dan Switch Module difilter via helper $canAppPerm X
+- Menu App Monitoring selalu ditempatkan di posisi paling bawah $railMenu (di atas Settings) X
+
+=> Membuat seed RBAC App & Module Barcode Warehouse (PostgreSQL & Migration/Seeder) X
+- App barcode-warehouse (scanner, dashboard, scans, mutations) & Module Master Barcode di App master (barcode-items, barcode-categories) X
+- Seluruh permission barcode-warehouse.* & master.barcode-* di-assign ke role super admin X
+
+=> Mengimplementasikan Master HR & Organisasi (Cabang, Departemen, Jabatan, Karyawan) X
+- Pemisahan kolom lokasi cabang menjadi lat dan long pada DDL/Seed PostgreSQL & SQL Server, Model, Service, dan Controller X
+- Modal Tambah/Edit Cabang dilengkapi Leaflet Geo-Map interaktif, GPS picker, live radius geofence, serta modal Lihat Map pada tabel X
+- Modal Tambah/Edit Karyawan dibuat terstruktur dengan tombol Isi Data Dummy X
+- Penggabungan pilihan Cabang Utama dan Akses Multi-Cabang (1 loop) pada modal Karyawan agar kode_cabang utama selalu sinkron ke karyawan_cabang X
+- Modal Set Multi-Cabang Karyawan (#setCabangKaryawanModal) dilengkapi Live Leaflet Map Preview & opsi memilih Cabang Utama X
+- Penambahan filter Jabatan pada tabel Master Karyawan X
+
+=> Menerapkan mekanisme relasi 1 User = 1 Karyawan pada pivot users_karyawan X
+- Pemisahan form penautan user dari modal Tambah/Edit Karyawan ke modal khusus 2-tab X
+- Tab 1 (Default): Buat User Baru otomatis mengisi username = NIK, password = NIK, email = NIK@sdn.id, role default karyawan X
+- Tab 2: Sambungkan User Ada dengan live typing search (daftar rekomendasi hanya muncul saat mengetik) X
+- Aksi Lepas User (unlink-user) hanya menghapus relasi di users_karyawan tanpa menghapus akun pada tabel users X
+- Modal Detail User & Relasi Karyawan (#userKaryawanModal) pada Master Users menampilkan detail akun user, profil karyawan, serta cabang utama & akses multi-cabang X
+
+=> Merapikan menu sidebar Master Admin untuk Project RBAC X
+- Memindahkan menu Project Role, Project Module, Project Permission, dan Project Auth Matrix ke dalam section Master Workspace dalam bentuk dropdown (has_submenu) X
+
+=> Memperluas scope grafik pada /master/dashboard menjadi Section Tabs X
+- Tab 1: RBAC & App Access (5 KPI & 5 grafik Chart.js) X
+- Tab 2: Master HR & Organisasi (4 KPI & 4 grafik Chart.js: Karyawan per Cabang, Relasi users_karyawan, Departemen, Jabatan) X
+- Tab 3: Workspace & Project RBAC (4 KPI & 2 grafik Chart.js: Project Permission per Module & per Role) X
+- Merapikan warna pill tabs dan menyimpan tab aktif pada localStorage X
+
+=> Menyempurnakan halaman /setting/account dan penyimpanan foto profil dinamis X
+- Menghilangkan box Keahlian dan Preferensi Akun agar hanya menampilkan data yang disimpan di database X
+- Mengunci input username dan email menjadi read-only pada UI maupun Controller/Service X
+- Mengubah penyimpanan foto profil ke disk uploadapp (storage/app/uploadapp/{nama_users}/) dan menyajikannya via GET /media/avatar?path=... X
+- Menambahkan skema penghapusan file foto profil lama (deleteStoredAvatar) secara otomatis sebelum menyimpan foto baru X
+
+=> Mengubah halaman /setting/account-security menjadi dinamis berbasis database X
+- Menghapus mockup statis Autentikasi Dua Faktor (2FA), Passkeys, Sesi Login Aktif, Security Health Score, dan Zona Bahaya Akun X
+- Mengimplementasikan pembaruan kata sandi dinamis (PUT /setting/api-data/account-security/password) dengan verifikasi password saat ini & indikator kekuatan password X
+- Menampilkan Riwayat Aktivitas Login dinamis dari tabel log_logins dengan ringkasan Browser & OS yang rapi X
+
+=> Menambahkan pengaturan Font dan Warna Font Secondary Sidebar pada /setting/ui-templating X
+- Penambahan kolom secondary_sidebar_font dan secondary_sidebar_font_color pada tabel settings_ui_templates (DDL & Migration PostgreSQL + SQL Server) X
+- Penambahan 8 preset jenis font, opsi Auto Contrast, 8 preset warna font, serta Custom Font Color picker dengan live preview X
+
+=> Menambahkan tombol trigger collapse/expand sidebar (#sidebarToggleBtn) di top navbar X
+- Berfungsi pada tampilan desktop (>= 992px) maupun mobile/tablet dengan persistensi state di localStorage dan auto-resize grafik/peta X
+
+=> Pembaruan aturan & dokumentasi (.agents, .ai, dan documentation) X
+- Pembuatan documentation/MASTER_HR_RELATIONSHIP_GUIDE.md untuk panduan relasi users_karyawan & karyawan_cabang X
+- Pembaruan .agents/rules/general_standards.md, .ai/brain/AUTH_IDENTITY_DB.md, dan documentation/README.md X
+
+
+============================== RBAC LEVEL APLIKASI (DIPISAHKAN DARI SAMPLE.TXT) ==========================
+
+=> Pada App Master, tolong buatkan menu dan fitur untuk menampilkan matriks App, Role, dan Permission yang masih aktif berdasarkan user yang sedang menggunakan dengan basis query berikut ( Sesuaikan kalo ada yang salah ): x
+use db_sdnportalapps
+IF OBJECT_ID('tempdb..#BaseAuthorization') IS NOT NULL
+BEGIN
+    DROP TABLE #BaseAuthorization;
+END
+select 
+	[USER NAME] = u.name,
+	[ROLE NAME] = r.name,
+	[PERMISSION NAME] = p.name, 
+	[APP NAME] = a.name
+	into #BaseAuthorization
+from users u 
+inner join model_has_roles mr
+	on u.id = mr.model_id
+inner join role_has_permissions rp
+	on mr.role_id =  rp.role_id
+inner join roles r
+	on r.id = mr.role_id
+inner join permissions p
+	on p.id = rp.permission_id
+inner join module m 
+	on m.id = p.module_id
+inner join app a
+	on a.id = m.app_id
+-- Permission active yang sedang digunakan oleh user di aplikasi 
+select 
+	distinct PERMISSION_ACTIVE_NAME = [PERMISSION NAME]
+from #BaseAuthorization 
+-- Roles active yang sedang digunakan oleh user di aplikasi 
+select 
+	distinct ROLES_ACTIVE_NAME = [ROLE NAME]
+from #BaseAuthorization 
+-- App active yang sedang digunakan oleh user di aplikasi 
+select 
+	distinct APP_ACTIVE_NAME = [APP NAME]
+from #BaseAuthorization 
+
+=> Membuat autorisasi level aplikasi pada app master dengan berikut module dan fiturnya, pada table database dan kemudian implementasikan ke UI X
+- untuk sql nya jangan deploy ke server x
+=> Menerapkan autorisasi aplikasi pada Kanban Project X
+
+=> Pada header card pada /master/role/{idencryptionrole} titlenya jangan dipotong ...., itu dijadikan title lengkap pada UI Viewnya x
+
+=> Membuat view section yang ada di index.blade.php pada Kanban Project ( workspace/Kanban-project ) itu dijadikan view asynchronous dan setiap route asyncnya menerapkan autorisasi aplikasi yang disesuaikan dengan section fitur view nya  x
+=> Membuat autorisasi level aplikasi pada module Kanban project ( workspace/Kanban-project ) untuk section fitur terkait dengan  Role & Permission Project pada table database dan implementasikan ke UI untuk section tab tersebut x
+- jika ada sql nya jangan deploy ke server  x
+
+=> Meningkatkan pesan 403 [Autorisasi Aplikasi] agar menyertakan nama permission/role yang dibutuhkan x
+- Mengekstrak permission/role dari UnauthorizedException maupun middleware route (can, permission, role, role_or_permission) di bootstrap/app.php
+- Menampilkan badge "Izin yang dibutuhkan" pada halaman resources/views/errors/403.blade.php dan field required_permissions pada JSON 403
+
+=> Membuat penyesuaian autorisasi aplikasi untuk fitur pada module documentation x
+
+=> /master/role/{role_id} x
+- Buatkan list permission di setiap card module nya itu berurutan dari app.module.{action} diikuti app.module.feature.{action} x
+- Di setiap cardnya buatkan overflow vertical dan setiap cardnya berarti punya batas tinggi vertical yang sama x
+
+=> ->can('PERMISSION_APPLICATION') merupakan autorisasi permission untuk level aplikasi untuk semua aplikasi, module dan fitur
+- Lookup ke table users, roles, permission, model_has_roles, role_has_permission
+
+=> Jenis Jenis Autorisasi Application
+
+- Module Action : app.module.{action}, contoh :
++ app.module.view
++ app.module.manage
++ app.module.add
++ app.module.delete
+
+- Module Feature Action : app.module.feature.{action}
++ app.module.feature.view
++ app.module.feature.manage
++ app.module.feature.add
++ app.module.feature.delete
+
+++++++++++++++++++++++++++++++++++++++++++++++++ RELASI AUTORISASI LEVEL APLIKASI +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+=> Tabel Terkait :
+
+- user
+- role 
+- permission
+
+=> Tabel Relasi 
+ 
+- model_has_permission
+- role_has_permission
+
+=> Relasi 
+
+- user <-> role <-> permission <-> module <-> app
+- user -> model_has_role ( user.id = model_has_role.model_id ) <-> role_has_permission ( model_has_role.role_id = role_has_permission.role_id ) <-> role ( model_has_role.role_id = role.id ) <-> permission ( model_has_permission.permission_id = permission.id ) <-> module <-> app
+
+- user <-> role (1 - 1) 
+- role <-> permission ( 1 - N )
+- permission   <->  module ( 1 - 1 )
+module <-> app  ( N - N )
+
+jadi ini autorisasi ini tuh sebenernya pengecekannya di role dan permission. Ngecek user permissionnya apa dari rolenya apa. Untuk module dan app itu hanya sebagai grouping level aja, yang nantinya bisa digunakan untuk proses mapping ke suatu layer aplikasi lebi lanjut dan kompeks
+
+============================== TO DO LIST PEMBUATAN: RBAC -> MASTER DATA -> SETTING ==========================
+

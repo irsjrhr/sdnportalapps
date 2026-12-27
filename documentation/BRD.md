@@ -1,7 +1,7 @@
-# Business Requirements Document (BRD) — SDN Project Management
+# Business Requirements Document (BRD) — SDN Portal Apps
 
 ## 1. Ringkasan Eksekutif
-**SDN Project Management** adalah platform terpusat berbasis web untuk mengelola portofolio proyek IT, sprint/kanban task, dokumentasi teknis (BRD, FSD, PRD, ERD, Blueprints, Tracking Version), kolaborasi tim, kepatuhan SLA, serta pemantauan infrastruktur produksi (server, traffic, database, domain/SSL) dalam satu aplikasi terpadu dengan database utama **`db_sdnprojectmanagement`**.
+**SDN Portal Apps** (`sdnportalapps`) adalah platform terpusat berbasis web untuk mengelola portofolio proyek IT, sprint/kanban task, dokumentasi teknis (BRD, FSD, PRD, ERD, Blueprints, Tracking Version), kolaborasi tim, kepatuhan SLA, serta pemantauan infrastruktur produksi (server, traffic, database, domain/SSL) dalam satu aplikasi terpadu dengan database utama **`db_sdnportalapps`**.
 
 ## 2. Latar Belakang & Masalah Bisnis
 - Pengelolaan proyek, dokumentasi, dan monitoring domain/server sebelumnya tersebar di beberapa alat terpisah.
@@ -12,14 +12,14 @@
 1. **Sentralisasi Manajemen Proyek**: Menyediakan Kanban Project & Kanban Task, Calendar Timeline, Whiteboard, dan Team Management dalam satu workspace.
 2. **Standarisasi Dokumentasi & Versioning**: Mengelola dokumen BRD, FSD, PRD, ERD, Blueprints, dan Tracking Version secara terstruktur per proyek.
 3. **Monitoring Produksi & SLA Terintegrasi**: Menghubungkan setiap proyek dengan domain, server, database, traffic, dan target SLA.
-4. **Keamanan & Tata Kelola Akses**: Menerapkan autentikasi LDAP `@sdn.id` + lokal, pemulihan password berbasis OTP, dan RBAC granular (`roles` & `permissions`) pada `db_sdnprojectmanagement`.
+4. **Keamanan & Tata Kelola Akses**: Menerapkan autentikasi LDAP `@sdn.id` + lokal, pemulihan password berbasis OTP, dan RBAC granular (`roles` & `permissions`) pada `db_sdnportalapps`.
 
 ## 4. Ruang Lingkup (Scope)
 ### Dalam Ruang Lingkup (In-Scope)
 - **Authentication & Recovery**: Login (`@sdn.id` LDAP & lokal), Logout, Forgot Password 3 tahap (Request OTP → Verifikasi 6-Digit OTP → Reset Password).
 - **Modul Workspace**: Dashboard, Kanban Project, Kanban Task, Calendar Timeline, Teams, SLA, Board, Messages, Category Status, Setting, serta sub-modul **Documentation** (BRD, FSD, PRD, ERD, Blueprints, Tracking Version).
 - **Modul Monitoring**: Dashboard, Servers, Traffic, Database, Domains (dilengkapi Domain Selector per proyek).
-- **Modul Master**: Dashboard, Role, Permission, Users (berbasis `db_sdnprojectmanagement`).
+- **Modul Master**: Dashboard, Role, Permission, Users (berbasis `db_sdnportalapps`).
 - **Modul Setting**: General, Account, Account Security, Kanban, Notifications, Integrations, Security.
 
 ### Di Luar Ruang Lingkup (Out-of-Scope Fase Awal)
@@ -35,7 +35,7 @@
 | **DevOps / Infra Engineer** | Memantau kesehatan server, database, traffic, dan sertifikat SSL domain produksi. |
 
 ## 6. Aturan Bisnis Utama (Business Rules)
-1. Seluruh data aplikasi, autentikasi, dan RBAC (`users`, `roles`, `permissions`, `module`) disimpan terpusat pada database SQL Server **`db_sdnprojectmanagement`**.
+1. Seluruh data aplikasi, autentikasi, dan RBAC (`users`, `roles`, `permissions`, `module`) disimpan terpusat pada database **`db_sdnportalapps`** (dual-engine: default PostgreSQL `pqsql_db_sdnportalapps`, SQL Server `sqlsrv_db_sdnportalapps`).
 2. Akun berdomain `@sdn.id` wajib diautentikasi melalui LDAP Active Directory; reset password lokal hanya berlaku untuk akun non-`@sdn.id`.
 3. Role `super admin` memiliki akses penuh ke seluruh fitur melalui `Gate::before`.
 4. Setiap user maksimal memiliki 1 role (`1 User = 1 Role`), sedangkan setiap role dapat memetakan banyak permission yang dikelompokkan berdasarkan tabel master `module`.
@@ -44,6 +44,6 @@
 7. Perubahan versi rilis tercatat pada **Tracking Version** untuk auditabilitas.
 
 ## 7. Indikator Keberhasilan (Success Metrics)
-- 100% proyek aktif dan task sprint dikelola di **SDN Project Management**.
+- 100% proyek aktif dan task sprint dikelola di **SDN Portal Apps**.
 - Waktu deteksi gangguan domain/SSL < 5 menit melalui modul **Monitoring**.
 - 100% akses menu terkontrol oleh middleware `auth`, `role`, dan `permission`.

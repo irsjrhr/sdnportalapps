@@ -14,7 +14,7 @@ class WorkspaceDocumentComment extends Model
 
     public const TARGET_TEMPLATE = 'template';
 
-    protected $connection = 'pqsql-dbsdnprojectmanagement';
+    protected $connection = 'pqsql_db_sdnportalapps';
 
     protected $table = 'workspace_document_comments';
 

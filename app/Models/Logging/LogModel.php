@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class LogModel extends Model
 {
-    protected $connection = 'pqsql-dbsdnprojectmanagement';
+    protected $connection = 'pqsql_db_sdnportalapps';
 
     protected $table = 'log_models';
 

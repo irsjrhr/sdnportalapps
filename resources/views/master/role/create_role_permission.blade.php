@@ -23,7 +23,7 @@
                 <h1 class="project-title h3 fw-extrabold mb-0">Set Role Permission: {{ ucwords($role->name) }}</h1>
                 <span class="badge bg-primary-subtle text-primary border border-primary-subtle fs-8">Autorisasi Level Aplikasi (Global RBAC)</span>
             </div>
-            <span class="text-muted fs-7">Kelola hak akses modul aplikasi berdasarkan App &amp; Module pada db_sdnprojectmanagement</span>
+            <span class="text-muted fs-7">Kelola hak akses modul aplikasi berdasarkan App &amp; Module pada db_sdnportalapps</span>
         </div>
     </div>
 
@@ -211,7 +211,7 @@
                     </div>
                 </div>
             @empty
-                <div class="alert alert-info fs-7 rounded-3">Belum ada data permission di db_sdnprojectmanagement.</div>
+                <div class="alert alert-info fs-7 rounded-3">Belum ada data permission di db_sdnportalapps.</div>
             @endforelse
         </div>
     </form>

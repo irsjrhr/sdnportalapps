@@ -5,15 +5,15 @@ use Illuminate\Database\Migrations\Migration;
 
 return new class extends Migration
 {
-    protected $connection = 'pqsql-dbsdnprojectmanagement';
+    protected $connection = 'pqsql_db_sdnportalapps';
 
     public function up(): void
     {
-        PostgresScriptRunner::run('01_core_rbac_logging/db_sdnprojectmanagement_app_ddl.sql', $this->connection);
+        PostgresScriptRunner::run('01_core_rbac_logging/db_sdnportalapps_app_ddl.sql', $this->connection);
     }
 
     public function down(): void
     {
-        // Forward-only PostgreSQL DDL script: 01_core_rbac_logging/db_sdnprojectmanagement_app_ddl.sql
+        // Forward-only PostgreSQL DDL script: 01_core_rbac_logging/db_sdnportalapps_app_ddl.sql
     }
 };

@@ -1,6 +1,6 @@
 # Panduan Relasi Master HR: Users, Karyawan, Cabang Utama & Multi-Cabang
 
-Dokumen ini menjelaskan arsitektur relasi, aturan bisnis, mekanisme sinkronisasi, serta perilaku UI untuk modul **Master HR & Organisasi** pada `db_sdnprojectmanagement` / `pqsql-dbsdnprojectmanagement`.
+Dokumen ini menjelaskan arsitektur relasi, aturan bisnis, mekanisme sinkronisasi, serta perilaku UI untuk modul **Master HR & Organisasi** pada `db_sdnportalapps` / `pqsql_db_sdnportalapps`.
 
 ---
 
@@ -95,6 +95,6 @@ Seluruh model HR menggunakan Observer di `app/Observers/Master/` yang didaftarka
 - **Controllers**: `app/Http/Controllers/Master/{Cabang,Departemen,Jabatan,Karyawan,Users}Controller.php`
 - **Views**: `resources/views/master/{cabang,departemen,jabatan,karyawan,users}/{index,index_async}.blade.php`
 - **SQL DDL & Seed**:
-  - PostgreSQL: `database/sql/sql_postgree/09_master_hr/db_sdnprojectmanagement_master_hr_{ddl,seed}.sql`
-  - SQL Server: `database/sql/sql_server/09_master_hr/db_sdnprojectmanagement_master_hr_{ddl,seed}.sql`
-  - RBAC Seed: `01_core_rbac_logging/db_sdnprojectmanagement_master_hr_rbac_seed.sql`
+  - PostgreSQL: `database/sql/sql_postgree/09_master_hr/db_sdnportalapps_master_hr_{ddl,seed}.sql`
+  - SQL Server: `database/sql/sql_server/09_master_hr/db_sdnportalapps_master_hr_{ddl,seed}.sql`
+  - RBAC Seed: `01_core_rbac_logging/db_sdnportalapps_master_hr_rbac_seed.sql`

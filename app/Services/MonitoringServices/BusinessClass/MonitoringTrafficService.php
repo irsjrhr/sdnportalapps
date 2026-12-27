@@ -15,7 +15,7 @@ class MonitoringTrafficService extends BaseBusinessService
 {
     public function get_filters(): array
     {
-        $domains = Schema::connection('pqsql-dbsdnprojectmanagement')->hasTable('monitoring_domains')
+        $domains = Schema::connection('pqsql_db_sdnportalapps')->hasTable('monitoring_domains')
             ? MonitoringDomain::where('is_active', true)->orderBy('fqdn')->get(['id', 'slug', 'fqdn', 'app_label'])
             : collect();
 
@@ -26,7 +26,7 @@ class MonitoringTrafficService extends BaseBusinessService
 
     public function get_data(): array
     {
-        if (! Schema::connection('pqsql-dbsdnprojectmanagement')->hasTable('monitoring_traffic_endpoints')) {
+        if (! Schema::connection('pqsql_db_sdnportalapps')->hasTable('monitoring_traffic_endpoints')) {
             return ResponseContract::bad_request('Tabel monitoring_traffic_endpoints belum tersedia di database. Jalankan SQL DDL 07_monitoring terlebih dahulu.');
         }
 
@@ -191,7 +191,7 @@ class MonitoringTrafficService extends BaseBusinessService
 
         $elapsedMs = max(1, (int) round((microtime(true) - $start) * 1000));
         $newRequests = (int) $ep->requests_24h + 1;
-        $hasLastCols = Schema::connection('pqsql-dbsdnprojectmanagement')->hasColumns(
+        $hasLastCols = Schema::connection('pqsql_db_sdnportalapps')->hasColumns(
             'monitoring_traffic_endpoints',
             ['last_request_headers', 'last_request_payload', 'last_response_status', 'last_response_body', 'last_tested_at']
         );

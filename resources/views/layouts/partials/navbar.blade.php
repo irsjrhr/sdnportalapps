@@ -12,7 +12,7 @@
 
 <header class="top-navbar bg-white border-bottom px-4 d-flex align-items-center justify-content-between">
     <div class="navbar-left d-flex align-items-center gap-3">
-        <button class="btn btn-light d-lg-none" id="sidebarToggleBtn" aria-label="Toggle Sidebar">
+        <button class="btn btn-light border btn-sm rounded-3 px-2.5 py-1.5" id="sidebarToggleBtn" aria-label="Toggle Sidebar" title="Tampilkan / Sembunyikan Sidebar">
             <i class="fa-solid fa-bars"></i>
         </button>
         <nav aria-label="breadcrumb" class="d-none d-lg-block">
@@ -41,13 +41,11 @@
             $navUser = auth()->user();
             $navAvatarPath = null;
             try {
-                if ($navUser && \Illuminate\Support\Facades\Schema::connection('pqsql-dbsdnprojectmanagement')->hasTable('settings_user_profiles')) {
+                if ($navUser && \Illuminate\Support\Facades\Schema::connection('pqsql_db_sdnportalapps')->hasTable('settings_user_profiles')) {
                     $navAvatarPath = $navUser->profile?->avatar_path;
                 }
             } catch (\Throwable $e) {}
-            $navAvatarUrl = $navAvatarPath
-                ? asset('storage/' . $navAvatarPath)
-                : 'https://ui-avatars.com/api/?name=' . urlencode($navUser?->name ?? 'User') . '&background=0d6efd&color=ffffff&bold=true';
+            $navAvatarUrl = \App\Models\Setting\SettingsUserProfile::resolveAvatarUrl($navAvatarPath, $navUser?->name ?? 'User');
         @endphp
         <div class="dropdown">
             <div class="user-profile-menu d-flex align-items-center gap-2 p-1 rounded-pill cursor-pointer" data-bs-toggle="dropdown" aria-expanded="false">

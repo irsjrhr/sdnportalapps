@@ -7,10 +7,10 @@ use Illuminate\Database\Seeder;
 
 class SettingsUiTemplateSeeder extends Seeder
 {
-    protected string $connection = 'db_sdnprojectmanagement';
+    protected string $connection = 'sqlsrv_db_sdnportalapps';
 
     public function run(): void
     {
-        SqlServerScriptRunner::run('08_settings/db_sdnprojectmanagement_settings_seed.sql', $this->connection);
+        SqlServerScriptRunner::run('08_settings/db_sdnportalapps_settings_seed.sql', $this->connection);
     }
 }

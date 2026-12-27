@@ -19,7 +19,7 @@ class MonitoringLogService extends BaseBusinessService
      */
     public function get_model_logs(): array
     {
-        if (! Schema::connection('pqsql-dbsdnprojectmanagement')->hasTable('log_models')) {
+        if (! Schema::connection('pqsql_db_sdnportalapps')->hasTable('log_models')) {
             return ResponseContract::bad_request('Tabel log_models belum tersedia di database.');
         }
 
@@ -72,7 +72,7 @@ class MonitoringLogService extends BaseBusinessService
      */
     public function get_service_logs(): array
     {
-        if (! Schema::connection('pqsql-dbsdnprojectmanagement')->hasTable('log_services')) {
+        if (! Schema::connection('pqsql_db_sdnportalapps')->hasTable('log_services')) {
             return ResponseContract::bad_request('Tabel log_services belum tersedia di database.');
         }
 
@@ -131,8 +131,8 @@ class MonitoringLogService extends BaseBusinessService
      */
     public function get_login_logs(): array
     {
-        if (! Schema::connection('pqsql-dbsdnprojectmanagement')->hasTable('log_logins')) {
-            return ResponseContract::bad_request('Tabel log_logins belum tersedia di database. Jalankan SQL DDL 07_monitoring/db_sdnprojectmanagement_monitoring_logs_ddl.sql terlebih dahulu.');
+        if (! Schema::connection('pqsql_db_sdnportalapps')->hasTable('log_logins')) {
+            return ResponseContract::bad_request('Tabel log_logins belum tersedia di database. Jalankan SQL DDL 07_monitoring/db_sdnportalapps_monitoring_logs_ddl.sql terlebih dahulu.');
         }
 
         $search = trim((string) $this->getPayloadValue('search', ''));

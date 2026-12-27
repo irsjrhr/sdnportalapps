@@ -56,7 +56,7 @@
                             @endif
                         </td>
                         <td class="font-monospace fs-8 text-muted">
-                            {{ $srv->db_username ?: ($srv->connection_name ?: 'db_sdnprojectmanagement') }}
+                            {{ $srv->db_username ?: ($srv->connection_name ?: 'db_sdnportalapps') }}
                         </td>
                         <td class="text-end font-monospace fw-bold">{{ (int) ($srv->sources_count ?? 0) }} DB</td>
                         <td class="pe-4 text-end">

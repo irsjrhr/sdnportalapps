@@ -39,7 +39,7 @@ class ActiveAuthorizationService extends BaseBusinessService
         $perPage = in_array($perPage, [10, 15, 25, 50, 100], true) ? $perPage : 15;
         $page = max(1, (int) $this->getPayloadValue('page', 1));
 
-        $baseQuery = DB::connection('pqsql-dbsdnprojectmanagement')
+        $baseQuery = DB::connection('pqsql_db_sdnportalapps')
             ->table('users as u')
             ->join('model_has_roles as mr', function ($join) {
                 $join->on('u.id', '=', 'mr.model_id')

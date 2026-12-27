@@ -1,6 +1,6 @@
 # Services Pipeline, 0-Query Controller & Mandatory Observer Standards
 
-Seluruh pengembangan fitur baru, method, controller, service, model, route, dan view di **SDN Project Management** **WAJIB** menerapkan blueprint arsitektur berikut:
+Seluruh pengembangan fitur baru, method, controller, service, model, route, dan view di **SDN Portal Apps** (`sdnportalapps`) **WAJIB** menerapkan blueprint arsitektur berikut:
 
 ## 1. Tiga Lapisan Utama (3-Tier Services Pipeline)
 Seluruh operasi bisnis — baik mutasi data (`store`, `update`, `destroy`, `storeRolePermission`, `login`, `logout`, `requestOtp`, `verifyOtp`, `resendOtp`, `resetPassword`) maupun pengambilan data read-only (`get_*`) — **WAJIB** melewati 3-Tier Pipeline:
@@ -32,13 +32,14 @@ Seluruh operasi bisnis — baik mutasi data (`store`, `update`, `destroy`, `stor
 - **Komentar Fungsional**: Setiap method pada setiap controller **WAJIB** memiliki komentar PHPDoc (`/** ... */`) yang menjelaskan fungsi bisnis/HTTP dari method tersebut.
 
 ## 3. Pemisahan Route FE vs BE (`routes/web.php`)
-- Di dalam setiap grup modul (contoh: `master.*`), pisahkan route secara berdampingan per modul menjadi:
-  - **`// [FE] View Halaman & Partial Async`**: route `GET` shell (`index`) dan `GET .../async` (`indexAsync`, karena mengembalikan partial HTML Blade).
-  - **`// [BE - SERVICE] Mutasi Data`**: route `POST`, `PUT`, `DELETE` dibungkus dalam `Route::prefix('api-data')->group(...)` tanpa mengubah nama route (contoh URL `/master/api-data/role` dengan nama `master.role.store`).
+- Dipisahkan menjadi **SECTION FE** (`// [FE - PAGE]` untuk shell `index` + `// [FE - ASYNC]` untuk partial `indexAsync` per blok `// ++++++ JUDUL MODUL` ... `//++++++ END OF JUDUL MODUL`) dan **SECTION BE** (`api-data` untuk mutasi `POST`/`PUT`/`PATCH`/`DELETE`), **tanpa `Route::prefix(...)`**.
+- **`[FE - PAGE]`**: menggunakan fluent `->can('<app>.<module>.<action>')` langsung per route.
+- **`[FE - ASYNC]`**: menggunakan `->can(...)` (level aplikasi, mis. Kanban Project) atau `->middleware('project.can:<slug>')` (level project, mis. Kanban Task & Documentation).
+- **`SECTION BE` (`api-data`)**: seluruh endpoint mutasi (`POST`/`PUT`/`PATCH`/`DELETE`) berada di bawah grup `auth` **tanpa permission middleware** (contoh URL `/master/api-data/role` dengan nama `master.role.store`).
 - Pada script jQuery/AJAX yang membangun URL dinamis (seperti edit modal), pastikan mengarah ke `url('{module}/api-data/{menu}')` (bukan `url('{module}/{menu}')`).
 
 ## 4. Mandatory Model Observer & Dual Logging (`log_services` + `log_models`)
-- Setiap pembuatan **Model baru** (kecuali `LogService` dan `LogModel`) **WAJIB** disertai pembuatan **Observer** di `app/Observers/{ModelName}Observer.php` dan didaftarkan di `AppServiceProvider::boot()`.
+- Setiap pembuatan **Model baru** (kecuali `LogService`, `LogModel`, dan `LogLogin`) **WAJIB** disertai pembuatan **Observer** di `app/Observers/{Domain}/{ModelName}Observer.php` dan didaftarkan di `AppServiceProvider::boot()`.
 - Observer menggunakan `App\Traits\Auditable::recordModelAudit(...)` pada lifecycle `created`, `updated`, `deleted`, `restored`, dan `forceDeleted` untuk mencatat `old_values` & `new_values` ke tabel `log_models` dengan `transaction_id` yang sama dari `PipelineContext`.
 - Untuk mutasi relasi pivot (seperti `syncPermissions` pada `RoleService` atau `syncRoles` pada `UserService`), Business Class wajib memanggil `Auditable::recordModelAudit(...)` dengan event `SYNC_PERMISSIONS` / `SYNC_ROLES` karena query pivot tidak memicu Eloquent Observer secara otomatis.
 
@@ -51,10 +52,10 @@ Seluruh operasi bisnis — baik mutasi data (`store`, `update`, `destroy`, `stor
   - `php artisan services:run-pipeline {worker} {method} [--payload=] [--async]`
 
 ## 6. Checklist Wajib Pembuatan Halaman / Fitur / Module Baru
-1. **Database & RBAC**: Daftarkan `Module` di `dbo.module` (unik per `app_id`) + `Permission` format **`<app.slug>.<module.slug>.<fiture>`** di `dbo.permissions` dan `RbacSeeder.php`.
-2. **Model & Observer**: Buat Model + `{Model}Observer` (`Auditable` + `validateDeleteSoft()`) dan daftarkan di `AppServiceProvider::boot()`.
+1. **Database & RBAC (Dual Engine)**: Daftarkan `Module` di tabel `module` (unik per `app_id`) + `Permission` format **`<app.slug>.<module.slug>.<fiture>`** di tabel `permissions` melalui skrip SQL, migration, dan seeder **kedua engine sekaligus** (`sql_postgree` pada koneksi `pqsql_db_sdnportalapps` & `sql_server` pada koneksi `sqlsrv_db_sdnportalapps`).
+2. **Model & Observer**: Buat Model di `app/Models/{Domain}/` + `{Model}Observer` di `app/Observers/{Domain}/` (`Auditable` + `validateDeleteSoft()`) dan daftarkan di `AppServiceProvider::boot()`.
 3. **3-Tier Services**: Buat `{Name}Facade` + `{Name}Service` (0-parameter; `get_*` dengan `recordLog: false` untuk baca data, mutasi dengan `recordLog: true`).
-4. **Controller**: 0-Query HTTP Interface, pisahkan section `[FE]` vs `[BE]`, gunakan `$this->crudResponse(...)`, dan lengkapi PHPDoc pada setiap method.
-5. **Routes (`routes/web.php`)**: Pisahkan `[FE]` (`GET` & `GET .../async`) dan `[BE - SERVICE]` (`Route::prefix('api-data')`), serta pasang middleware `role_or_permission:super admin|<app.slug>.<module.slug>.<fiture>`.
+4. **Controller**: 0-Query HTTP Interface di `app/Http/Controllers/{App}/`, pisahkan section `[FE]` vs `[BE]`, gunakan `$this->crudResponse(...)`, dan lengkapi PHPDoc beserta anotasi `@route` pada setiap method.
+5. **Routes (`routes/web.php`)**: Pisahkan **SECTION FE** (`[FE - PAGE]` dengan `->can('<app.slug>.<module.slug>.<fiture>')` & `[FE - ASYNC]` dengan `->can(...)` / `project.can:...`) dan **SECTION BE** (`api-data` di bawah `auth` tanpa permission middleware dan tanpa `Route::prefix`).
 6. **View & Frontend JS**: Gunakan `index.blade.php` + `index_async.blade.php`, muat data via `AppApi.loadHtml(...)`, dan ikat mutasi CRUD modal/hapus lewat `AppApi.bindCrud(...)`.
 

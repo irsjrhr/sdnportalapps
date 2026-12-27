@@ -53,7 +53,7 @@ class ProjectActiveAuthorizationService extends BaseBusinessService
             $perPage = 15;
         }
 
-        $conn = DB::connection('pqsql-dbsdnprojectmanagement');
+        $conn = DB::connection('pqsql_db_sdnportalapps');
 
         $baseQuery = $conn->table('workspace_project_model_has_role as pmhr')
             ->join('workspace_projects as p', 'p.id', '=', 'pmhr.project_id')

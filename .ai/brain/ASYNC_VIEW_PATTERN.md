@@ -1,6 +1,6 @@
 # Pattern Fitur View Async (Standar Modul Master & Fitur Baru)
 
-Pattern ini digunakan sebagai standar resmi untuk seluruh fitur list/tabel asynchronous dan dashboard analitik di **SDN Project Management** (mengacu pada implementasi di `Master\DashboardController`, `UsersController`, `RoleController`, `PermissionController`, dan `PermissionModuleController`).
+Pattern ini digunakan sebagai standar resmi untuk seluruh fitur list/tabel asynchronous dan dashboard analitik di **SDN Portal Apps** (`sdnportalapps`, mengacu pada implementasi di `Master\DashboardController`, `UsersController`, `RoleController`, `PermissionController`, dan `ModuleController`).
 
 ---
 
@@ -14,21 +14,24 @@ Pattern ini digunakan sebagai standar resmi untuk seluruh fitur list/tabel async
 ---
 
 ## 2. Pola Route (`routes/web.php`)
-Di dalam grup middleware modul, pisahkan **[FE]** dan **[BE - SERVICE]** secara berdekatan:
+Pisahkan **SECTION FE** dan **SECTION BE** tanpa `Route::prefix(...)`:
 ```php
-// --- Module: {Menu} ---
-Route::middleware('role_or_permission:super admin|{module}.{menu}.manage')->group(function () {
-    // [FE] View Halaman & Partial Async
-    Route::get('/{menu}', [{Menu}Controller::class, 'index'])->name('{menu}');
-    Route::get('/{menu}/async', [{Menu}Controller::class, 'indexAsync'])->name('{menu}.async');
+// ++++++ {MENU} (SECTION FE)
+// [FE - PAGE]
+Route::get('/{module}/{menu}', [{Menu}Controller::class, 'index'])
+    ->can('{module}.{menu}.view')
+    ->name('{module}.{menu}');
+// [FE - ASYNC]
+Route::get('/{module}/{menu}/async', [{Menu}Controller::class, 'indexAsync'])
+    ->can('{module}.{menu}.view')
+    ->name('{module}.{menu}.async');
+// ++++++ END OF {MENU}
 
-    // [BE - SERVICE] Mutasi Data (Prefix URL: /{module}/api-data/...)
-    Route::prefix('api-data')->group(function () {
-        Route::post('/{menu}', [{Menu}Controller::class, 'store'])->name('{menu}.store');
-        Route::put('/{menu}/{{param}}', [{Menu}Controller::class, 'update'])->name('{menu}.update');
-        Route::delete('/{menu}/{{param}}', [{Menu}Controller::class, 'destroy'])->name('{menu}.destroy');
-    });
-});
+// ++++++ {MENU} (SECTION BE - api-data, di bawah middleware auth tanpa permission middleware)
+Route::post('/{module}/api-data/{menu}', [{Menu}Controller::class, 'store'])->name('{module}.{menu}.store');
+Route::put('/{module}/api-data/{menu}/{{param}}', [{Menu}Controller::class, 'update'])->name('{module}.{menu}.update');
+Route::delete('/{module}/api-data/{menu}/{{param}}', [{Menu}Controller::class, 'destroy'])->name('{module}.{menu}.destroy');
+// ++++++ END OF {MENU}
 ```
 
 ---

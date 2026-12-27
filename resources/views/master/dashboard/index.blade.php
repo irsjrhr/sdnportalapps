@@ -6,6 +6,34 @@
     $currentModule = 'master';
 @endphp
 
+@push('styles')
+<style>
+    #masterDashboardScopeTabs {
+        background-color: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 0.875rem;
+        padding: 0.375rem;
+    }
+    #masterDashboardScopeTabs .nav-link {
+        color: #64748b;
+        background-color: transparent;
+        border: 1px solid transparent;
+        border-radius: 0.625rem;
+        transition: all 0.18s ease;
+    }
+    #masterDashboardScopeTabs .nav-link:hover:not(.active) {
+        color: #0f172a;
+        background-color: rgba(255, 255, 255, 0.65);
+    }
+    #masterDashboardScopeTabs .nav-link.active {
+        color: #0f172a;
+        background-color: #ffffff;
+        border-color: #e2e8f0;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+</style>
+@endpush
+
 @section('content')
 <section class="project-header p-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
     <div class="project-title-area d-flex align-items-center gap-3">
@@ -14,7 +42,7 @@
         </div>
         <div>
             <h1 class="project-title h3 fw-extrabold mb-0">Master Administration</h1>
-            <span class="text-muted fs-7">Analitik &amp; visualisasi master data App, Module, dan RBAC (db_sdnprojectmanagement)</span>
+            <span class="text-muted fs-7">Analitik &amp; visualisasi master data App, Module, dan RBAC (db_sdnportalapps)</span>
         </div>
     </div>
 
@@ -221,7 +249,188 @@ $(document).ready(function () {
                 }
             });
         }
+
+        // 6. HR: Karyawan per Cabang Utama (Bar)
+        const karCabangCtx = document.getElementById('chartKaryawanPerCabang');
+        if (karCabangCtx && payload.karyawanPerCabang) {
+            chartInstances.karyawanPerCabang = new Chart(karCabangCtx, {
+                type: 'bar',
+                data: {
+                    labels: payload.karyawanPerCabang.labels || [],
+                    datasets: [{
+                        label: 'Jumlah Karyawan',
+                        data: payload.karyawanPerCabang.counts || [],
+                        backgroundColor: 'rgba(14, 165, 233, 0.85)',
+                        borderColor: '#0ea5e9',
+                        borderWidth: 1,
+                        borderRadius: 8,
+                        maxBarThickness: 42
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+                }
+            });
+        }
+
+        // 7. HR: Relasi Akun User (Doughnut)
+        const karLinkCtx = document.getElementById('chartKaryawanAccountLink');
+        if (karLinkCtx && payload.karyawanAccountLink) {
+            chartInstances.karyawanAccountLink = new Chart(karLinkCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: payload.karyawanAccountLink.labels || [],
+                    datasets: [{
+                        data: payload.karyawanAccountLink.counts || [],
+                        backgroundColor: ['#10b981', '#e2e8f0'],
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '64%',
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { boxWidth: 12, padding: 14, font: { size: 12 } }
+                        }
+                    }
+                }
+            });
+        }
+
+        // 8. HR: Karyawan per Departemen (Horizontal Bar)
+        const karDeptCtx = document.getElementById('chartKaryawanPerDept');
+        if (karDeptCtx && payload.karyawanPerDept) {
+            const labels = payload.karyawanPerDept.labels || [];
+            chartInstances.karyawanPerDept = new Chart(karDeptCtx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Jumlah Karyawan',
+                        data: payload.karyawanPerDept.counts || [],
+                        backgroundColor: buildPalette(labels.length),
+                        borderRadius: 6,
+                        maxBarThickness: 28
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { x: { beginAtZero: true, ticks: { precision: 0 } } }
+                }
+            });
+        }
+
+        // 9. HR: Karyawan per Jabatan (Horizontal Bar)
+        const karJabCtx = document.getElementById('chartKaryawanPerJabatan');
+        if (karJabCtx && payload.karyawanPerJabatan) {
+            const labels = payload.karyawanPerJabatan.labels || [];
+            chartInstances.karyawanPerJabatan = new Chart(karJabCtx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Jumlah Karyawan',
+                        data: payload.karyawanPerJabatan.counts || [],
+                        backgroundColor: buildPalette(labels.length),
+                        borderRadius: 6,
+                        maxBarThickness: 28
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { x: { beginAtZero: true, ticks: { precision: 0 } } }
+                }
+            });
+        }
+
+        // 10. Workspace: Project Permission per Module (Horizontal Bar)
+        const projModCtx = document.getElementById('chartProjectPermissionsPerModule');
+        if (projModCtx && payload.projectPermissionsPerModule) {
+            const labels = payload.projectPermissionsPerModule.labels || [];
+            chartInstances.projectPermissionsPerModule = new Chart(projModCtx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Jumlah Permission',
+                        data: payload.projectPermissionsPerModule.counts || [],
+                        backgroundColor: buildPalette(labels.length),
+                        borderRadius: 6,
+                        maxBarThickness: 28
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { x: { beginAtZero: true, ticks: { precision: 0 } } }
+                }
+            });
+        }
+
+        // 11. Workspace: Project Permission per Role (Bar)
+        const projRoleCtx = document.getElementById('chartProjectPermissionsPerRole');
+        if (projRoleCtx && payload.projectPermissionsPerRole) {
+            chartInstances.projectPermissionsPerRole = new Chart(projRoleCtx, {
+                type: 'bar',
+                data: {
+                    labels: payload.projectPermissionsPerRole.labels || [],
+                    datasets: [{
+                        label: 'Total Permission',
+                        data: payload.projectPermissionsPerRole.counts || [],
+                        backgroundColor: 'rgba(139, 92, 246, 0.85)',
+                        borderColor: '#8b5cf6',
+                        borderWidth: 1,
+                        borderRadius: 8,
+                        maxBarThickness: 42
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+                }
+            });
+        }
     }
+
+    const DASHBOARD_TAB_KEY = 'sdn_master_dashboard_active_tab';
+
+    function restoreMasterDashboardTab() {
+        const savedTarget = localStorage.getItem(DASHBOARD_TAB_KEY);
+        if (!savedTarget) return;
+        const btn = document.querySelector(`#masterDashboardScopeTabs button[data-bs-target="${savedTarget}"]`);
+        if (btn && typeof bootstrap !== 'undefined') {
+            bootstrap.Tab.getOrCreateInstance(btn).show();
+        }
+    }
+
+    $(document).on('shown.bs.tab', '#masterDashboardScopeTabs button[data-bs-toggle="pill"]', function (e) {
+        const target = $(e.target).data('bsTarget');
+        if (target) {
+            localStorage.setItem(DASHBOARD_TAB_KEY, target);
+        }
+        Object.keys(chartInstances).forEach(function (key) {
+            if (chartInstances[key]) {
+                chartInstances[key].resize();
+            }
+        });
+    });
 
     function loadDashboardAsync() {
         AppApi.loadHtml("{{ route('master.dashboard.async') }}", {
@@ -231,6 +440,7 @@ $(document).ready(function () {
             errorMessage: 'Gagal memuat data dashboard secara asynchronous.',
             onSuccess: function () {
                 renderMasterDashboardCharts();
+                restoreMasterDashboardTab();
             }
         });
     }

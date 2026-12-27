@@ -7,10 +7,10 @@ use Illuminate\Database\Seeder;
 
 class DocumentsSeeder extends Seeder
 {
-    protected string $connection = 'pqsql-dbsdnprojectmanagement';
+    protected string $connection = 'pqsql_db_sdnportalapps';
 
     public function run(): void
     {
-        PostgresScriptRunner::run('04_documentation_cms/db_sdnprojectmanagement_documents_seed.sql', $this->connection);
+        PostgresScriptRunner::run('04_documentation_cms/db_sdnportalapps_documents_seed.sql', $this->connection);
     }
 }

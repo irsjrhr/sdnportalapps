@@ -7,10 +7,10 @@ use Illuminate\Database\Seeder;
 
 class OmniInvoiceAiProjectSeeder extends Seeder
 {
-    protected string $connection = 'db_sdnprojectmanagement';
+    protected string $connection = 'sqlsrv_db_sdnportalapps';
 
     public function run(): void
     {
-        SqlServerScriptRunner::run('02_workspace_projects/db_sdnprojectmanagement_omniinvoice_ai_project_seed.sql', $this->connection);
+        SqlServerScriptRunner::run('02_workspace_projects/db_sdnportalapps_omniinvoice_ai_project_seed.sql', $this->connection);
     }
 }

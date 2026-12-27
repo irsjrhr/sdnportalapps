@@ -6,8 +6,10 @@ use App\Http\Controllers\Controller;
 use App\Services\SettingServices\FaceCade\AccountFacade;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class AccountController extends Controller
 {
@@ -39,6 +41,29 @@ class AccountController extends Controller
         return view('setting.account.index_async', $res['data'] ?? []);
     }
 
+    /**
+     * Menyajikan file foto profil user dari disk storage/app/uploadapp (atau fallback disk public).
+     *
+     * @route GET /media/avatar (setting.account.avatar.show)
+     */
+    public function avatarShow(Request $request): StreamedResponse
+    {
+        $path = ltrim((string) $request->query('path', ''), '/');
+        if ($path === '' || str_contains($path, '..')) {
+            abort(404);
+        }
+
+        if (Storage::disk('uploadapp')->exists($path)) {
+            return Storage::disk('uploadapp')->response($path);
+        }
+
+        if (Storage::disk('public')->exists($path)) {
+            return Storage::disk('public')->response($path);
+        }
+
+        abort(404);
+    }
+
     // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     // SECTION: SERVICE / SERVER BE (Update Profil & Avatar Akun)
     // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -52,16 +77,14 @@ class AccountController extends Controller
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'username' => 'nullable|string|max:255',
-            'email' => 'required|email|max:255',
             'no_hp' => 'nullable|string|max:20',
             'alamat' => 'nullable|string|max:255',
             'bio' => 'nullable|string|max:250',
             'skills' => 'nullable',
-            'language' => 'required|in:id,en,ja',
-            'timezone' => 'required|in:wib,wita,wit,utc',
-            'date_format' => 'required|in:dd-mm-yyyy,yyyy-mm-dd,mm-dd-yyyy',
-            'theme_mode' => 'required|in:light,dark,auto',
+            'language' => 'nullable|in:id,en,ja',
+            'timezone' => 'nullable|in:wib,wita,wit,utc',
+            'date_format' => 'nullable|in:dd-mm-yyyy,yyyy-mm-dd,mm-dd-yyyy',
+            'theme_mode' => 'nullable|in:light,dark,auto',
         ]);
 
         try {

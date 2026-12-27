@@ -1,41 +1,40 @@
-# Panduan Autentikasi & Autorisasi (`db_sdnprojectmanagement`)
+# Panduan Autentikasi & Autorisasi (`db_sdnportalapps`)
 
 ## 1. Konfigurasi Environment (`.env`)
 Pastikan variabel berikut terisi dengan benar pada `.env`:
-- `DB_CONNECTION=sqlsrv`
-- `DB_HOST`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD`, `DB_ENCRYPT`, `DB_TRUST_SERVER_CERTIFICATE`
-- `DB_DATABASE` (database aplikasi)
-- `AUTH_DB_DATABASE=db_sdnprojectmanagement` (database autentikasi & RBAC)
+- `DB_CONNECTION=pqsql_db_sdnportalapps` (PostgreSQL default) atau `sqlsrv_db_sdnportalapps` (SQL Server)
+- **PostgreSQL (`pqsql_db_sdnportalapps`)**: `PGSQL_DB_HOST`, `PGSQL_DB_PORT`, `PGSQL_DB_USERNAME`, `PGSQL_DB_PASSWORD`, `PGSQL_DB_CHARSET`, `PGSQL_DB_SCHEMA`, `PGSQL_DB_SSLMODE`, `PGSQL_SDNPORTALAPPS_DB_DATABASE=db_sdnportalapps`
+- **SQL Server (`sqlsrv_db_sdnportalapps`)**: `SQLSRV_DB_HOST`, `SQLSRV_DB_PORT`, `SQLSRV_DB_USERNAME`, `SQLSRV_DB_PASSWORD`, `SQLSRV_DB_ENCRYPT`, `SQLSRV_DB_TRUST_SERVER_CERTIFICATE`, `SDNPORTALAPPS_DB_DATABASE=db_sdnportalapps`
 - Opsional LDAP Active Directory: `LDAP_HOST`, `LDAP_PORT`, `LDAP_BASE_DN`, `LDAP_TIMEOUT`, `LDAP_BIND_DN`, `LDAP_BIND_PASSWORD`
 
 ## 2. Koneksi & Tabel yang Digunakan
-Semua proses autentikasi (`config/auth.php` -> `App\Models\User`) dan autorisasi mengarah ke koneksi `db_sdnprojectmanagement` pada `config/database.php` (`driver: sqlsrv`, default `db_sdnprojectmanagement`) tanpa prefix `spatie_`:
-- Tabel user: `users` (`App\Models\User`)
+Semua proses autentikasi (`config/auth.php` -> `App\Models\Master\User`) dan autorisasi mengarah ke database **`db_sdnportalapps`** melalui koneksi aktif **`pqsql_db_sdnportalapps`** (`config/database.php`, default PostgreSQL; koneksi SQL Server `sqlsrv_db_sdnportalapps` tetap tersedia untuk skrip/migration/seeder `sql_server`) tanpa prefix `spatie_`:
+- Tabel user: `users` (`App\Models\Master\User`, dengan morph alias `'App\Models\User'` via `Relation::morphMap`)
 - Tabel Spatie RBAC (`config/permission.php`):
-  - `roles` (`App\Models\Role`)
-  - `permissions` (`App\Models\Permission`)
+  - `roles` (`App\Models\Master\Role`)
+  - `permissions` (`App\Models\Master\Permission`)
   - `model_has_permissions`
   - `model_has_roles`
   - `role_has_permissions`
-- Skrip SQL Server DDL tersedia di [db_sdnprojectmanagement_auth_rbac_ddl.sql](../database/sql/sql_server/db_sdnprojectmanagement_auth_rbac_ddl.sql).
-- Skrip SQL PostgreSQL untuk RBAC Barcode Warehouse (App `barcode-warehouse` & Master Barcode di App `master` + assign `super admin`) tersedia di [db_sdnprojectmanagement_barcode_warehouse_rbac_seed.sql](../database/sql/sql_postgree/01_core_rbac_logging/db_sdnprojectmanagement_barcode_warehouse_rbac_seed.sql) (dijalankan melalui `Database\Seeders\sql_postgree\BarcodeWarehouseRbacSeeder`).
-- Skrip SQL RBAC App `setting` (`account`, `account-security`, `ui-templating` + assign `super admin`) tersedia untuk PostgreSQL di [db_sdnprojectmanagement_setting_rbac_seed.sql](../database/sql/sql_postgree/01_core_rbac_logging/db_sdnprojectmanagement_setting_rbac_seed.sql) dan SQL Server di [db_sdnprojectmanagement_setting_rbac_seed.sql](../database/sql/sql_server/01_core_rbac_logging/db_sdnprojectmanagement_setting_rbac_seed.sql) (`SettingRbacSeeder`).
-- Skrip SQL RBAC Master HR (`cabang`, `departemen`, `jabatan`, `karyawan` + pivot `users_karyawan` `1 User = 1 Karyawan`) tersedia untuk PostgreSQL di [db_sdnprojectmanagement_master_hr_rbac_seed.sql](../database/sql/sql_postgree/01_core_rbac_logging/db_sdnprojectmanagement_master_hr_rbac_seed.sql) dan SQL Server di [db_sdnprojectmanagement_master_hr_rbac_seed.sql](../database/sql/sql_server/01_core_rbac_logging/db_sdnprojectmanagement_master_hr_rbac_seed.sql) (`MasterHrRbacSeeder`).
+- Skrip DDL autentikasi & RBAC tersedia untuk PostgreSQL di [db_sdnportalapps_auth_rbac_ddl.sql](../database/sql/sql_postgree/01_core_rbac_logging/db_sdnportalapps_auth_rbac_ddl.sql) dan SQL Server di [db_sdnportalapps_auth_rbac_ddl.sql](../database/sql/sql_server/01_core_rbac_logging/db_sdnportalapps_auth_rbac_ddl.sql).
+- Skrip SQL PostgreSQL untuk RBAC Barcode Warehouse (App `barcode-warehouse` & Master Barcode di App `master` + assign `super admin`) tersedia di [db_sdnportalapps_barcode_warehouse_rbac_seed.sql](../database/sql/sql_postgree/01_core_rbac_logging/db_sdnportalapps_barcode_warehouse_rbac_seed.sql) (dijalankan melalui `Database\Seeders\sql_postgree\BarcodeWarehouseRbacSeeder`).
+- Skrip SQL RBAC App `setting` (`account`, `account-security`, `ui-templating` + assign `super admin`) tersedia untuk PostgreSQL di [db_sdnportalapps_setting_rbac_seed.sql](../database/sql/sql_postgree/01_core_rbac_logging/db_sdnportalapps_setting_rbac_seed.sql) dan SQL Server di [db_sdnportalapps_setting_rbac_seed.sql](../database/sql/sql_server/01_core_rbac_logging/db_sdnportalapps_setting_rbac_seed.sql) (`SettingRbacSeeder`).
+- Skrip SQL RBAC Master HR (`cabang`, `departemen`, `jabatan`, `karyawan` + pivot `users_karyawan` `1 User = 1 Karyawan`) tersedia untuk PostgreSQL di [db_sdnportalapps_master_hr_rbac_seed.sql](../database/sql/sql_postgree/01_core_rbac_logging/db_sdnportalapps_master_hr_rbac_seed.sql) dan SQL Server di [db_sdnportalapps_master_hr_rbac_seed.sql](../database/sql/sql_server/01_core_rbac_logging/db_sdnportalapps_master_hr_rbac_seed.sql) (`MasterHrRbacSeeder`).
 
 ## 3. Alur Login & Logout (`AuthFacade` -> `AuthService`)
 - **Login Page** (`GET /login`): Menampilkan template **2-Column Split Curtain** (`resources/views/auth/login.blade.php`).
 - **Submit Login** (`POST /login`):
   - Diproses melalui **3-Tier Services Pipeline** (`AuthFacade::execute('login', ...)`), sehingga setiap percobaan login (sukses, gagal 401, maupun rate-limit 429) otomatis tercatat ke tabel `log_services` (password disamarkan `***REDACTED***`).
-  - Email `@sdn.id`: diverifikasi ke LDAP Active Directory melalui `LdapAuthService`, lalu dicek keberadaannya di `db_sdnprojectmanagement.users`.
-  - Non-`@sdn.id`: diverifikasi menggunakan `email` atau `username` + `password` di `db_sdnprojectmanagement.users`.
+  - Email `@sdn.id`: diverifikasi ke LDAP Active Directory melalui `LdapAuthService`, lalu dicek keberadaannya di `db_sdnportalapps.users`.
+  - Non-`@sdn.id`: diverifikasi menggunakan `email` atau `username` + `password` di `db_sdnportalapps.users`.
   - Rate limiting aktif: 5 kali gagal dalam 60 detik akan memblokir sementara.
   - Mendukung request AJAX (`public/assets/js/auth.js`) untuk animasi tirai sebelum redirect.
 - **Logout** (`POST /logout`): Diproses melalui `AuthFacade::execute('logout')` (tercatat di `log_services`), mengakhiri sesi, dan mengarahkan kembali ke halaman login.
 
 ## 4. Alur Lupa Password & Reset Password (3 Tahap)
-Fitur pemulihan kata sandi di [ForgotPasswordController.php](file:///c:/xampp/htdocs/My_Script/sdnprojectmanagement/app/Http/Controllers/Auth/ForgotPasswordController.php) berjalan tanpa tabel database tambahan (OTP disimpan ter-hash di `Cache` selama 10 menit):
+Fitur pemulihan kata sandi di [ForgotPasswordController.php](../app/Http/Controllers/Auth/ForgotPasswordController.php) berjalan tanpa tabel database tambahan (OTP disimpan ter-hash di `Cache` selama 10 menit):
 1. **Input Email / Username (`GET /forgot-password`, `POST /forgot-password`)**:
-   - Mencari user pada `db_sdnprojectmanagement.users` berdasarkan `email` atau `username`.
+   - Mencari user pada `db_sdnportalapps.users` berdasarkan `email` atau `username`.
    - Akun `@sdn.id` tidak diproses secara lokal karena password dikelola melalui Active Directory (`Ctrl + Alt + Del` / IT Administrator).
    - Mengirim OTP 6-digit via `Mail` (fallback dicatat ke `storage/logs/laravel.log` jika mailer gagal).
 2. **Verifikasi OTP (`GET /forgot-password/otp`, `POST /forgot-password/otp`, `POST /forgot-password/otp/resend`)**:
@@ -43,7 +42,7 @@ Fitur pemulihan kata sandi di [ForgotPasswordController.php](file:///c:/xampp/ht
    - Tersedia tombol kirim ulang OTP setelah hitung mundur 90 detik di `auth.js`.
 3. **Set Password Baru (`GET /reset-password`, `POST /reset-password`)**:
    - Hanya dapat diakses jika `password_reset_email` dan `password_reset_verified` valid di sesi.
-   - Memperbarui password user (min. 8 karakter + konfirmasi) di `db_sdnprojectmanagement.users`, lalu menghapus sesi reset dan mengarahkan kembali ke halaman login.
+   - Memperbarui password user (min. 8 karakter + konfirmasi) di `db_sdnportalapps.users`, lalu menghapus sesi reset dan mengarahkan kembali ke halaman login.
 
 ## 5. Penggunaan & Standar Format Autorisasi Aplikasi
 - **Entry Hub Bebas Autorisasi (`GET /` & `GET /entry`)**:
@@ -80,7 +79,7 @@ Fitur pemulihan kata sandi di [ForgotPasswordController.php](file:///c:/xampp/ht
   - Tabel matriks detail terpaginasi (`User`, `Role`, `App`, `Module`, `Permission`).
 
 ## 7. Autorisasi App Master (`master.<module>.<fiture>`)
-- **SQL Seed**: `database/sql/sql_server/db_sdnprojectmanagement_master_modules_permissions_seed.sql` mendaftarkan App `master` beserta 7 module (`dashboard`, `role`, `permission`, `module`, `app`, `users`, `active-authorization`) dan 23 permission (`view`, `create`, `update`, `delete`, `permission`).
+- **SQL Seed**: `database/sql/sql_postgree/01_core_rbac_logging/db_sdnportalapps_master_modules_permissions_seed.sql` & `database/sql/sql_server/01_core_rbac_logging/db_sdnportalapps_master_modules_permissions_seed.sql` mendaftarkan App `master` beserta module & permission (`view`, `create`, `update`, `delete`, `permission`).
 - **Implementasi UI & Route**:
   - Route `[FE - PAGE]` Master di `routes/web.php` dijaga dengan `->can('master.<module>.{view|permission}')`.
   - Menu sidebar Master di `resources/views/layouts/partials/sidebar.blade.php` memakai `'permission' => 'master.<module>.view'`.

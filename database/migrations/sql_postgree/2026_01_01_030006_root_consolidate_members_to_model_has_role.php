@@ -5,15 +5,15 @@ use Illuminate\Database\Migrations\Migration;
 
 return new class extends Migration
 {
-    protected $connection = 'pqsql-dbsdnprojectmanagement';
+    protected $connection = 'pqsql_db_sdnportalapps';
 
     public function up(): void
     {
-        PostgresScriptRunner::run('db_sdnprojectmanagement_consolidate_members_to_model_has_role_ddl.sql', $this->connection);
+        PostgresScriptRunner::run('db_sdnportalapps_consolidate_members_to_model_has_role_ddl.sql', $this->connection);
     }
 
     public function down(): void
     {
-        // Forward-only PostgreSQL DDL script: db_sdnprojectmanagement_consolidate_members_to_model_has_role_ddl.sql
+        // Forward-only PostgreSQL DDL script: db_sdnportalapps_consolidate_members_to_model_has_role_ddl.sql
     }
 };

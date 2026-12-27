@@ -7,7 +7,7 @@
 @if (empty($tableReady))
     <div class="alert alert-warning rounded-3 border-0 shadow-xs fs-8 mb-0">
         <i class="fa-solid fa-database me-1.5"></i>
-        Tabel <code>workspace_document_comments</code> belum tersedia di database. Jalankan DDL <code>database/sql/db_sdnprojectmanagement_document_comments_ddl.sql</code> terlebih dahulu.
+        Tabel <code>workspace_document_comments</code> belum tersedia di database. Jalankan DDL <code>database/sql/db_sdnportalapps_document_comments_ddl.sql</code> terlebih dahulu.
     </div>
 @else
     <div class="d-flex align-items-center justify-content-between fs-8 text-muted px-1">

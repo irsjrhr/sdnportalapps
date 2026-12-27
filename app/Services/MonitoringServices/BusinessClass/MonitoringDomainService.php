@@ -23,7 +23,7 @@ class MonitoringDomainService extends BaseBusinessService
      */
     public function get_filters(): array
     {
-        $domains = Schema::connection('pqsql-dbsdnprojectmanagement')->hasTable('monitoring_domains')
+        $domains = Schema::connection('pqsql_db_sdnportalapps')->hasTable('monitoring_domains')
             ? MonitoringDomain::where('is_active', true)->orderBy('fqdn')->get()
             : collect();
 
@@ -37,7 +37,7 @@ class MonitoringDomainService extends BaseBusinessService
      */
     public function get_data(): array
     {
-        if (! Schema::connection('pqsql-dbsdnprojectmanagement')->hasTable('monitoring_domains')) {
+        if (! Schema::connection('pqsql_db_sdnportalapps')->hasTable('monitoring_domains')) {
             return ResponseContract::bad_request('Tabel monitoring_domains belum tersedia di database. Jalankan SQL DDL 07_monitoring terlebih dahulu.');
         }
 
@@ -70,7 +70,7 @@ class MonitoringDomainService extends BaseBusinessService
             ->map(fn (MonitoringDomain $d) => max(0, (int) now()->diffInDays($d->ssl_expires_at, false)))
             ->min() ?? 0;
 
-        $hasWhoisCols = Schema::connection('pqsql-dbsdnprojectmanagement')->hasColumn('monitoring_domains', 'whois_expires_at');
+        $hasWhoisCols = Schema::connection('pqsql_db_sdnportalapps')->hasColumn('monitoring_domains', 'whois_expires_at');
         $nearestDomainDaysLeft = $hasWhoisCols
             ? ($domains->filter(fn (MonitoringDomain $d) => $d->whois_expires_at !== null)
                 ->map(fn (MonitoringDomain $d) => max(0, (int) now()->diffInDays($d->whois_expires_at, false)))
@@ -357,7 +357,7 @@ class MonitoringDomainService extends BaseBusinessService
 
         $whoisData['whois_synced_at'] = now();
 
-        $schema = Schema::connection('pqsql-dbsdnprojectmanagement');
+        $schema = Schema::connection('pqsql_db_sdnportalapps');
         $persisted = false;
         if ($schema->hasColumn('monitoring_domains', 'whois_synced_at')) {
             $domain->update($whoisData);

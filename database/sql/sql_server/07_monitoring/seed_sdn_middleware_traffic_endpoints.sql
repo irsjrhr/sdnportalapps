@@ -1,6 +1,6 @@
 -- =============================================================================
 -- Seed / Dump Endpoints SDN-MIDDLEWARE-API ke dbo.monitoring_traffic_endpoints
--- Jalankan secara manual di SSMS pada database db_sdnprojectmanagement
+-- Jalankan secara manual di SSMS pada database db_sdnportalapps
 -- =============================================================================
 SET NOCOUNT ON;
 

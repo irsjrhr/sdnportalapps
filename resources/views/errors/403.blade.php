@@ -13,7 +13,10 @@ $cleanMessage = trim(str_replace(['[Autorisasi Aplikasi]', '[Autorisasi Project]
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>403 Akses Ditolak - Syncboard</title>
+    <meta name="application-name" content="{{ config('app.name', 'SDN Portal Apps') }}">
+    <meta name="theme-color" content="#0f172a">
+    <link rel="icon" type="image/png" href="{{ asset('assets/img/sdnicon.png') }}">
+    <title>403 Akses Ditolak - {{ config('app.name', 'SDN Portal Apps') }}</title>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">

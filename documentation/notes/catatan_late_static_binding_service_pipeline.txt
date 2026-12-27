@@ -1,6 +1,6 @@
 ================================================================================
 CATATAN PEGANGAN — MEKANISME `static::class` & `recordServiceLog()` PADA PIPELINE
-Project: SDN Project Management
+Project: SDN Portal Apps (sdnportalapps)
 ================================================================================
 
 1. PERTANYAAN:

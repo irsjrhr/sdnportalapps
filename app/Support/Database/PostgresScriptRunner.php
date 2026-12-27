@@ -10,7 +10,7 @@ class PostgresScriptRunner
     /**
      * Execute a PostgreSQL script located under database/sql/sql_postgree/.
      */
-    public static function run(string $relativePath, string $connection = 'pqsql-dbsdnprojectmanagement'): void
+    public static function run(string $relativePath, string $connection = 'pqsql_db_sdnportalapps'): void
     {
         $fullPath = database_path('sql/sql_postgree/' . ltrim($relativePath, '/\\'));
 

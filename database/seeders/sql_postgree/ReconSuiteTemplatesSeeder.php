@@ -7,10 +7,10 @@ use Illuminate\Database\Seeder;
 
 class ReconSuiteTemplatesSeeder extends Seeder
 {
-    protected string $connection = 'pqsql-dbsdnprojectmanagement';
+    protected string $connection = 'pqsql_db_sdnportalapps';
 
     public function run(): void
     {
-        PostgresScriptRunner::run('05_cms_templates_seed/db_sdnprojectmanagement_recon_suite_templates_seed.sql', $this->connection);
+        PostgresScriptRunner::run('05_cms_templates_seed/db_sdnportalapps_recon_suite_templates_seed.sql', $this->connection);
     }
 }

@@ -447,12 +447,35 @@ $(document).ready(function () {
         bindEvents() {
             const self = this;
 
-            // Sidebar Toggle Mobile & Tablet
+            // Sidebar Toggle Mobile & Desktop
+            const DESKTOP_SIDEBAR_KEY = 'sdn_desktop_sidebar_collapsed';
             const closeResponsiveSidebar = function () {
                 $('#nav_project_sidebar, #sidebarRail, #sidebarBackdrop').removeClass('show');
             };
 
+            const syncDesktopSidebarBtn = function () {
+                const isCollapsed = $('body').hasClass('sidebar-collapsed');
+                const $icon = $('#sidebarToggleBtn i');
+                if ($icon.length) {
+                    $icon.toggleClass('fa-bars', !isCollapsed).toggleClass('fa-bars-staggered', isCollapsed);
+                }
+            };
+
+            if (window.innerWidth >= 992 && localStorage.getItem(DESKTOP_SIDEBAR_KEY) === '1') {
+                $('body').addClass('sidebar-collapsed');
+            }
+            syncDesktopSidebarBtn();
+
             $('#sidebarToggleBtn').on('click', function () {
+                if (window.innerWidth >= 992) {
+                    const willCollapse = !$('body').hasClass('sidebar-collapsed');
+                    $('body').toggleClass('sidebar-collapsed', willCollapse);
+                    localStorage.setItem(DESKTOP_SIDEBAR_KEY, willCollapse ? '1' : '0');
+                    syncDesktopSidebarBtn();
+                    setTimeout(() => $(window).trigger('resize'), 240);
+                    return;
+                }
+
                 const isOpen = $('#nav_project_sidebar').hasClass('show');
                 $('#nav_project_sidebar, #sidebarRail, #sidebarBackdrop').toggleClass('show', !isOpen);
             });

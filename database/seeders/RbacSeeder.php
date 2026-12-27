@@ -10,7 +10,7 @@ use Spatie\Permission\PermissionRegistrar;
 class RbacSeeder extends Seeder
 {
     /**
-     * Seed default roles and permissions into db_sdnprojectmanagement.
+     * Seed default roles and permissions into db_sdnportalapps.
      */
     public function run(): void
     {

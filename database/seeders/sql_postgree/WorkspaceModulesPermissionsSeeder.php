@@ -7,10 +7,10 @@ use Illuminate\Database\Seeder;
 
 class WorkspaceModulesPermissionsSeeder extends Seeder
 {
-    protected string $connection = 'pqsql-dbsdnprojectmanagement';
+    protected string $connection = 'pqsql_db_sdnportalapps';
 
     public function run(): void
     {
-        PostgresScriptRunner::run('01_core_rbac_logging/db_sdnprojectmanagement_workspace_modules_permissions_seed.sql', $this->connection);
+        PostgresScriptRunner::run('01_core_rbac_logging/db_sdnportalapps_workspace_modules_permissions_seed.sql', $this->connection);
     }
 }

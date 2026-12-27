@@ -15,7 +15,7 @@ class MonitoringNetworkDashboardService extends BaseBusinessService
 {
     public function get_filters(): array
     {
-        $domains = Schema::connection('pqsql-dbsdnprojectmanagement')->hasTable('monitoring_domains')
+        $domains = Schema::connection('pqsql_db_sdnportalapps')->hasTable('monitoring_domains')
             ? MonitoringDomain::where('is_active', true)->orderBy('fqdn')->get(['id', 'slug', 'fqdn', 'app_label'])
             : collect();
 
@@ -26,7 +26,7 @@ class MonitoringNetworkDashboardService extends BaseBusinessService
 
     public function get_data(): array
     {
-        $schema = Schema::connection('pqsql-dbsdnprojectmanagement');
+        $schema = Schema::connection('pqsql_db_sdnportalapps');
         if (! $schema->hasTable('monitoring_domains')) {
             return ResponseContract::bad_request('Tabel monitoring_domains belum tersedia di database. Jalankan SQL DDL 07_monitoring terlebih dahulu.');
         }

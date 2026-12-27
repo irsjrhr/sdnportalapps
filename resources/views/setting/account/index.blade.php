@@ -15,7 +15,7 @@
             </div>
             <div>
                 <h1 class="project-title h3 fw-extrabold mb-0">Account Information</h1>
-                <span class="text-muted fs-7">Kelola profil akun, data kepegawaian (<code>users_karyawan</code>), dan preferensi personal Anda</span>
+                <span class="text-muted fs-7">Kelola profil akun dan data kepegawaian (<code>users_karyawan</code>) Anda</span>
             </div>
         </div>
 
@@ -50,51 +50,6 @@ document.addEventListener('DOMContentLoaded', function () {
         AppApi.loadHtml(asyncUrl, {}, $container);
     }
 
-    function collectSkills() {
-        const list = [];
-        $container.find('.skill-tag-badge').each(function () {
-            const val = String($(this).data('skill') || '').trim();
-            if (val && !list.includes(val)) list.push(val);
-        });
-        return list;
-    }
-
-    function addSkillTag(raw) {
-        const val = String(raw || '').trim();
-        if (!val) return;
-        if (collectSkills().includes(val)) {
-            $container.find('#inputNewSkill').val('');
-            return;
-        }
-        const $badge = $('<span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2.5 py-1.5 fs-8 rounded-pill d-inline-flex align-items-center gap-1 skill-tag-badge"></span>')
-            .attr('data-skill', val)
-            .text(val + ' ')
-            .append('<i class="fa-solid fa-xmark cursor-pointer fs-9 btn-remove-skill"></i>');
-        $container.find('#skillTagsContainer').append($badge);
-        $container.find('#inputNewSkill').val('');
-    }
-
-    $container.on('click', '#btnAddSkill', function () {
-        addSkillTag($container.find('#inputNewSkill').val());
-    });
-
-    $container.on('keypress', '#inputNewSkill', function (e) {
-        if (e.which === 13) {
-            e.preventDefault();
-            addSkillTag($(this).val());
-        }
-    });
-
-    $container.on('click', '.btn-remove-skill', function () {
-        $(this).closest('.skill-tag-badge').remove();
-    });
-
-    $container.on('click', '#themeSelector button', function () {
-        $container.find('#themeSelector button').removeClass('active');
-        $(this).addClass('active');
-        $container.find('#inputThemeMode').val($(this).data('theme'));
-    });
-
     $container.on('click', '#btnTriggerAvatarUpload', function () {
         $container.find('#avatarFileInput').click();
     });
@@ -116,6 +71,7 @@ document.addEventListener('DOMContentLoaded', function () {
             success: function (res) {
                 if (res && res.data && res.data.avatar_url) {
                     $container.find('#userAvatarPreview').attr('src', res.data.avatar_url);
+                    $('.user-profile-menu img').attr('src', res.data.avatar_url);
                     $container.find('#btnRemoveAvatar').removeClass('d-none');
                 }
                 if (typeof window.showAppToast === 'function') {
@@ -144,16 +100,9 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!$container.find('#inputFullName').length) return;
         const payload = {
             name: $container.find('#inputFullName').val(),
-            username: $container.find('#inputUsername').val(),
-            email: $container.find('#inputEmail').val(),
             no_hp: $container.find('#inputPhone').prop('disabled') ? null : $container.find('#inputPhone').val(),
             alamat: $container.find('#inputAlamat').length ? $container.find('#inputAlamat').val() : null,
             bio: $container.find('#inputBio').val(),
-            skills: collectSkills(),
-            language: $container.find('#selectLanguage').val(),
-            timezone: $container.find('#selectTimezone').val(),
-            date_format: $container.find('#selectDateFormat').val(),
-            theme_mode: $container.find('#inputThemeMode').val() || 'light',
         };
 
         AppApi.put(updateUrl, payload).then(function () {

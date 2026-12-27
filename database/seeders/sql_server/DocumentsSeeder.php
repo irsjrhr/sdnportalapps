@@ -7,10 +7,10 @@ use Illuminate\Database\Seeder;
 
 class DocumentsSeeder extends Seeder
 {
-    protected string $connection = 'db_sdnprojectmanagement';
+    protected string $connection = 'sqlsrv_db_sdnportalapps';
 
     public function run(): void
     {
-        SqlServerScriptRunner::run('04_documentation_cms/db_sdnprojectmanagement_documents_seed.sql', $this->connection);
+        SqlServerScriptRunner::run('04_documentation_cms/db_sdnportalapps_documents_seed.sql', $this->connection);
     }
 }

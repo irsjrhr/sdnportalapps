@@ -10,7 +10,7 @@ class SqlServerScriptRunner
     /**
      * Execute a T-SQL script located under database/sql/sql_server/.
      */
-    public static function run(string $relativePath, string $connection = 'db_sdnprojectmanagement'): void
+    public static function run(string $relativePath, string $connection = 'sqlsrv_db_sdnportalapps'): void
     {
         $fullPath = database_path('sql/sql_server/' . ltrim($relativePath, '/\\'));
 

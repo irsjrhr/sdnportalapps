@@ -320,21 +320,29 @@
                                 'permission' => 'master.sla-tier.view',
                             ],
                             [
-                                'title' => 'Project RBAC',
+                                'title' => 'RBAC Workspace',
                                 'url' => '#',
                                 'icon' => 'fa-solid fa-diagram-project',
                                 'has_submenu' => true,
                                 'open' => in_array($currentPage, [
-                                    'master-project-role', 'project-role',
-                                    'master-project-module', 'project-module',
-                                    'master-project-permission', 'project-permission',
-                                    'master-project-active-authorization', 'project-active-authorization',
+                                    'master-project-role',
+                                    'project-role',
+                                    'master-project-module',
+                                    'project-module',
+                                    'master-project-permission',
+                                    'project-permission',
+                                    'master-project-active-authorization',
+                                    'project-active-authorization',
                                 ]),
                                 'active' => in_array($currentPage, [
-                                    'master-project-role', 'project-role',
-                                    'master-project-module', 'project-module',
-                                    'master-project-permission', 'project-permission',
-                                    'master-project-active-authorization', 'project-active-authorization',
+                                    'master-project-role',
+                                    'project-role',
+                                    'master-project-module',
+                                    'project-module',
+                                    'master-project-permission',
+                                    'project-permission',
+                                    'master-project-active-authorization',
+                                    'project-active-authorization',
                                 ]),
                                 'submenu' => [
                                     [
@@ -355,7 +363,10 @@
                                         'title' => 'Project Permission',
                                         'url' => route('master.project-permission'),
                                         'icon' => 'fa-solid fa-key',
-                                        'active' => in_array($currentPage, ['master-project-permission', 'project-permission']),
+                                        'active' => in_array($currentPage, [
+                                            'master-project-permission',
+                                            'project-permission',
+                                        ]),
                                         'permission' => 'master.project-permission.view',
                                     ],
                                     [
@@ -393,7 +404,7 @@
                     ],
 
                     [
-                        'section_title' => 'RBAC Management',
+                        'section_title' => 'RBAC Apps Management',
                         'add_button' => false,
                         'items' => [
                             [

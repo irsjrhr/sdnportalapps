@@ -7,10 +7,10 @@ use Illuminate\Database\Seeder;
 
 class MonitoringSeeder extends Seeder
 {
-    protected string $connection = 'db_sdnprojectmanagement';
+    protected string $connection = 'sqlsrv_db_sdnportalapps';
 
     public function run(): void
     {
-        SqlServerScriptRunner::run('07_monitoring/db_sdnprojectmanagement_monitoring_seed.sql', $this->connection);
+        SqlServerScriptRunner::run('07_monitoring/db_sdnportalapps_monitoring_seed.sql', $this->connection);
     }
 }

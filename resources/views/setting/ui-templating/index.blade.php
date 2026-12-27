@@ -98,6 +98,8 @@ document.addEventListener('DOMContentLoaded', function () {
             app_id: $('#tplTargetAppSelect').val() || 'global',
             template_name: $('#tplTemplateName').val() || '',
             secondary_sidebar_bg: $('#tplStateSb2Bg').val() || '#ffffff',
+            secondary_sidebar_font: $('#tplStateSb2Font').val() || 'Plus Jakarta Sans',
+            secondary_sidebar_font_color: $('#tplStateSb2FontColor').val() || 'auto',
         };
     }
 
@@ -105,16 +107,25 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!$('#tplStateSb2Bg').length) return;
         const state = collectState();
         const sb2Bg = state.secondary_sidebar_bg || '#ffffff';
+        const sb2Font = state.secondary_sidebar_font || 'Plus Jakarta Sans';
+        const sb2FontColor = (state.secondary_sidebar_font_color || 'auto').trim();
+        const hasCustomFontColor = /^#[0-9a-fA-F]{6}$/.test(sb2FontColor);
         const sb2Dark = isDarkHex(sb2Bg);
-        const textMain = sb2Dark ? '#f8fafc' : '#0f172a';
-        const textMuted = sb2Dark ? '#cbd5e1' : '#64748b';
+        const textMain = hasCustomFontColor ? sb2FontColor : (sb2Dark ? '#f8fafc' : '#0f172a');
+        const textMuted = hasCustomFontColor ? sb2FontColor : (sb2Dark ? '#cbd5e1' : '#64748b');
         const activeBg = sb2Dark ? 'rgba(255,255,255,0.16)' : 'rgba(15,23,42,0.08)';
         const borderCol = sb2Dark ? 'rgba(255,255,255,0.14)' : '#e2e8f0';
+        const fontCss = sb2Font === 'System Default'
+            ? 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif'
+            : `'${sb2Font}', 'Plus Jakarta Sans', system-ui, sans-serif`;
 
-        $('#uiTplPreviewSb2').css({ backgroundColor: sb2Bg, borderColor: borderCol });
+        $('#uiTplPreviewSb2').css({ backgroundColor: sb2Bg, borderColor: borderCol, fontFamily: fontCss });
         $('#uiTplPreviewSb2Head').css({ borderColor: borderCol });
-        $('#uiTplPreviewSb2Title, #uiTplPreviewSb2Active').css({ color: textMain });
-        $('#uiTplPreviewSb2Sub, #uiTplPreviewSb2Icon, #uiTplPreviewSb2Section, #uiTplPreviewSb2Item').css({ color: textMuted });
+        $('#uiTplPreviewSb2Title, #uiTplPreviewSb2Active').css({ color: textMain, opacity: 1 });
+        $('#uiTplPreviewSb2Sub, #uiTplPreviewSb2Icon, #uiTplPreviewSb2Section, #uiTplPreviewSb2Item').css({
+            color: textMuted,
+            opacity: hasCustomFontColor ? 0.72 : 1
+        });
         $('#uiTplPreviewSb2Active').css({ backgroundColor: activeBg });
 
         if (typeof window.applyUiTemplateConfig === 'function') {
@@ -150,6 +161,34 @@ document.addEventListener('DOMContentLoaded', function () {
         $('#tplStateSb2Bg').val(hex);
         $('#tplSb2HexLabel').text(hex);
         $('.tpl-sb2-btn').removeClass('border-primary fw-semibold');
+        renderPreview();
+    });
+
+    $container.on('click', '.tpl-sb2-font-btn', function () {
+        const fontName = $(this).data('sb2-font') || 'Plus Jakarta Sans';
+        $('#tplStateSb2Font').val(fontName);
+        $('.tpl-sb2-font-btn').removeClass('border-primary bg-primary-subtle bg-opacity-25 fw-semibold');
+        $(this).addClass('border-primary bg-primary-subtle bg-opacity-25 fw-semibold');
+        renderPreview();
+    });
+
+    $container.on('click', '.tpl-sb2-font-color-btn', function () {
+        const val = $(this).data('sb2-font-color') || 'auto';
+        $('#tplStateSb2FontColor').val(val);
+        $('#tplSb2FontHexLabel').text(val);
+        if (/^#[0-9a-fA-F]{6}$/.test(val)) {
+            $('#tplSb2FontCustomColor').val(val);
+        }
+        $('.tpl-sb2-font-color-btn').removeClass('border-primary fw-semibold');
+        $(this).addClass('border-primary fw-semibold');
+        renderPreview();
+    });
+
+    $container.on('input', '#tplSb2FontCustomColor', function () {
+        const hex = $(this).val();
+        $('#tplStateSb2FontColor').val(hex);
+        $('#tplSb2FontHexLabel').text(hex);
+        $('.tpl-sb2-font-color-btn').removeClass('border-primary fw-semibold');
         renderPreview();
     });
 

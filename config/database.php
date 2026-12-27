@@ -16,7 +16,7 @@ return [
     |
     */
 
-    'default' => env('DB_CONNECTION', 'pqsql-dbsdnprojectmanagement'),
+    'default' => env('DB_CONNECTION', 'pqsql_db_sdnportalapps'),
 
     /*
     |--------------------------------------------------------------------------
@@ -31,12 +31,12 @@ return [
 
     'connections' => [
 
-        'db_sdnprojectmanagement' => [
+        'sqlsrv_db_sdnportalapps' => [
             'driver' => 'sqlsrv',
             'url' => env('SQLSRV_DB_URL'),
             'host' => env('SQLSRV_DB_HOST', 'localhost'),
             'port' => env('SQLSRV_DB_PORT', '1433'),
-            'database' => env('SDNPROJECTMANAGEMENT_DB_DATABASE', 'db_sdnprojectmanagement'),
+            'database' => env('SDNPORTALAPPS_DB_DATABASE', 'db_sdnportalapps'),
             'username' => env('SQLSRV_DB_USERNAME', 'sa'),
             'password' => env('SQLSRV_DB_PASSWORD', ''),
             'charset' => env('SQLSRV_DB_CHARSET', 'utf8'),
@@ -46,12 +46,12 @@ return [
             'trust_server_certificate' => env('SQLSRV_DB_TRUST_SERVER_CERTIFICATE', 'true'),
         ],
 
-        'pqsql-dbsdnprojectmanagement' => [
+        'pqsql_db_sdnportalapps' => [
             'driver' => 'pgsql',
             'url' => env('PGSQL_DB_URL'),
             'host' => env('PGSQL_DB_HOST', '127.0.0.1'),
             'port' => env('PGSQL_DB_PORT', '5432'),
-            'database' => env('PGSQL_SDNPROJECTMANAGEMENT_DB_DATABASE', env('SDNPROJECTMANAGEMENT_DB_DATABASE', 'db_sdnprojectmanagement')),
+            'database' => env('PGSQL_SDNPORTALAPPS_DB_DATABASE', env('SDNPORTALAPPS_DB_DATABASE', 'db_sdnportalapps')),
             'username' => env('PGSQL_DB_USERNAME', 'postgres'),
             'password' => env('PGSQL_DB_PASSWORD', ''),
             'charset' => env('PGSQL_DB_CHARSET', 'utf8'),

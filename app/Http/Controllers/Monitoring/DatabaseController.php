@@ -161,7 +161,7 @@ class DatabaseController extends Controller
     {
         try {
             $validated = $request->validate([
-                'domain_id' => 'nullable|integer|exists:pqsql-dbsdnprojectmanagement.monitoring_domains,id',
+                'domain_id' => 'nullable|integer|exists:pqsql_db_sdnportalapps.monitoring_domains,id',
                 'schema_name' => 'required|string|max:80',
                 'table_name' => 'required|string|max:120',
                 'engine' => 'required|string|max:40',
@@ -186,7 +186,7 @@ class DatabaseController extends Controller
     {
         try {
             $validated = $request->validate([
-                'domain_id' => 'nullable|integer|exists:pqsql-dbsdnprojectmanagement.monitoring_domains,id',
+                'domain_id' => 'nullable|integer|exists:pqsql_db_sdnportalapps.monitoring_domains,id',
                 'schema_name' => 'required|string|max:80',
                 'table_name' => 'required|string|max:120',
                 'engine' => 'required|string|max:40',
@@ -226,9 +226,9 @@ class DatabaseController extends Controller
         try {
             $validated = $request->validate([
                 'database_name' => 'required|string|max:5000',
-                'database_server_id' => 'required|integer|exists:pqsql-dbsdnprojectmanagement.monitoring_database_servers,id',
+                'database_server_id' => 'required|integer|exists:pqsql_db_sdnportalapps.monitoring_database_servers,id',
                 'label' => 'nullable|string|max:150',
-                'domain_id' => 'nullable|integer|exists:pqsql-dbsdnprojectmanagement.monitoring_domains,id',
+                'domain_id' => 'nullable|integer|exists:pqsql_db_sdnportalapps.monitoring_domains,id',
                 'db_host' => 'nullable|string|max:150',
                 'db_port' => 'nullable|integer|min:1|max:65535',
                 'db_username' => 'nullable|string|max:120',
@@ -250,9 +250,9 @@ class DatabaseController extends Controller
         try {
             $validated = $request->validate([
                 'database_name' => 'required|string|max:128',
-                'database_server_id' => 'required|integer|exists:pqsql-dbsdnprojectmanagement.monitoring_database_servers,id',
+                'database_server_id' => 'required|integer|exists:pqsql_db_sdnportalapps.monitoring_database_servers,id',
                 'label' => 'nullable|string|max:150',
-                'domain_id' => 'nullable|integer|exists:pqsql-dbsdnprojectmanagement.monitoring_domains,id',
+                'domain_id' => 'nullable|integer|exists:pqsql_db_sdnportalapps.monitoring_domains,id',
                 'db_host' => 'nullable|string|max:150',
                 'db_port' => 'nullable|integer|min:1|max:65535',
                 'db_username' => 'nullable|string|max:120',
@@ -371,7 +371,7 @@ class DatabaseController extends Controller
     {
         try {
             $validated = $request->validate([
-                'database_source_id' => 'required|integer|exists:pqsql-dbsdnprojectmanagement.monitoring_database_sources,id',
+                'database_source_id' => 'required|integer|exists:pqsql_db_sdnportalapps.monitoring_database_sources,id',
                 'code' => 'required|string|max:50',
                 'name' => 'required|string|max:100',
                 'sp_name' => 'required|string|max:150',
@@ -393,7 +393,7 @@ class DatabaseController extends Controller
     {
         try {
             $validated = $request->validate([
-                'database_source_id' => 'required|integer|exists:pqsql-dbsdnprojectmanagement.monitoring_database_sources,id',
+                'database_source_id' => 'required|integer|exists:pqsql_db_sdnportalapps.monitoring_database_sources,id',
                 'code' => 'required|string|max:50',
                 'name' => 'required|string|max:100',
                 'sp_name' => 'required|string|max:150',

@@ -5,7 +5,7 @@ DECLARE
 BEGIN
 -- =============================================================================
 -- Seed / Dump Endpoints SDN-MIDDLEWARE-API ke public.monitoring_traffic_endpoints
--- Jalankan secara manual di SSMS pada database db_sdnprojectmanagement
+-- Jalankan secara manual di SSMS pada database db_sdnportalapps
 -- =============================================================================
 
 IF to_regclass('public.monitoring_traffic_endpoints') IS NULL THEN

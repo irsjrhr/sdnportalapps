@@ -1,4 +1,4 @@
-# Flowchart Sistem — SDN Project Management
+# Flowchart Sistem — SDN Portal Apps
 
 ## 1. Flowchart Autentikasi & Pemulihan Password
 
@@ -10,9 +10,9 @@ flowchart TD
     C -- Tidak --> E{"Email @sdn.id?"}
     E -- Ya --> F["Verifikasi LDAP Active Directory"]
     F -- Gagal --> G["Catat Rate Limiter & Error 401"]
-    F -- Sukses --> H["Cari User di db_sdnprojectmanagement.users"]
+    F -- Sukses --> H["Cari User di db_sdnportalapps.users"]
     H -- Tidak Ada --> G
-    E -- Tidak --> I["Auth::attempt email / username ke db_sdnprojectmanagement.users"]
+    E -- Tidak --> I["Auth::attempt email / username ke db_sdnportalapps.users"]
     I -- Gagal --> G
     I -- Sukses --> J["Regenerate Session & Clear Rate Limiter"]
     H -- Ada --> J
@@ -27,7 +27,7 @@ flowchart TD
     Q -- Tidak --> R["Hit Rate Limiter & Error 422"]
     Q -- Ya --> S["Set Session password_reset_verified"]
     S --> T["Input Password Baru (/reset-password)"]
-    T --> U["Update Hash Password di db_sdnprojectmanagement.users & Redirect Login"]
+    T --> U["Update Hash Password di db_sdnportalapps.users & Redirect Login"]
 ```
 
 ## 2. Flowchart Siklus Proyek, Kanban Task & SLA

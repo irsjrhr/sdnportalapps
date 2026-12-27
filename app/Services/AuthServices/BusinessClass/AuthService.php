@@ -57,7 +57,7 @@ class AuthService extends BaseBusinessService
                 return $this->failWithRateLimit($throttleKey, $e->getMessage());
             }
 
-            // Cari akun user pada tabel users di db_sdnprojectmanagement
+            // Cari akun user pada tabel users di db_sdnportalapps
             $user = User::where('email', $login)->first();
 
             if (! $user) {
@@ -76,7 +76,7 @@ class AuthService extends BaseBusinessService
             ]);
         }
 
-        // Selain @sdn.id -> autentikasi lokal ke db_sdnprojectmanagement (email lalu username)
+        // Selain @sdn.id -> autentikasi lokal ke db_sdnportalapps (email lalu username)
         if (
             Auth::attempt(['email' => $login, 'password' => $password], $remember) ||
             Auth::attempt(['username' => $login, 'password' => $password], $remember)
@@ -126,7 +126,7 @@ class AuthService extends BaseBusinessService
     private function recordLoginLog(?int $userId, string $identifier, string $provider, string $event, string $status, string $ip, string $message): void
     {
         try {
-            if (! Schema::connection('pqsql-dbsdnprojectmanagement')->hasTable('log_logins')) {
+            if (! Schema::connection('pqsql_db_sdnportalapps')->hasTable('log_logins')) {
                 return;
             }
 

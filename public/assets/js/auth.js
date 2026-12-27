@@ -1,6 +1,6 @@
 /**
  * ==============================================================================
- * SYNCBOARD - UNIFIED AUTHENTICATION & MULTI-SCREEN CONTROLLER
+ * SDN PORTAL APPS - UNIFIED AUTHENTICATION & MULTI-SCREEN CONTROLLER
  * Location: /assets/js/auth.js
  * ==============================================================================
  */
@@ -107,10 +107,10 @@ $(document).ready(function () {
                 remember: remember
             },
             success: function (res) {
-                const targetUrl = (res && res.redirect) ? res.redirect : ($('#loginRedirectTarget').val() || '/workspace/kanban-project');
+                const targetUrl = (res && res.redirect) ? res.redirect : ($('#loginRedirectTarget').val() || '/entry');
                 triggerCurtainTransition(
                     '<i class="fa-solid fa-circle-check text-success me-2"></i> LOGIN BERHASIL',
-                    'Membuka Dashboard Workspace & Live Telemetry...',
+                    'Membuka SDN Portal Apps & Entry Hub...',
                     targetUrl
                 );
             },

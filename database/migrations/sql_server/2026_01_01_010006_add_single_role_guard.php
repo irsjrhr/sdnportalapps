@@ -5,15 +5,15 @@ use Illuminate\Database\Migrations\Migration;
 
 return new class extends Migration
 {
-    protected $connection = 'db_sdnprojectmanagement';
+    protected $connection = 'sqlsrv_db_sdnportalapps';
 
     public function up(): void
     {
-        SqlServerScriptRunner::run('01_core_rbac_logging/db_sdnprojectmanagement_single_role_guard.sql', $this->connection);
+        SqlServerScriptRunner::run('01_core_rbac_logging/db_sdnportalapps_single_role_guard.sql', $this->connection);
     }
 
     public function down(): void
     {
-        // Forward-only SQL Server DDL script: 01_core_rbac_logging/db_sdnprojectmanagement_single_role_guard.sql
+        // Forward-only SQL Server DDL script: 01_core_rbac_logging/db_sdnportalapps_single_role_guard.sql
     }
 };

@@ -7,10 +7,10 @@ use Illuminate\Database\Seeder;
 
 class SlaSeeder extends Seeder
 {
-    protected string $connection = 'db_sdnprojectmanagement';
+    protected string $connection = 'sqlsrv_db_sdnportalapps';
 
     public function run(): void
     {
-        SqlServerScriptRunner::run('06_master_sla/db_sdnprojectmanagement_sla_seed.sql', $this->connection);
+        SqlServerScriptRunner::run('06_master_sla/db_sdnportalapps_sla_seed.sql', $this->connection);
     }
 }

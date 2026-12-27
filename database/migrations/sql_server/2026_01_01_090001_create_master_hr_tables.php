@@ -6,11 +6,11 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    protected $connection = 'db_sdnprojectmanagement';
+    protected $connection = 'sqlsrv_db_sdnportalapps';
 
     public function up(): void
     {
-        SqlServerScriptRunner::run('09_master_hr/db_sdnprojectmanagement_master_hr_ddl.sql', $this->connection);
+        SqlServerScriptRunner::run('09_master_hr/db_sdnportalapps_master_hr_ddl.sql', $this->connection);
     }
 
     public function down(): void

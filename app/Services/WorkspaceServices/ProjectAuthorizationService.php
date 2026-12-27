@@ -58,16 +58,16 @@ class ProjectAuthorizationService
     protected static array $rolePermissionsCache = [];
 
     /**
-     * Memeriksa keberadaan tabel di koneksi db_sdnprojectmanagement (aman untuk SQL Server dbo schema).
+     * Memeriksa keberadaan tabel di koneksi db_sdnportalapps (aman untuk SQL Server dbo schema).
      */
     public static function hasProjectTable(string $table): bool
     {
         try {
-            if (Schema::connection('pqsql-dbsdnprojectmanagement')->hasTable($table)) {
+            if (Schema::connection('pqsql_db_sdnportalapps')->hasTable($table)) {
                 return true;
             }
 
-            $row = DB::connection('pqsql-dbsdnprojectmanagement')
+            $row = DB::connection('pqsql_db_sdnportalapps')
                 ->selectOne("SELECT OBJECT_ID(?, N'U') AS obj_id", ['dbo.' . ltrim($table, 'dbo.')]);
 
             return $row !== null && ! empty($row->obj_id);
@@ -77,7 +77,7 @@ class ProjectAuthorizationService
     }
 
     /**
-     * Memeriksa apakah tabel autorisasi per-project sudah tersedia di db_sdnprojectmanagement.
+     * Memeriksa apakah tabel autorisasi per-project sudah tersedia di db_sdnportalapps.
      */
     public static function hasProjectAuthTables(): bool
     {
@@ -90,7 +90,7 @@ class ProjectAuthorizationService
     }
 
     /**
-     * Memeriksa apakah tabel pivot workspace_project_model_has_role sudah tersedia di db_sdnprojectmanagement.
+     * Memeriksa apakah tabel pivot workspace_project_model_has_role sudah tersedia di db_sdnportalapps.
      */
     public static function hasModelHasRoleTable(): bool
     {

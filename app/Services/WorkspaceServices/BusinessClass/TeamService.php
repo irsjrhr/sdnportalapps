@@ -24,7 +24,7 @@ class TeamService extends BaseBusinessService
      */
     public function get_filters(): array
     {
-        $projectRoles = Schema::connection('pqsql-dbsdnprojectmanagement')->hasTable('workspace_project_roles')
+        $projectRoles = Schema::connection('pqsql_db_sdnportalapps')->hasTable('workspace_project_roles')
             ? WorkspaceProjectRole::where('is_active', true)->orderBy('name')->get(['id', 'code', 'name', 'badge_class'])
             : collect([
                 (object) ['name' => 'Project Lead'],
@@ -286,7 +286,7 @@ class TeamService extends BaseBusinessService
             ->orderBy('name')
             ->get();
 
-        $schema = Schema::connection('pqsql-dbsdnprojectmanagement');
+        $schema = Schema::connection('pqsql_db_sdnportalapps');
         $useModuleRelation = $schema->hasTable('workspace_project_module')
             && $schema->hasColumn('workspace_project_permissions', 'project_module_id');
 

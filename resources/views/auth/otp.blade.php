@@ -1,14 +1,16 @@
 @php
-    $appName = config('app.name', 'SDN - Project Management');
+    $appName = config('app.name', 'SDN Portal Apps');
     $pageTitle = $appName . ' | Verifikasi OTP';
 @endphp
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="application-name" content="{{ $appName }}">
+    <meta name="theme-color" content="#0f172a">
     <link rel="icon" type="image/png" href="{{ asset('assets/img/sdnicon.png') }}">
     <link rel="apple-touch-icon" href="{{ asset('assets/img/sdnicon.png') }}">
     <title>{{ $pageTitle }}</title>
@@ -16,7 +18,9 @@
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
 
     <!-- Bootstrap 5 CSS & FontAwesome -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -55,7 +59,8 @@
                 <div class="auth-form-container">
 
                     <!-- Back Navigation Link -->
-                    <a href="{{ route('login') }}" class="text-decoration-none text-muted fs-8 fw-bold mb-4 d-inline-flex align-items-center gap-2 hover-primary transition-all">
+                    <a href="{{ route('login') }}"
+                        class="text-decoration-none text-muted fs-8 fw-bold mb-4 d-inline-flex align-items-center gap-2 hover-primary transition-all">
                         <i class="fa-solid fa-arrow-left fs-9"></i> Kembali ke Halaman Login
                     </a>
 
@@ -69,8 +74,10 @@
                             Masukkan 6-digit kode verifikasi yang telah dikirimkan ke email Anda:
                         </p>
                         <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
-                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle fs-8 px-2.5 py-1.5 rounded-pill">
-                                <i class="fa-solid fa-envelope me-1"></i> <span id="targetOtpEmail">{{ $email }}</span>
+                            <span
+                                class="badge bg-primary-subtle text-primary border border-primary-subtle fs-8 px-2.5 py-1.5 rounded-pill">
+                                <i class="fa-solid fa-envelope me-1"></i> <span
+                                    id="targetOtpEmail">{{ $email }}</span>
                             </span>
                         </div>
                     </div>
@@ -92,30 +99,42 @@
 
                         <!-- 6-Box Individual OTP Inputs -->
                         <div class="mb-4">
-                            <label class="form-label fs-7 fw-bold text-dark mb-2 text-center d-block">6-Digit One-Time Password</label>
+                            <label class="form-label fs-7 fw-bold text-dark mb-2 text-center d-block">6-Digit One-Time
+                                Password</label>
                             <div class="otp-inputs-wrapper" id="otpInputGroup">
-                                <input type="text" class="otp-box" maxlength="1" data-index="0" autofocus pattern="[0-9]*" inputmode="numeric" required autocomplete="off">
-                                <input type="text" class="otp-box" maxlength="1" data-index="1" pattern="[0-9]*" inputmode="numeric" required autocomplete="off">
-                                <input type="text" class="otp-box" maxlength="1" data-index="2" pattern="[0-9]*" inputmode="numeric" required autocomplete="off">
-                                <input type="text" class="otp-box" maxlength="1" data-index="3" pattern="[0-9]*" inputmode="numeric" required autocomplete="off">
-                                <input type="text" class="otp-box" maxlength="1" data-index="4" pattern="[0-9]*" inputmode="numeric" required autocomplete="off">
-                                <input type="text" class="otp-box" maxlength="1" data-index="5" pattern="[0-9]*" inputmode="numeric" required autocomplete="off">
+                                <input type="text" class="otp-box" maxlength="1" data-index="0" autofocus
+                                    pattern="[0-9]*" inputmode="numeric" required autocomplete="off">
+                                <input type="text" class="otp-box" maxlength="1" data-index="1" pattern="[0-9]*"
+                                    inputmode="numeric" required autocomplete="off">
+                                <input type="text" class="otp-box" maxlength="1" data-index="2" pattern="[0-9]*"
+                                    inputmode="numeric" required autocomplete="off">
+                                <input type="text" class="otp-box" maxlength="1" data-index="3" pattern="[0-9]*"
+                                    inputmode="numeric" required autocomplete="off">
+                                <input type="text" class="otp-box" maxlength="1" data-index="4"
+                                    pattern="[0-9]*" inputmode="numeric" required autocomplete="off">
+                                <input type="text" class="otp-box" maxlength="1" data-index="5"
+                                    pattern="[0-9]*" inputmode="numeric" required autocomplete="off">
                             </div>
                         </div>
 
                         <!-- Resend OTP Timer Controls -->
                         <div class="text-center mb-4">
                             <div id="resendOtpCountdownText" class="fs-8 text-muted">
-                                Tidak menerima kode? Kirim ulang dalam <span class="fw-bold text-primary font-monospace" id="otpCountdownTimer">01:30</span>
+                                Tidak menerima kode? Kirim ulang dalam <span
+                                    class="fw-bold text-primary font-monospace" id="otpCountdownTimer">01:30</span>
                             </div>
-                            <button type="button" class="btn btn-link text-primary text-decoration-none fs-8 fw-bold p-0 d-none" id="btnResendOtp">
+                            <button type="button"
+                                class="btn btn-link text-primary text-decoration-none fs-8 fw-bold p-0 d-none"
+                                id="btnResendOtp">
                                 <i class="fa-solid fa-rotate-right me-1"></i> Kirim Ulang Kode OTP Sekarang
                             </button>
                             <div id="resendToastMsg" class="fs-8 text-success mt-1" style="display: none;"></div>
                         </div>
 
                         <!-- Submit Verification Button -->
-                        <button type="submit" class="btn btn-primary w-100 py-2.5 rounded-3 fw-bold fs-7 shadow-sm d-flex align-items-center justify-content-center gap-2" id="btnSubmitOtp">
+                        <button type="submit"
+                            class="btn btn-primary w-100 py-2.5 rounded-3 fw-bold fs-7 shadow-sm d-flex align-items-center justify-content-center gap-2"
+                            id="btnSubmitOtp">
                             <span>Verifikasi &amp; Lanjutkan</span>
                             <i class="fa-solid fa-circle-check fs-8"></i>
                         </button>
@@ -123,7 +142,8 @@
 
                     <!-- Footer Help -->
                     <div class="text-center text-muted fs-8 mt-4 pt-3 border-top">
-                        <span>Bukan email Anda? <a href="{{ route('password.request') }}" class="text-primary text-decoration-none fw-semibold">Ganti Email</a></span>
+                        <span>Bukan email Anda? <a href="{{ route('password.request') }}"
+                                class="text-primary text-decoration-none fw-semibold">Ganti Email</a></span>
                     </div>
 
                 </div>
@@ -140,10 +160,12 @@
                     <!-- Top Bar Badges -->
                     <div class="d-flex align-items-center justify-content-between mb-4">
                         <div class="d-flex align-items-center gap-2">
-                            <span class="badge bg-white bg-opacity-10 text-white border border-white border-opacity-10 px-2.5 py-1.5 rounded-pill fs-8">
+                            <span
+                                class="badge bg-white bg-opacity-10 text-white border border-white border-opacity-10 px-2.5 py-1.5 rounded-pill fs-8">
                                 <i class="fa-solid fa-fingerprint text-success me-1"></i> 2FA / MFA Guard
                             </span>
-                            <span class="badge bg-primary bg-opacity-20 text-primary border border-primary border-opacity-20 px-2.5 py-1.5 rounded-pill fs-8">
+                            <span
+                                class="badge bg-primary bg-opacity-20 text-primary border border-primary border-opacity-20 px-2.5 py-1.5 rounded-pill fs-8">
                                 <span class="dot dot-progress me-1"></span> Session Protected
                             </span>
                         </div>
@@ -166,35 +188,42 @@
                                 <span class="badge bg-success-subtle text-success fs-8">Active Enforced</span>
                             </div>
 
-                            <div class="p-3 rounded-3 bg-black bg-opacity-40 border border-white border-opacity-10 mb-3 font-monospace">
-                                <div class="d-flex align-items-center justify-content-between py-1.5 border-bottom border-white border-opacity-10 text-white fs-8">
+                            <div
+                                class="p-3 rounded-3 bg-black bg-opacity-40 border border-white border-opacity-10 mb-3 font-monospace">
+                                <div
+                                    class="d-flex align-items-center justify-content-between py-1.5 border-bottom border-white border-opacity-10 text-white fs-8">
                                     <span class="text-white-50">CHALLENGE:</span>
                                     <span class="text-info fw-bold">6-Digit Hash Token</span>
                                 </div>
-                                <div class="d-flex align-items-center justify-content-between py-1.5 border-bottom border-white border-opacity-10 text-white fs-8">
+                                <div
+                                    class="d-flex align-items-center justify-content-between py-1.5 border-bottom border-white border-opacity-10 text-white fs-8">
                                     <span class="text-white-50">EXPIRATION:</span>
                                     <span class="text-warning fw-bold">10 Minutes Window</span>
                                 </div>
                                 <div class="d-flex align-items-center justify-content-between pt-1.5 text-white fs-8">
                                     <span class="text-white-50">PROTECTION:</span>
-                                    <span class="text-success fw-bold"><i class="fa-solid fa-lock me-1"></i> Anti-Brute-Force Enabled</span>
+                                    <span class="text-success fw-bold"><i class="fa-solid fa-lock me-1"></i>
+                                        Anti-Brute-Force Enabled</span>
                                 </div>
                             </div>
 
                             <div class="d-flex align-items-center justify-content-between text-white fs-8">
-                                <span><i class="fa-solid fa-circle-check text-success me-1"></i> Real-time Device Binding</span>
+                                <span><i class="fa-solid fa-circle-check text-success me-1"></i> Real-time Device
+                                    Binding</span>
                                 <span><i class="fa-solid fa-shield-virus text-info me-1"></i> Zero Leakage</span>
                             </div>
                         </div>
 
                         <h4 class="text-white fw-extrabold mb-2">Keamanan Sesi Dua Arah</h4>
                         <p class="text-white-50 fs-7 mb-0">
-                            Setiap sesi kerja SDN Syncboard dilindungi oleh protokol verifikasi multi-faktor untuk mencegah akses tidak sah pada portofolio dan telemetri domain server.
+                            Setiap sesi kerja SDN Portal Apps dilindungi oleh protokol verifikasi multi-faktor untuk
+                            mencegah akses tidak sah pada seluruh modul Workspace, Master HR, Warehouse, dan Monitoring.
                         </p>
                     </div>
 
                     <!-- Bottom Enterprise Security SLA Footer -->
-                    <div class="pt-3 border-top border-white border-opacity-10 d-flex align-items-center justify-content-between text-white-50 fs-8">
+                    <div
+                        class="pt-3 border-top border-white border-opacity-10 d-flex align-items-center justify-content-between text-white-50 fs-8">
                         <div class="d-flex align-items-center gap-2">
                             <i class="fa-solid fa-shield-check text-success"></i>
                             <span>SOC2 Type II &bull; ISO/IEC 27001 Certified</span>

@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class SettingsUiTemplate extends Model
 {
-    protected $connection = 'pqsql-dbsdnprojectmanagement';
+    protected $connection = 'pqsql_db_sdnportalapps';
 
     protected $table = 'settings_ui_templates';
 
@@ -16,6 +16,8 @@ class SettingsUiTemplate extends Model
         'app_id',
         'template_name',
         'secondary_sidebar_bg',
+        'secondary_sidebar_font',
+        'secondary_sidebar_font_color',
         'is_active',
     ];
 
