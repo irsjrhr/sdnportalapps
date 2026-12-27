@@ -1,10 +1,10 @@
 @extends('layouts.app', [
-    'currentModule' => 'barcode-warehouse',
+    'currentModule' => 'cardstock',
     'currentPage' => 'scans',
     'pageTitleClean' => 'Manage Data Scan',
 ])
 
-@section('title', 'Manage Data Scan — Barcode Warehouse')
+@section('title', 'Manage Data Scan — Cardstock')
 
 @push('styles')
 <link rel="stylesheet" href="{{ asset('assets/css/warehouse.css') }}">

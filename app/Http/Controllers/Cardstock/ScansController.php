@@ -1,24 +1,24 @@
 <?php
 
-namespace App\Http\Controllers\BarcodeWarehouse;
+namespace App\Http\Controllers\Cardstock;
 
 use App\Http\Controllers\Controller;
 use Illuminate\View\View;
 
-class ScannerController extends Controller
+class ScansController extends Controller
 {
     // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     // SECTION: VIEW / CLIENT FE (Rendering Shell & UI Statis)
     // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
     /**
-     * Menampilkan halaman Terminal Scanner (IN / OUT) Barcode Warehouse.
+     * Menampilkan halaman Manage Data Scan Cardstock.
      *
-     * @route GET /barcode-warehouse/scanner (barcode-warehouse.scanner)
+     * @route GET /cardstock/scans (cardstock.scans)
      */
     public function index(): View
     {
-        return view('barcode-warehouse.scanner');
+        return view('cardstock.scans');
     }
 
     // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++

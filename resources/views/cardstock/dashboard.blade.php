@@ -1,10 +1,10 @@
 @extends('layouts.app', [
-    'currentModule' => 'barcode-warehouse',
+    'currentModule' => 'cardstock',
     'currentPage' => 'dashboard',
     'pageTitleClean' => 'Dashboard Inventory',
 ])
 
-@section('title', 'Dashboard Inventory — Barcode Warehouse')
+@section('title', 'Dashboard Inventory — Cardstock')
 
 @push('styles')
 <link rel="stylesheet" href="{{ asset('assets/css/warehouse.css') }}">
@@ -58,10 +58,10 @@
     </div>
 
     <div class="d-flex align-items-center gap-2">
-        <a href="{{ route('barcode-warehouse.scanner', ['mode' => 'in']) }}" class="btn btn-success px-3 py-2 fw-semibold rounded-3 d-flex align-items-center gap-2 shadow-xs">
+        <a href="{{ route('cardstock.scanner', ['mode' => 'in']) }}" class="btn btn-success px-3 py-2 fw-semibold rounded-3 d-flex align-items-center gap-2 shadow-xs">
             <i class="fa-solid fa-barcode"></i> Mulai Scan IN
         </a>
-        <a href="{{ route('barcode-warehouse.scans') }}" class="btn btn-primary px-3 py-2 fw-semibold rounded-3 d-flex align-items-center gap-2 shadow-xs">
+        <a href="{{ route('cardstock.scans') }}" class="btn btn-primary px-3 py-2 fw-semibold rounded-3 d-flex align-items-center gap-2 shadow-xs">
             <i class="fa-solid fa-list-check"></i> Manage Data Scan
         </a>
     </div>
@@ -203,7 +203,7 @@
                         <h6 class="fw-bold text-dark mb-0"><i class="fa-solid fa-layer-group text-primary me-2"></i> Ringkasan Scan IN & OUT (Grouped Per SKU)</h6>
                         <span class="fs-9 text-muted">1 SKU dapat memiliki beberapa barcode berbeda dari aktivitas scan gudang</span>
                     </div>
-                    <a href="{{ route('barcode-warehouse.scans') }}" class="fs-8 fw-semibold text-decoration-none">Kelola Semua &raquo;</a>
+                    <a href="{{ route('cardstock.scans') }}" class="fs-8 fw-semibold text-decoration-none">Kelola Semua &raquo;</a>
                 </div>
 
                 <div class="p-3 d-flex flex-column gap-3 bg-main">

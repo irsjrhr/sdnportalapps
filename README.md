@@ -1,6 +1,6 @@
 # SDN Portal Apps (`sdnportalapps`)
 
-**SDN Portal Apps** adalah platform portal enterprise terpadu berbasis **Laravel 12** (`PHP ^8.2`) yang menyatukan ekosistem aplikasi internal SDN — mulai dari **Workspace Project & Documentation CMS**, **Master Enterprise (RBAC & HR)**, **Barcode Warehouse**, hingga **Infrastructure Monitoring & System Audit Logs** — dalam satu portal autentikasi tunggal dengan dukungan **dual-engine database** (**PostgreSQL** & **SQL Server**) pada database **`db_sdnportalapps`**.
+**SDN Portal Apps** adalah platform portal enterprise terpadu berbasis **Laravel 12** (`PHP ^8.2`) yang menyatukan ekosistem aplikasi internal SDN — mulai dari **Workspace Project & Documentation CMS**, **Master Enterprise (RBAC & HR)**, **Cardstock**, hingga **Infrastructure Monitoring & System Audit Logs** — dalam satu portal autentikasi tunggal dengan dukungan **dual-engine database** (**PostgreSQL** & **SQL Server**) pada database **`db_sdnportalapps`**.
 
 ---
 
@@ -11,7 +11,7 @@
 | **Entry Hub** | `/entry` | Pintu masuk utama setelah login (bebas autorisasi modul, hanya `auth`). Menampilkan kartu aplikasi & *quick-links* yang difilter otomatis sesuai hak akses user. |
 | **Workspace** | `/workspace/*` | Manajemen portofolio proyek & sprint: **Kanban Project** (5 tab async), **Kanban Task** (11 section tab: Board, List, Portofolio Dashboard, Sprint Analytics, Timeline, Documentation, Teams, Whiteboard, Setting, GitHub Stream, Overview), **Calendar & Timeline** (Gantt & Unified Scheduler), **Teams**, **Master SLA Tier**, **Whiteboard**, **Messages**, dan **Documentation Suite & Unified CMS Studio** (`BRD`, `FSD`, `PRD`, `ERD`, `Blueprints`, `Tracking Version`, `Document Templates`, `Comments`). |
 | **Master Enterprise** | `/master/*` | Pusat tata kelola **Global RBAC** (`App → Module → Permission`, `Role`, `Users`, `Active Authorization Matrix`), **Master Workspace** (`SLA Tier` & dropdown **Project RBAC**: `Project Role`, `Project Module`, `Project Permission`, `Project Auth Matrix`), **Master HR & Organisasi** (`Cabang` + Geo Map Leaflet, `Departemen`, `Jabatan`, `Karyawan` dengan aturan `1 User = 1 Karyawan` & `Multi-Cabang`), serta **Master Barcode** (`Items`, `Categories`). |
-| **Barcode Warehouse** | `/barcode-warehouse/*` | Terminal operasional gudang: **Quantum Barcode & Camera Scanner (IN/OUT)**, **Dashboard Inventory**, **Manage Data Scan**, dan **Log Mutasi Stok**, terhubung dengan master items/categories & RBAC `barcode-warehouse.*`. |
+| **Cardstock** | `/cardstock/*` | Terminal operasional gudang: **Quantum Barcode & Camera Scanner (IN/OUT)**, **Dashboard Inventory**, **Manage Data Scan**, dan **Log Mutasi Stok**, terhubung dengan master items/categories & RBAC `cardstock.*`. |
 | **Monitoring & Logs** | `/monitoring/*` | Pemantauan infrastruktur produksi terisolasi (tanpa FK ke Workspace): **Dashboard**, **Servers**, **API Traffic Tester** (Key-Value headers/payload + snapshot), **Database Explorer** (`Konfig Koneksi`, `Konfig Database`, `Konfig SP`, `SP Collector` multi-database + export `.xlsx` native), **Domains & SSL Scanner** (Live Ping & Cascade Delete), serta **System Audit Logs** (`Log Model`, `Log Services`, `Log Login` + grafik Chart.js). |
 | **Setting** | `/setting/*` | Pengaturan akun & tampilan dinamis: **Account Information** (`username` & `email` read-only, upload avatar ke disk `uploadapp` via `/media/avatar`), **Account Security** (ubah password & riwayat login dari `log_logins`), serta **UI View Templating** (warna latar, font, & warna font Secondary Sidebar per `App`). |
 
@@ -74,7 +74,7 @@ sdnportalapps/
 ├── app/
 │   ├── Console/Commands/PipelineServices/  # CLI generator & runner 3-Tier Pipeline
 │   ├── Exports/Monitoring/    # Export native XLSX (MonitoringDatabaseXlsxExport)
-│   ├── Http/Controllers/      # Controller modular per App (Auth, BarcodeWarehouse, Entry, Master, Monitoring, Setting, Workspace)
+│   ├── Http/Controllers/      # Controller modular per App (Auth, Cardstock, Entry, Master, Monitoring, Setting, Workspace)
 │   ├── Models/                # Model dikelompokkan per domain (Logging, Master, Monitoring, Setting, Workspace)
 │   ├── Observers/             # Mandatory Observer per domain + BaseAuditObserver
 │   ├── Services/              # Core Pipeline + {Auth,Master,Monitoring,Setting,Workspace}Services

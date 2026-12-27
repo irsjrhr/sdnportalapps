@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\BarcodeWarehouse;
+namespace App\Http\Controllers\Cardstock;
 
 use App\Http\Controllers\Controller;
 use Illuminate\View\View;
@@ -12,13 +12,13 @@ class CategoriesController extends Controller
     // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
     /**
-     * Menampilkan halaman Master Kategori Barang Warehouse.
+     * Menampilkan halaman Master Kategori Barang Cardstock.
      *
-     * @route GET /barcode-warehouse/categories (barcode-warehouse.categories)
+     * @route GET /cardstock/categories (cardstock.categories)
      */
     public function index(): View
     {
-        return view('barcode-warehouse.categories');
+        return view('cardstock.categories');
     }
 
     // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++

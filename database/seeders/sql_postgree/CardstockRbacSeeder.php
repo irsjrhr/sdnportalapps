@@ -5,12 +5,12 @@ namespace Database\Seeders\sql_postgree;
 use App\Support\Database\PostgresScriptRunner;
 use Illuminate\Database\Seeder;
 
-class BarcodeWarehouseRbacSeeder extends Seeder
+class CardstockRbacSeeder extends Seeder
 {
     protected string $connection = 'pqsql_db_sdnportalapps';
 
     public function run(): void
     {
-        PostgresScriptRunner::run('01_core_rbac_logging/db_sdnportalapps_barcode_warehouse_rbac_seed.sql', $this->connection);
+        PostgresScriptRunner::run('01_core_rbac_logging/db_sdnportalapps_cardstock_rbac_seed.sql', $this->connection);
     }
 }

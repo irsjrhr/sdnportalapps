@@ -1,24 +1,24 @@
 <?php
 
-namespace App\Http\Controllers\BarcodeWarehouse;
+namespace App\Http\Controllers\Cardstock;
 
 use App\Http\Controllers\Controller;
 use Illuminate\View\View;
 
-class ItemsController extends Controller
+class DashboardController extends Controller
 {
     // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     // SECTION: VIEW / CLIENT FE (Rendering Shell & UI Statis)
     // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
     /**
-     * Menampilkan halaman Master Barang & Barcode Warehouse.
+     * Menampilkan halaman Dashboard Inventory Cardstock.
      *
-     * @route GET /barcode-warehouse/items (barcode-warehouse.items)
+     * @route GET /cardstock/dashboard (cardstock.dashboard)
      */
     public function index(): View
     {
-        return view('barcode-warehouse.items');
+        return view('cardstock.dashboard');
     }
 
     // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++

@@ -1,10 +1,10 @@
 @extends('layouts.app', [
-    'currentModule' => 'barcode-warehouse',
+    'currentModule' => 'cardstock',
     'currentPage' => 'mutations',
     'pageTitleClean' => 'Log Mutasi Stok',
 ])
 
-@section('title', 'Log Mutasi Stok Barang — Barcode Warehouse')
+@section('title', 'Log Mutasi Stok Barang — Cardstock')
 
 @push('styles')
 <link rel="stylesheet" href="{{ asset('assets/css/warehouse.css') }}">

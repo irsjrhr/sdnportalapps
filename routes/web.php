@@ -1,11 +1,11 @@
 <?php
 
-use App\Http\Controllers\BarcodeWarehouse\CategoriesController as BarcodeWarehouseCategoriesController;
-use App\Http\Controllers\BarcodeWarehouse\DashboardController as BarcodeWarehouseDashboardController;
-use App\Http\Controllers\BarcodeWarehouse\ItemsController as BarcodeWarehouseItemsController;
-use App\Http\Controllers\BarcodeWarehouse\MutationsController as BarcodeWarehouseMutationsController;
-use App\Http\Controllers\BarcodeWarehouse\ScannerController as BarcodeWarehouseScannerController;
-use App\Http\Controllers\BarcodeWarehouse\ScansController as BarcodeWarehouseScansController;
+use App\Http\Controllers\Cardstock\CategoriesController as CardstockCategoriesController;
+use App\Http\Controllers\Cardstock\DashboardController as CardstockDashboardController;
+use App\Http\Controllers\Cardstock\ItemsController as CardstockItemsController;
+use App\Http\Controllers\Cardstock\MutationsController as CardstockMutationsController;
+use App\Http\Controllers\Cardstock\ScannerController as CardstockScannerController;
+use App\Http\Controllers\Cardstock\ScansController as CardstockScansController;
 use App\Http\Controllers\Master\ActiveAuthorizationController;
 use App\Http\Controllers\Master\AppController;
 use App\Http\Controllers\Master\CabangController;
@@ -741,26 +741,26 @@ Route::middleware('auth')->group(function () {
     Route::put('/master/api-data/karyawan/{nik}/cabang', [KaryawanController::class, 'syncCabang'])->name('master.karyawan.sync-cabang');
     //++++++ END OF MASTER - HR & ORGANISASI (API-DATA)
 
-    // ++++++ BARCODE WAREHOUSE (UI STATIS)
-    Route::get('/barcode-warehouse/scanner', [BarcodeWarehouseScannerController::class, 'index'])
-        ->can('barcode-warehouse.scanner.view')
-        ->name('barcode-warehouse.scanner');
-    Route::get('/barcode-warehouse/dashboard', [BarcodeWarehouseDashboardController::class, 'index'])
-        ->can('barcode-warehouse.dashboard.view')
-        ->name('barcode-warehouse.dashboard');
-    Route::get('/barcode-warehouse/scans', [BarcodeWarehouseScansController::class, 'index'])
-        ->can('barcode-warehouse.scans.view')
-        ->name('barcode-warehouse.scans');
-    Route::get('/barcode-warehouse/mutations', [BarcodeWarehouseMutationsController::class, 'index'])
-        ->can('barcode-warehouse.mutations.view')
-        ->name('barcode-warehouse.mutations');
-    Route::get('/barcode-warehouse/items', [BarcodeWarehouseItemsController::class, 'index'])
-        ->can('master.barcode-items.view')
-        ->name('barcode-warehouse.items');
-    Route::get('/barcode-warehouse/categories', [BarcodeWarehouseCategoriesController::class, 'index'])
-        ->can('master.barcode-categories.view')
-        ->name('barcode-warehouse.categories');
-    //++++++ END OF BARCODE WAREHOUSE (UI STATIS)
+    // ++++++ CARDSTOCK (UI STATIS)
+    Route::get('/cardstock/scanner', [CardstockScannerController::class, 'index'])
+        ->can('cardstock.scanner.view')
+        ->name('cardstock.scanner');
+    Route::get('/cardstock/dashboard', [CardstockDashboardController::class, 'index'])
+        ->can('cardstock.dashboard.view')
+        ->name('cardstock.dashboard');
+    Route::get('/cardstock/scans', [CardstockScansController::class, 'index'])
+        ->can('cardstock.scans.view')
+        ->name('cardstock.scans');
+    Route::get('/cardstock/mutations', [CardstockMutationsController::class, 'index'])
+        ->can('cardstock.mutations.view')
+        ->name('cardstock.mutations');
+    Route::get('/cardstock/items', [CardstockItemsController::class, 'index'])
+        ->can('master.cardstock-items.view')
+        ->name('cardstock.items');
+    Route::get('/cardstock/categories', [CardstockCategoriesController::class, 'index'])
+        ->can('master.cardstock-categories.view')
+        ->name('cardstock.categories');
+    //++++++ END OF CARDSTOCK (UI STATIS)
 });
 
 require __DIR__ . '/auth.php';

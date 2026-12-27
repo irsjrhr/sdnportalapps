@@ -1,5 +1,5 @@
 @extends('layouts.app', [
-    'currentModule' => 'barcode-warehouse',
+    'currentModule' => 'cardstock',
     'currentPage' => 'scanner',
     'pageTitleClean' => 'Terminal Scanner',
 ])
@@ -133,7 +133,7 @@
             </div>
 
             <div class="d-flex align-items-center gap-2">
-                <a href="{{ route('barcode-warehouse.scans') }}" class="btn btn-outline-light btn-sm rounded-3 px-3 py-2 d-inline-flex align-items-center gap-2">
+                <a href="{{ route('cardstock.scans') }}" class="btn btn-outline-light btn-sm rounded-3 px-3 py-2 d-inline-flex align-items-center gap-2">
                     <i class="fa-solid fa-list-check"></i> Manage Data Scan
                 </a>
             </div>

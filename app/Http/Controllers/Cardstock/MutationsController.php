@@ -1,24 +1,24 @@
 <?php
 
-namespace App\Http\Controllers\BarcodeWarehouse;
+namespace App\Http\Controllers\Cardstock;
 
 use App\Http\Controllers\Controller;
 use Illuminate\View\View;
 
-class DashboardController extends Controller
+class MutationsController extends Controller
 {
     // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     // SECTION: VIEW / CLIENT FE (Rendering Shell & UI Statis)
     // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
     /**
-     * Menampilkan halaman Dashboard Inventory Barcode Warehouse.
+     * Menampilkan halaman Log Mutasi Stok Cardstock.
      *
-     * @route GET /barcode-warehouse/dashboard (barcode-warehouse.dashboard)
+     * @route GET /cardstock/mutations (cardstock.mutations)
      */
     public function index(): View
     {
-        return view('barcode-warehouse.dashboard');
+        return view('cardstock.mutations');
     }
 
     // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++

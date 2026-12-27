@@ -3,7 +3,9 @@
     $currentModule = $currentModule ?? 'workspace';
     $currentPage = $currentPage ?? 'dashboard';
     $fullTitle = isset($pageTitle) && $pageTitle !== '' ? $appName . ' | ' . $pageTitle : $appName;
-    $metaDescription = $metaDescription ?? 'SDN Portal Apps — Platform portal enterprise terpadu untuk Workspace Project & Documentation CMS, Master HR & RBAC, Barcode Warehouse, serta Infrastructure Monitoring.';
+    $metaDescription =
+        $metaDescription ??
+        'SDN Portal Apps — Platform portal enterprise terpadu untuk Workspace Project & Documentation CMS, Master HR & RBAC, Cardstock, serta Infrastructure Monitoring.';
     $hideSidebar = isset($hideSidebar) ? (bool) $hideSidebar : false;
     $hideNavbar = isset($hideNavbar) ? (bool) $hideNavbar : false;
     $includeTracker = isset($includeTracker) ? (bool) $includeTracker : true;
@@ -32,7 +34,9 @@
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Nunito:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Nunito:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap"
+        rel="stylesheet">
 
     <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -42,8 +46,10 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <!-- Custom Unified Stylesheet -->
-    <link rel="stylesheet" href="{{ asset('assets/css/styles.css') }}?v={{ filemtime(public_path('assets/css/styles.css')) }}">
-    <link rel="stylesheet" href="{{ asset('assets/css/layout.css') }}?v={{ filemtime(public_path('assets/css/layout.css')) }}">
+    <link rel="stylesheet"
+        href="{{ asset('assets/css/styles.css') }}?v={{ filemtime(public_path('assets/css/styles.css')) }}">
+    <link rel="stylesheet"
+        href="{{ asset('assets/css/layout.css') }}?v={{ filemtime(public_path('assets/css/layout.css')) }}">
 
     @stack('styles')
 </head>
@@ -83,11 +89,12 @@
 
     <!-- Global SweetAlert2 & Toast Helper -->
     <script>
-        window.showAppToast = function (message, type = 'success') {
+        window.showAppToast = function(message, type = 'success') {
             if (!message) return;
 
             if (typeof Swal !== 'undefined') {
-                const swalIcon = type === 'danger' ? 'error' : (['success', 'error', 'warning', 'info', 'question'].includes(type) ? type : 'info');
+                const swalIcon = type === 'danger' ? 'error' : (['success', 'error', 'warning', 'info', 'question']
+                    .includes(type) ? type : 'info');
                 Swal.fire({
                     toast: true,
                     position: 'top-end',
@@ -108,11 +115,31 @@
             if (!container) return;
 
             const palette = {
-                success: { bg: 'text-bg-success', icon: 'fa-circle-check', title: 'Berhasil' },
-                error:   { bg: 'text-bg-danger',  icon: 'fa-circle-exclamation', title: 'Gagal' },
-                danger:  { bg: 'text-bg-danger',  icon: 'fa-circle-exclamation', title: 'Gagal' },
-                warning: { bg: 'text-bg-warning', icon: 'fa-triangle-exclamation', title: 'Peringatan' },
-                info:    { bg: 'text-bg-primary', icon: 'fa-circle-info', title: 'Informasi' }
+                success: {
+                    bg: 'text-bg-success',
+                    icon: 'fa-circle-check',
+                    title: 'Berhasil'
+                },
+                error: {
+                    bg: 'text-bg-danger',
+                    icon: 'fa-circle-exclamation',
+                    title: 'Gagal'
+                },
+                danger: {
+                    bg: 'text-bg-danger',
+                    icon: 'fa-circle-exclamation',
+                    title: 'Gagal'
+                },
+                warning: {
+                    bg: 'text-bg-warning',
+                    icon: 'fa-triangle-exclamation',
+                    title: 'Peringatan'
+                },
+                info: {
+                    bg: 'text-bg-primary',
+                    icon: 'fa-circle-info',
+                    title: 'Informasi'
+                }
             };
             const cfg = palette[type] || palette.info;
 
@@ -134,12 +161,14 @@
             toastEl.querySelector('.toast-body span').textContent = message;
             container.appendChild(toastEl);
 
-            const instance = new bootstrap.Toast(toastEl, { delay: 4000 });
+            const instance = new bootstrap.Toast(toastEl, {
+                delay: 4000
+            });
             toastEl.addEventListener('hidden.bs.toast', () => toastEl.remove());
             instance.show();
         };
 
-        window.appConfirm = function (message, options = {}) {
+        window.appConfirm = function(message, options = {}) {
             if (typeof Swal !== 'undefined') {
                 return Swal.fire({
                     icon: options.icon || 'warning',
@@ -156,10 +185,16 @@
             return Promise.resolve(window.confirm(message || 'Yakin ingin melanjutkan?'));
         };
 
-        window.appAlert = function (message, type = 'info', title = '') {
+        window.appAlert = function(message, type = 'info', title = '') {
             if (typeof Swal !== 'undefined') {
-                const swalIcon = type === 'danger' ? 'error' : (['success', 'error', 'warning', 'info', 'question'].includes(type) ? type : 'info');
-                const defaultTitle = { success: 'Berhasil', error: 'Gagal', warning: 'Peringatan', info: 'Informasi' }[swalIcon] || 'Informasi';
+                const swalIcon = type === 'danger' ? 'error' : (['success', 'error', 'warning', 'info', 'question']
+                    .includes(type) ? type : 'info');
+                const defaultTitle = {
+                    success: 'Berhasil',
+                    error: 'Gagal',
+                    warning: 'Peringatan',
+                    info: 'Informasi'
+                } [swalIcon] || 'Informasi';
                 return Swal.fire({
                     icon: swalIcon,
                     title: title || defaultTitle,
@@ -172,7 +207,7 @@
             return Promise.resolve();
         };
 
-        document.addEventListener('DOMContentLoaded', function () {
+        document.addEventListener('DOMContentLoaded', function() {
             @if (session('success'))
                 window.showAppToast(@json(session('success')), 'success');
             @endif
@@ -218,7 +253,7 @@
 
     <!-- Global UI View Templating Applier -->
     <script>
-        (function () {
+        (function() {
             function hexToRgb(hex) {
                 const clean = (hex || '').replace('#', '').trim();
                 if (!/^[0-9a-fA-F]{6}$/.test(clean)) return null;
@@ -236,34 +271,37 @@
                 return luminance < 0.55;
             }
 
-            window.applyUiTemplateConfig = function (cfg) {
+            window.applyUiTemplateConfig = function(cfg) {
                 const sb2 = document.getElementById('nav_project_sidebar');
                 if (!sb2) return;
 
-                const font = cfg && (cfg.secondary_sidebar_font || cfg.secondarySidebarFont)
-                    ? String(cfg.secondary_sidebar_font || cfg.secondarySidebarFont).trim()
-                    : '';
+                const font = cfg && (cfg.secondary_sidebar_font || cfg.secondarySidebarFont) ?
+                    String(cfg.secondary_sidebar_font || cfg.secondarySidebarFont).trim() :
+                    '';
                 if (font && font !== 'System Default') {
-                    sb2.style.setProperty('font-family', `'${font}', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif`);
+                    sb2.style.setProperty('font-family',
+                        `'${font}', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif`);
                 } else if (font === 'System Default') {
-                    sb2.style.setProperty('font-family', 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif');
+                    sb2.style.setProperty('font-family',
+                        'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif');
                 } else {
                     sb2.style.removeProperty('font-family');
                 }
 
-                const bg = cfg && (cfg.secondary_sidebar_bg || cfg.secondarySidebarBg)
-                    ? String(cfg.secondary_sidebar_bg || cfg.secondarySidebarBg).trim()
-                    : '';
-                const fontColorRaw = cfg && (cfg.secondary_sidebar_font_color || cfg.secondarySidebarFontColor)
-                    ? String(cfg.secondary_sidebar_font_color || cfg.secondarySidebarFontColor).trim()
-                    : 'auto';
+                const bg = cfg && (cfg.secondary_sidebar_bg || cfg.secondarySidebarBg) ?
+                    String(cfg.secondary_sidebar_bg || cfg.secondarySidebarBg).trim() :
+                    '';
+                const fontColorRaw = cfg && (cfg.secondary_sidebar_font_color || cfg.secondarySidebarFontColor) ?
+                    String(cfg.secondary_sidebar_font_color || cfg.secondarySidebarFontColor).trim() :
+                    'auto';
                 const hasCustomFontColor = /^#[0-9a-fA-F]{6}$/.test(fontColorRaw);
 
                 if ((!bg || bg.toLowerCase() === '#ffffff') && !hasCustomFontColor) {
                     sb2.classList.remove('sb2-themed');
                     sb2.classList.add('bg-white');
                     sb2.style.removeProperty('background-color');
-                    ['--sb2-bg', '--sb2-text', '--sb2-muted', '--sb2-hover-bg', '--sb2-active-bg', '--sb2-border'].forEach(v => sb2.style.removeProperty(v));
+                    ['--sb2-bg', '--sb2-text', '--sb2-muted', '--sb2-hover-bg', '--sb2-active-bg', '--sb2-border']
+                    .forEach(v => sb2.style.removeProperty(v));
                     return;
                 }
 
@@ -273,10 +311,14 @@
                 sb2.classList.add('sb2-themed');
                 sb2.style.setProperty('background-color', effectiveBg, 'important');
                 sb2.style.setProperty('--sb2-bg', effectiveBg);
-                sb2.style.setProperty('--sb2-text', hasCustomFontColor ? fontColorRaw : (dark ? '#f8fafc' : '#0f172a'));
-                sb2.style.setProperty('--sb2-muted', hasCustomFontColor ? `color-mix(in srgb, ${fontColorRaw} 72%, transparent)` : (dark ? '#cbd5e1' : '#475569'));
-                sb2.style.setProperty('--sb2-hover-bg', dark ? 'rgba(255, 255, 255, 0.10)' : 'rgba(15, 23, 42, 0.06)');
-                sb2.style.setProperty('--sb2-active-bg', dark ? 'rgba(255, 255, 255, 0.16)' : 'rgba(15, 23, 42, 0.09)');
+                sb2.style.setProperty('--sb2-text', hasCustomFontColor ? fontColorRaw : (dark ? '#f8fafc' :
+                    '#0f172a'));
+                sb2.style.setProperty('--sb2-muted', hasCustomFontColor ?
+                    `color-mix(in srgb, ${fontColorRaw} 72%, transparent)` : (dark ? '#cbd5e1' : '#475569'));
+                sb2.style.setProperty('--sb2-hover-bg', dark ? 'rgba(255, 255, 255, 0.10)' :
+                    'rgba(15, 23, 42, 0.06)');
+                sb2.style.setProperty('--sb2-active-bg', dark ? 'rgba(255, 255, 255, 0.16)' :
+                    'rgba(15, 23, 42, 0.09)');
                 sb2.style.setProperty('--sb2-border', dark ? 'rgba(255, 255, 255, 0.12)' : '#e2e8f0');
             };
 

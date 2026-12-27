@@ -1,7 +1,7 @@
 @php
     $appName = config('app.name', 'SDN Portal Apps');
     $pageTitle = $appName . ' | Enterprise Portal Sign In';
-    $metaDescription = 'Masuk ke SDN Portal Apps — Portal enterprise terpadu untuk Workspace Project & Documentation CMS, Master HR & RBAC, Barcode Warehouse, dan Infrastructure Monitoring.';
+    $metaDescription = 'Masuk ke SDN Portal Apps — Portal enterprise terpadu untuk Workspace Project & Documentation CMS, Master HR & RBAC, Cardstock, dan Infrastructure Monitoring.';
 @endphp
 <!DOCTYPE html>
 <html lang="id">
@@ -173,7 +173,7 @@
                         <div class="carousel-indicators position-static justify-content-start mb-4">
                             <button type="button" data-bs-target="#authShowcaseCarousel" data-bs-slide-to="0" class="active" aria-current="true" aria-label="SDN Portal Entry Hub & Master"></button>
                             <button type="button" data-bs-target="#authShowcaseCarousel" data-bs-slide-to="1" aria-label="Workspace & Documentation CMS"></button>
-                            <button type="button" data-bs-target="#authShowcaseCarousel" data-bs-slide-to="2" aria-label="Barcode Warehouse Terminal"></button>
+                            <button type="button" data-bs-target="#authShowcaseCarousel" data-bs-slide-to="2" aria-label="Cardstock Terminal"></button>
                             <button type="button" data-bs-target="#authShowcaseCarousel" data-bs-slide-to="3" aria-label="Infrastructure Monitoring & Audit Logs"></button>
                         </div>
 
@@ -219,7 +219,7 @@
                                             <div class="p-2.5 rounded-3 bg-white bg-opacity-5 border border-white border-opacity-10 h-100">
                                                 <div class="d-flex align-items-center gap-2 mb-1">
                                                     <span class="badge bg-warning bg-opacity-25 text-warning p-1.5 rounded-2"><i class="fa-solid fa-barcode fs-8"></i></span>
-                                                    <span class="text-white fw-bold fs-8">Barcode Warehouse</span>
+                                                    <span class="text-white fw-bold fs-8">Cardstock</span>
                                                 </div>
                                                 <div class="text-white-50 fs-9">Scanner IN/OUT, Inventory &amp; Mutasi</div>
                                             </div>
@@ -309,7 +309,7 @@
                                 </p>
                             </div>
 
-                            <!-- SLIDE 3: Barcode Warehouse & Inventory Terminal -->
+                            <!-- SLIDE 3: Cardstock & Inventory Terminal -->
                             <div class="carousel-item">
                                 <div class="auth-slide-card mb-4">
                                     <div class="d-flex align-items-center justify-content-between mb-3">
@@ -318,7 +318,7 @@
                                                 <i class="fa-solid fa-barcode fs-7"></i>
                                             </div>
                                             <div>
-                                                <h6 class="text-white fw-bold mb-0">Barcode Warehouse Terminal</h6>
+                                                <h6 class="text-white fw-bold mb-0">Cardstock Terminal</h6>
                                                 <small class="text-white-50 fs-9">Quantum Scanner IN/OUT &amp; Stock Mutations</small>
                                             </div>
                                         </div>

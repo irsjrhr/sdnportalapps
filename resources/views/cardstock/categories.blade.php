@@ -1,10 +1,10 @@
 @extends('layouts.app', [
     'currentModule' => 'master',
-    'currentPage' => 'barcode-categories',
+    'currentPage' => 'cardstock-categories',
     'pageTitleClean' => 'Kategori Barang',
 ])
 
-@section('title', 'Master Kategori Barang — Barcode Warehouse')
+@section('title', 'Master Kategori Barang — Cardstock')
 
 @push('styles')
 <link rel="stylesheet" href="{{ asset('assets/css/warehouse.css') }}">

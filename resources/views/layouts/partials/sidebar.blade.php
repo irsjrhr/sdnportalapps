@@ -5,7 +5,7 @@
     // sidebar menampilkan menu yang sesuai (fallback default: 'workspace').
     // =========================================================================
     $currentModule = strtolower(
-        request()->query('app') === 'barcode-warehouse' ? 'barcode-warehouse' : $currentModule ?? 'workspace',
+        request()->query('app') === 'cardstock' ? 'cardstock' : $currentModule ?? 'workspace',
     );
     $currentPage = strtolower($currentPage ?? '');
 
@@ -54,8 +54,8 @@
             'master.project-module.view',
             'master.project-permission.view',
             'master.project-active-authorization.view',
-            'master.barcode-items.view',
-            'master.barcode-categories.view',
+            'master.cardstock-items.view',
+            'master.cardstock-categories.view',
             'master.cabang.view',
             'master.departemen.view',
             'master.jabatan.view',
@@ -90,11 +90,11 @@
             'monitoring.logs.services.view',
             'monitoring.logs.logins.view',
         ],
-        'barcode-warehouse' => [
-            'barcode-warehouse.scanner.view',
-            'barcode-warehouse.dashboard.view',
-            'barcode-warehouse.scans.view',
-            'barcode-warehouse.mutations.view',
+        'cardstock' => [
+            'cardstock.scanner.view',
+            'cardstock.dashboard.view',
+            'cardstock.scans.view',
+            'cardstock.mutations.view',
         ],
         'setting' => ['setting.account.view', 'setting.account-security.view', 'setting.ui-templating.view'],
     ];
@@ -131,12 +131,12 @@
         ],
 
         [
-            'title' => 'Barcode Warehouse',
-            'url' => route('barcode-warehouse.scanner'),
+            'title' => 'Cardstock',
+            'url' => route('cardstock.scanner'),
             'icon' => 'fa-solid fa-barcode fs-5',
-            'key' => 'barcode-warehouse',
-            'active' => $currentModule === 'barcode-warehouse',
-            'permission' => $appPermissionsMap['barcode-warehouse'],
+            'key' => 'cardstock',
+            'active' => $currentModule === 'cardstock',
+            'permission' => $appPermissionsMap['cardstock'],
         ],
         // RULE: Menu App Monitoring WAJIB selalu berada di posisi paling bawah $railMenu (di atas Settings).
         // Penambahan menu App baru wajib diletakkan di atas item Monitoring ini.
@@ -209,20 +209,20 @@
                                     'master.dashboard.view',
                                     'master.users.view',
                                     'master.role.view',
-                                    'master.barcode-items.view',
+                                    'master.cardstock-items.view',
                                 ],
                             ],
 
                             [
-                                'title' => 'Barcode Warehouse',
-                                'url' => route('barcode-warehouse.scanner'),
+                                'title' => 'Cardstock',
+                                'url' => route('cardstock.scanner'),
                                 'icon' => 'fa-solid fa-barcode',
                                 'active' => false,
                                 'permission' => [
-                                    'barcode-warehouse.scanner.view',
-                                    'barcode-warehouse.dashboard.view',
-                                    'barcode-warehouse.scans.view',
-                                    'barcode-warehouse.mutations.view',
+                                    'cardstock.scanner.view',
+                                    'cardstock.dashboard.view',
+                                    'cardstock.scans.view',
+                                    'cardstock.mutations.view',
                                 ],
                             ],
 
@@ -384,21 +384,21 @@
                         ],
                     ],
                     [
-                        'section_title' => 'Master Barcode Warehouse',
+                        'section_title' => 'Master Cardstock',
                         'items' => [
                             [
                                 'title' => 'Master Barang & Barcode',
-                                'url' => route('barcode-warehouse.items'),
+                                'url' => route('cardstock.items'),
                                 'icon' => 'fa-solid fa-box',
-                                'active' => $currentPage === 'barcode-items',
-                                'permission' => 'master.barcode-items.view',
+                                'active' => $currentPage === 'cardstock-items',
+                                'permission' => 'master.cardstock-items.view',
                             ],
                             [
                                 'title' => 'Kategori Barang',
-                                'url' => route('barcode-warehouse.categories'),
+                                'url' => route('cardstock.categories'),
                                 'icon' => 'fa-solid fa-tags',
-                                'active' => $currentPage === 'barcode-categories',
-                                'permission' => 'master.barcode-categories.view',
+                                'active' => $currentPage === 'cardstock-categories',
+                                'permission' => 'master.cardstock-categories.view',
                             ],
                         ],
                     ],
@@ -987,11 +987,11 @@
             ];
             break;
 
-        // --- MODUL: BARCODE WAREHOUSE (Operasional Scanner, Stok & Mutasi) ---
-        case 'barcode-warehouse':
+        // --- MODUL: CARDSTOCK (Operasional Scanner, Stok & Mutasi) ---
+        case 'cardstock':
             $sidebarMenu = [
                 'header' => [
-                    'title' => 'Barcode Warehouse',
+                    'title' => 'Cardstock',
                     'subtitle' => 'WMS & Operasional Gudang',
                 ],
                 'sections' => [
@@ -1001,11 +1001,11 @@
                         'items' => [
                             [
                                 'title' => 'Scanner (IN / OUT)',
-                                'url' => route('barcode-warehouse.scanner'),
+                                'url' => route('cardstock.scanner'),
                                 'icon' => 'fa-solid fa-qrcode',
                                 'active' => $currentPage === 'scanner',
                                 'badge' => 'LIVE',
-                                'permission' => 'barcode-warehouse.scanner.view',
+                                'permission' => 'cardstock.scanner.view',
                             ],
                         ],
                     ],
@@ -1015,24 +1015,24 @@
                         'items' => [
                             [
                                 'title' => 'Dashboard Inventory',
-                                'url' => route('barcode-warehouse.dashboard'),
+                                'url' => route('cardstock.dashboard'),
                                 'icon' => 'fa-solid fa-chart-pie',
                                 'active' => $currentPage === 'dashboard',
-                                'permission' => 'barcode-warehouse.dashboard.view',
+                                'permission' => 'cardstock.dashboard.view',
                             ],
                             [
                                 'title' => 'Manage Data Scan',
-                                'url' => route('barcode-warehouse.scans'),
+                                'url' => route('cardstock.scans'),
                                 'icon' => 'fa-solid fa-list-check',
                                 'active' => $currentPage === 'scans',
-                                'permission' => 'barcode-warehouse.scans.view',
+                                'permission' => 'cardstock.scans.view',
                             ],
                             [
                                 'title' => 'Log Mutasi Stok',
-                                'url' => route('barcode-warehouse.mutations'),
+                                'url' => route('cardstock.mutations'),
                                 'icon' => 'fa-solid fa-right-left',
                                 'active' => $currentPage === 'mutations',
-                                'permission' => 'barcode-warehouse.mutations.view',
+                                'permission' => 'cardstock.mutations.view',
                             ],
                         ],
                     ],
@@ -1122,10 +1122,10 @@
                                 href="{{ route('monitoring.dashboard') }}"><i
                                     class="fa-solid fa-sliders me-2 text-muted"></i> Project Monitoring</a></li>
                     @endif
-                    @if ($canAppPerm($appPermissionsMap['barcode-warehouse']))
-                        <li><a class="dropdown-item fs-7 {{ $currentModule === 'barcode-warehouse' ? 'active' : '' }}"
-                                href="{{ route('barcode-warehouse.scanner') }}"><i
-                                    class="fa-solid fa-barcode me-2 text-muted"></i> Barcode Warehouse</a></li>
+                    @if ($canAppPerm($appPermissionsMap['cardstock']))
+                        <li><a class="dropdown-item fs-7 {{ $currentModule === 'cardstock' ? 'active' : '' }}"
+                                href="{{ route('cardstock.scanner') }}"><i
+                                    class="fa-solid fa-barcode me-2 text-muted"></i> Cardstock</a></li>
                     @endif
                     @if ($canAppPerm($appPermissionsMap['setting']))
                         <li><a class="dropdown-item fs-7 {{ $currentModule === 'setting' ? 'active' : '' }}"
@@ -1213,7 +1213,7 @@
                                     <a href="{{ $item['url'] }}"
                                         class="nav-link {{ !empty($item['view']) ? 'nav-view-link' : '' }} d-flex align-items-center gap-3 px-2.5 py-2 rounded {{ !empty($item['active']) ? 'active text-dark fw-semibold' : 'text-secondary' }}"
                                         @if (!empty($item['view'])) data-view="{{ $item['view'] }}" @endif
-                                        @if (!empty($item['static_ui'])) onclick="event.preventDefault(); if (typeof window.showAppToast === 'function') { window.showAppToast('Menu {{ $item['title'] }} (Barcode Warehouse - UI Statis)', 'info'); }" @endif>
+                                        @if (!empty($item['static_ui'])) onclick="event.preventDefault(); if (typeof window.showAppToast === 'function') { window.showAppToast('Menu {{ $item['title'] }} (Cardstock - UI Statis)', 'info'); }" @endif>
                                         <i class="{{ $item['icon'] }} icon"></i>
                                         <span class="nav-text">{{ $item['title'] }}</span>
                                     </a>

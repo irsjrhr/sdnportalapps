@@ -14,7 +14,7 @@ class SqlPostgreeDatabaseSeeder extends Seeder
             MasterModulesPermissionsSeeder::class,
             MasterProjectRbacSeeder::class,
             WorkspaceModulesPermissionsSeeder::class,
-            BarcodeWarehouseRbacSeeder::class,
+            CardstockRbacSeeder::class,
             SettingRbacSeeder::class,
             MasterHrRbacSeeder::class,
             SyncPermissionModulesSeeder::class,

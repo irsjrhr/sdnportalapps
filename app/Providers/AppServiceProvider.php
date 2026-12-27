@@ -167,8 +167,8 @@ class AppServiceProvider extends ServiceProvider
         // Inject konfigurasi UI View Templating aktif per App ($currentModule) ke layouts.app
         View::composer('layouts.app', function ($view): void {
             $data = $view->getData();
-            $slug = strtolower((string) (request()->query('app') === 'barcode-warehouse'
-                ? 'barcode-warehouse'
+            $slug = strtolower((string) (request()->query('app') === 'cardstock'
+                ? 'cardstock'
                 : ($data['currentModule'] ?? 'workspace')));
 
             $res = UiTemplatingFacade::execute('get_resolved_template_by_app', ['app_slug' => $slug], false, false);
