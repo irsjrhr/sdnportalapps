@@ -735,6 +735,7 @@ Route::middleware('auth')->group(function () {
     Route::delete('/master/api-data/karyawan/{nik}', [KaryawanController::class, 'destroy'])->name('master.karyawan.destroy');
     Route::post('/master/api-data/karyawan/{nik}/link-user', [KaryawanController::class, 'linkUser'])->name('master.karyawan.link-user');
     Route::delete('/master/api-data/karyawan/{nik}/unlink-user', [KaryawanController::class, 'unlinkUser'])->name('master.karyawan.unlink-user');
+    Route::put('/master/api-data/karyawan/{nik}/cabang', [KaryawanController::class, 'syncCabang'])->name('master.karyawan.sync-cabang');
     //++++++ END OF MASTER - HR & ORGANISASI (API-DATA)
 
     // ++++++ BARCODE WAREHOUSE (UI STATIS)

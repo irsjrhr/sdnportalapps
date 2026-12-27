@@ -4,6 +4,8 @@ namespace App\Models\Master;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Karyawan extends Model
@@ -59,5 +61,16 @@ class Karyawan extends Model
     public function userKaryawan(): HasOne
     {
         return $this->hasOne(UserKaryawan::class, 'nik', 'nik');
+    }
+
+    public function karyawanCabangs(): HasMany
+    {
+        return $this->hasMany(KaryawanCabang::class, 'nik', 'nik');
+    }
+
+    public function cabangs(): BelongsToMany
+    {
+        return $this->belongsToMany(Cabang::class, 'karyawan_cabang', 'nik', 'kode_cabang', 'nik', 'kode_cabang')
+            ->withTimestamps();
     }
 }

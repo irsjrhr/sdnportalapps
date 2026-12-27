@@ -48,7 +48,76 @@
                             </div>
                         </td>
                         <td class="pe-4 text-end">
+                            @php
+                                $kar = $u->userKaryawan?->karyawan;
+                                $userPayload = [
+                                    'id' => $u->id,
+                                    'name' => $u->name,
+                                    'username' => $u->username ?: '-',
+                                    'email' => $u->email ?: '-',
+                                    'initials' => $initials ?: 'U',
+                                    'roles' => $u->roles->pluck('name')->values()->all(),
+                                    'created_at' => $u->created_at ? $u->created_at->format('d M Y') : '-',
+                                ];
+
+                                $statusKerjaMap = ['T' => 'Tetap', 'K' => 'Kontrak', 'M' => 'Magang', 'H' => 'Harian', 'O' => 'Outsourcing'];
+                                $aksesCabangDetail = collect();
+                                if ($kar) {
+                                    $aksesCabangDetail = ($kar->cabangs ?? collect())->map(function ($c) use ($kar) {
+                                        return [
+                                            'kode_cabang' => $c->kode_cabang,
+                                            'nama_cabang' => $c->nama_cabang,
+                                            'alamat_cabang' => $c->alamat_cabang ?: '-',
+                                            'lat' => $c->lat,
+                                            'long' => $c->long,
+                                            'radius_cabang' => $c->radius_cabang ?? 100,
+                                            'is_primary' => $c->kode_cabang === $kar->kode_cabang,
+                                        ];
+                                    })->values();
+
+                                    if ($kar->kode_cabang && !$aksesCabangDetail->contains('kode_cabang', $kar->kode_cabang)) {
+                                        $aksesCabangDetail->prepend([
+                                            'kode_cabang' => $kar->kode_cabang,
+                                            'nama_cabang' => $kar->cabang?->nama_cabang ?? $kar->kode_cabang,
+                                            'alamat_cabang' => $kar->cabang?->alamat_cabang ?: '-',
+                                            'lat' => $kar->cabang?->lat,
+                                            'long' => $kar->cabang?->long,
+                                            'radius_cabang' => $kar->cabang?->radius_cabang ?? 100,
+                                            'is_primary' => true,
+                                        ]);
+                                    }
+                                }
+
+                                $karPayload = $kar ? [
+                                    'nik' => $kar->nik,
+                                    'nama' => $kar->nama_karyawan,
+                                    'no_hp' => $kar->no_hp ?: '-',
+                                    'jenis_kelamin' => $kar->jenis_kelamin === 'L' ? 'Laki-laki' : ($kar->jenis_kelamin === 'P' ? 'Perempuan' : '-'),
+                                    'tanggal_masuk' => $kar->tanggal_masuk ? \Carbon\Carbon::parse($kar->tanggal_masuk)->format('d M Y') : '-',
+                                    'status_kerja' => $statusKerjaMap[$kar->status_karyawan ?? ''] ?? ($kar->status_karyawan ?: '-'),
+                                    'kode_cabang' => $kar->kode_cabang,
+                                    'cabang' => $kar->cabang?->nama_cabang ?? $kar->kode_cabang,
+                                    'alamat_cabang' => $kar->cabang?->alamat_cabang ?: '-',
+                                    'lat' => $kar->cabang?->lat,
+                                    'long' => $kar->cabang?->long,
+                                    'radius_cabang' => $kar->cabang?->radius_cabang ?? 100,
+                                    'departemen' => $kar->departemen?->nama_dept ?? $kar->kode_dept,
+                                    'jabatan' => $kar->jabatan?->nama_jabatan ?? $kar->kode_jabatan,
+                                    'status' => $kar->status_aktif_karyawan === '1' ? 'Aktif' : 'Non-Aktif',
+                                    'akses_cabang_detail' => $aksesCabangDetail->sortByDesc('is_primary')->values()->all(),
+                                ] : null;
+                            @endphp
                             <div class="d-inline-flex align-items-center gap-1">
+                                <button
+                                    type="button"
+                                    class="btn btn-sm {{ $kar ? 'btn-outline-info' : 'btn-outline-secondary' }} btn-view-user-karyawan"
+                                    data-user='@json($userPayload)'
+                                    data-karyawan='@json($karPayload)'
+                                    title="{{ $kar ? 'Lihat Relasi Karyawan (' . $kar->nik . ')' : 'Belum terhubung ke Karyawan' }}"
+                                >
+                                    <i class="fa-solid fa-id-card-clip"></i>
+                                </button>
+
                                 @can('master.role.permission')
                                 @if ($primaryRole)
                                     <a
@@ -56,7 +125,7 @@
                                         class="btn btn-sm btn-outline-primary"
                                         title="Edit Permission Role ({{ $primaryRole->name }})"
                                     >
-                                        <i class="fa-solid fa-key me-1"></i> Edit Permission
+                                        <i class="fa-solid fa-key"></i>
                                     </a>
                                 @else
                                     <button
@@ -65,7 +134,7 @@
                                         disabled
                                         title="User belum memiliki role"
                                     >
-                                        <i class="fa-solid fa-key me-1"></i> Edit Permission
+                                        <i class="fa-solid fa-key"></i>
                                     </button>
                                 @endif
                                 @endcan

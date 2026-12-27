@@ -6,6 +6,10 @@
     $currentModule = 'master';
 @endphp
 
+@push('styles')
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+@endpush
+
 @section('content')
 <section class="project-header p-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
     <div class="project-title-area d-flex align-items-center gap-3">
@@ -27,7 +31,7 @@
 <div class="view-wrapper flex-grow-1 p-4">
     <div class="card shadow-sm border rounded-4 bg-white p-4">
         <form id="filterKaryawanForm" class="row g-2 align-items-center mb-3">
-            <div class="col-12 col-md-4">
+            <div class="col-12 col-md-3">
                 <input type="text" class="form-control form-control-sm" id="filterSearch" placeholder="Cari NIK, nama, atau No. HP...">
             </div>
             <div class="col-6 col-md-2">
@@ -43,6 +47,14 @@
                     <option value="">Semua Departemen</option>
                     @foreach ($departemens ?? [] as $d)
                         <option value="{{ $d->kode_dept }}">{{ $d->nama_dept }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="col-6 col-md-2">
+                <select class="form-select form-select-sm" id="filterJabatan">
+                    <option value="">Semua Jabatan</option>
+                    @foreach ($jabatans ?? [] as $j)
+                        <option value="{{ $j->kode_jabatan }}">{{ $j->nama_jabatan }}</option>
                     @endforeach
                 </select>
             </div>
@@ -141,16 +153,7 @@
                             <h6 class="fw-bold mb-0 text-dark">2. Penempatan Organisasi &amp; Status Kerja</h6>
                         </div>
                         <div class="row g-3">
-                            <div class="col-12 col-md-4">
-                                <label class="form-label fs-7 fw-bold">Cabang <span class="text-danger">*</span></label>
-                                <select class="form-select form-select-sm fs-7" name="kode_cabang" id="fKodeCabang" required>
-                                    <option value="">-- Pilih Cabang --</option>
-                                    @foreach ($cabangs ?? [] as $c)
-                                        <option value="{{ $c->kode_cabang }}">{{ $c->nama_cabang }}</option>
-                                    @endforeach
-                                </select>
-                            </div>
-                            <div class="col-12 col-md-4">
+                            <div class="col-12 col-md-6">
                                 <label class="form-label fs-7 fw-bold">Departemen <span class="text-danger">*</span></label>
                                 <select class="form-select form-select-sm fs-7" name="kode_dept" id="fKodeDept" required>
                                     <option value="">-- Pilih Departemen --</option>
@@ -159,7 +162,7 @@
                                     @endforeach
                                 </select>
                             </div>
-                            <div class="col-12 col-md-4">
+                            <div class="col-12 col-md-6">
                                 <label class="form-label fs-7 fw-bold">Jabatan <span class="text-danger">*</span></label>
                                 <select class="form-select form-select-sm fs-7" name="kode_jabatan" id="fKodeJabatan" required>
                                     <option value="">-- Pilih Jabatan --</option>
@@ -193,12 +196,51 @@
                     </div>
                 </div>
 
-                <!-- Section 3: Kontak & Alamat Domisili -->
+                <!-- Section 3: Kantor Cabang & Akses Multi-Cabang (1 Loop) -->
+                <div class="card border rounded-4 shadow-sm mb-3">
+                    <div class="card-body p-3 p-md-4">
+                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3 pb-2 border-bottom">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="badge bg-primary-subtle text-primary rounded-circle p-2"><i class="fa-solid fa-building-user"></i></span>
+                                <h6 class="fw-bold mb-0 text-dark">3. Kantor Cabang &amp; Akses Multi-Cabang <span class="text-danger">*</span></h6>
+                            </div>
+                            <span class="badge bg-light text-muted border fs-8">Centang akses cabang &amp; pilih 1 Cabang Utama</span>
+                        </div>
+                        <div class="row g-2" id="fCabangAccessGroup">
+                            @foreach ($cabangs ?? [] as $c)
+                                <div class="col-12 col-md-4">
+                                    <div class="p-2 rounded-3 border bg-light h-100 d-flex flex-column justify-content-between gap-2 f-akses-cabang-card"
+                                         data-kode="{{ $c->kode_cabang }}">
+                                        <div class="d-flex align-items-start justify-content-between gap-2">
+                                            <label class="d-flex align-items-center gap-2 cursor-pointer mb-0 flex-grow-1" for="fAksesCabang_{{ $c->kode_cabang }}">
+                                                <input class="form-check-input m-0 f-akses-cabang-cb" type="checkbox" name="akses_cabang[]"
+                                                       id="fAksesCabang_{{ $c->kode_cabang }}" value="{{ $c->kode_cabang }}">
+                                                <span class="fs-7 fw-semibold text-dark">{{ $c->nama_cabang }}</span>
+                                            </label>
+                                            <span class="badge bg-white text-dark border font-monospace fs-8">{{ $c->kode_cabang }}</span>
+                                        </div>
+                                        <div class="d-flex align-items-center justify-content-between pt-1 border-top">
+                                            <label class="d-flex align-items-center gap-1 cursor-pointer mb-0 fs-8 text-muted f-primary-cabang-label" for="fKodeCabang_{{ $c->kode_cabang }}">
+                                                <input class="form-check-input m-0 f-kode-cabang-radio" type="radio" name="kode_cabang"
+                                                       id="fKodeCabang_{{ $c->kode_cabang }}" value="{{ $c->kode_cabang }}" required>
+                                                <span>Jadikan Cabang Utama</span>
+                                            </label>
+                                            <span class="badge bg-primary text-white d-none f-primary-cabang-badge" style="font-size: 10px;">Utama</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                        <small class="text-muted fs-8 d-block mt-2">Memilih <strong>Jadikan Cabang Utama</strong> otomatis mencentang akses multi-cabang untuk cabang tersebut.</small>
+                    </div>
+                </div>
+
+                <!-- Section 4: Kontak & Alamat Domisili -->
                 <div class="card border rounded-4 shadow-sm mb-0">
                     <div class="card-body p-3 p-md-4">
                         <div class="d-flex align-items-center gap-2 mb-3 pb-2 border-bottom">
                             <span class="badge bg-success-subtle text-success rounded-circle p-2"><i class="fa-solid fa-address-book"></i></span>
-                            <h6 class="fw-bold mb-0 text-dark">3. Kontak &amp; Alamat Domisili</h6>
+                            <h6 class="fw-bold mb-0 text-dark">4. Kontak &amp; Alamat Domisili</h6>
                         </div>
                         <div class="row g-3">
                             <div class="col-12 col-md-4">
@@ -231,6 +273,131 @@
         </form>
     </div>
 </div>
+<!-- Modal Set Multi-Cabang Karyawan -->
+<div class="modal fade" id="setCabangKaryawanModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+        <form class="modal-content rounded-4 border-0 shadow-lg overflow-hidden" id="setCabangKaryawanForm">
+            <div class="modal-header border-bottom bg-white px-4 py-3">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="rounded-3 bg-info text-white d-flex align-items-center justify-content-center shadow-sm" style="width: 42px; height: 42px;">
+                        <i class="fa-solid fa-map-location-dot fs-5"></i>
+                    </div>
+                    <div>
+                        <h5 class="modal-title fw-bold mb-0">Set Multi-Cabang Karyawan</h5>
+                        <small class="text-muted">Pilih cabang akses (<code>1 Karyawan : Banyak Cabang</code>) dan lihat preview lokasi pada peta</small>
+                    </div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body bg-light p-4">
+                <input type="hidden" id="scNik">
+                <input type="hidden" id="scPrimaryCabang">
+
+                <div class="row g-4">
+                    <!-- Kolom Kiri: Checklist Cabang -->
+                    <div class="col-12 col-lg-5">
+                        <div class="card border rounded-4 shadow-sm h-100">
+                            <div class="card-body p-3 d-flex flex-column">
+                                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 p-2.5 rounded-3 bg-light border mb-3">
+                                    <div class="fs-8">
+                                        <i class="fa-solid fa-id-badge text-primary me-1"></i>
+                                        <strong id="scNamaDisplay">-</strong>
+                                        <span class="text-muted ms-1">(NIK: <code id="scNikDisplay">-</code>)</span>
+                                    </div>
+                                    <span class="badge bg-info-subtle text-info border border-info-subtle fs-8" id="scSelectedCountBadge">0 dipilih</span>
+                                </div>
+
+                                <div class="d-flex align-items-center justify-content-between mb-2">
+                                    <label class="form-label fs-7 fw-bold mb-0">Daftar Kantor Cabang</label>
+                                    <div class="btn-group btn-group-sm">
+                                        <button type="button" class="btn btn-outline-secondary fs-8 py-0 px-2" id="btnScCheckAll">Semua</button>
+                                        <button type="button" class="btn btn-outline-secondary fs-8 py-0 px-2" id="btnScResetPrimary">Reset</button>
+                                    </div>
+                                </div>
+
+                                <div class="d-flex flex-column gap-2 overflow-auto pe-1" id="scCabangList" style="max-height: 330px;">
+                                    @foreach ($cabangs ?? [] as $c)
+                                        @php
+                                            $hasCoords = is_numeric($c->lat) && is_numeric($c->long);
+                                        @endphp
+                                        <div class="p-2.5 rounded-3 border bg-light sc-cabang-item"
+                                             data-kode="{{ $c->kode_cabang }}">
+                                            <div class="d-flex align-items-start justify-content-between gap-2">
+                                                <label class="d-flex align-items-start gap-2 flex-grow-1 cursor-pointer mb-0" for="scAksesCabang_{{ $c->kode_cabang }}">
+                                                    <input class="form-check-input mt-1 sc-cabang-cb" type="checkbox" name="akses_cabang[]"
+                                                           id="scAksesCabang_{{ $c->kode_cabang }}"
+                                                           value="{{ $c->kode_cabang }}"
+                                                           data-kode="{{ $c->kode_cabang }}"
+                                                           data-nama="{{ $c->nama_cabang }}"
+                                                           data-alamat="{{ $c->alamat_cabang ?? '' }}"
+                                                           data-lat="{{ $c->lat ?? '' }}"
+                                                           data-long="{{ $c->long ?? '' }}"
+                                                           data-radius="{{ $c->radius_cabang ?? 100 }}">
+                                                    <span class="d-flex flex-column">
+                                                        <span class="fs-7 fw-semibold text-dark">{{ $c->nama_cabang }}</span>
+                                                        <span class="fs-8 text-muted">
+                                                            @if ($hasCoords)
+                                                                <i class="fa-solid fa-location-dot text-info me-1"></i>{{ number_format((float) $c->lat, 5) }}, {{ number_format((float) $c->long, 5) }} · Radius {{ (int) ($c->radius_cabang ?? 100) }}m
+                                                            @else
+                                                                <i class="fa-solid fa-triangle-exclamation text-warning me-1"></i>Koordinat belum diatur
+                                                            @endif
+                                                        </span>
+                                                    </span>
+                                                </label>
+                                                <span class="badge bg-white text-dark border font-monospace fs-8">{{ $c->kode_cabang }}</span>
+                                            </div>
+                                            <div class="d-flex align-items-center justify-content-between pt-1.5 mt-1.5 border-top">
+                                                <label class="d-flex align-items-center gap-1 cursor-pointer mb-0 fs-8 text-muted" for="scPrimaryCabang_{{ $c->kode_cabang }}">
+                                                    <input class="form-check-input m-0 sc-primary-radio" type="radio" name="kode_cabang"
+                                                           id="scPrimaryCabang_{{ $c->kode_cabang }}" value="{{ $c->kode_cabang }}" required>
+                                                    <span>Jadikan Cabang Utama</span>
+                                                </label>
+                                                <span class="badge bg-primary text-white d-none sc-primary-badge" style="font-size: 10px;">Utama</span>
+                                            </div>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Kolom Kanan: Live Preview Maps -->
+                    <div class="col-12 col-lg-7">
+                        <div class="card border rounded-4 shadow-sm h-100">
+                            <div class="card-body p-3 d-flex flex-column">
+                                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2 pb-2 border-bottom">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="badge bg-info-subtle text-info rounded-circle p-2"><i class="fa-solid fa-map"></i></span>
+                                        <div>
+                                            <h6 class="fw-bold mb-0 text-dark">Preview Peta Lokasi Cabang</h6>
+                                            <small class="text-muted fs-8">Titik cabang &amp; radius geofence tampil otomatis sesuai checkbox yang dipilih</small>
+                                        </div>
+                                    </div>
+                                    <span class="badge bg-light text-dark border fs-8" id="scMapPointBadge">0 titik aktif</span>
+                                </div>
+                                <div id="scCabangMap" class="rounded-3 border flex-grow-1" style="min-height: 350px; width: 100%; z-index: 1;"></div>
+                                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-2 fs-8 text-muted">
+                                    <span id="scMapStatusText">Centang cabang di sebelah kiri untuk melihat pin lokasi &amp; radiusnya di peta.</span>
+                                    <span class="d-flex align-items-center gap-2">
+                                        <span><i class="fa-solid fa-circle text-primary me-1"></i>Utama</span>
+                                        <span><i class="fa-solid fa-circle text-info me-1"></i>Cabang Akses</span>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer border-top bg-white px-4 py-3">
+                <button type="button" class="btn btn-light border btn-sm rounded-3 px-3" data-bs-dismiss="modal">Batal</button>
+                <button type="submit" class="btn btn-primary btn-sm rounded-3 px-4 shadow-sm">
+                    <i class="fa-solid fa-floppy-disk me-1"></i> Simpan Akses Cabang
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
 <!-- Modal Tautkan / Buat User untuk Karyawan (1 User = 1 Karyawan) -->
 <div class="modal fade" id="createUserKaryawanModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
@@ -346,6 +513,7 @@
 @endsection
 
 @push('scripts')
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     const asyncUrl = "{{ route('master.karyawan.async') }}";
@@ -409,6 +577,7 @@ document.addEventListener('DOMContentLoaded', function () {
             search: $('#filterSearch').val(),
             kode_cabang: $('#filterCabang').val(),
             kode_dept: $('#filterDept').val(),
+            kode_jabatan: $('#filterJabatan').val(),
             per_page: $('#filterPerPage').val(),
             page: page
         }, $container, {
@@ -420,7 +589,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     $('#filterKaryawanForm').on('submit', function (e) { e.preventDefault(); loadTable(1); });
     $('#btnResetFilter').on('click', function () {
-        $('#filterSearch').val(''); $('#filterCabang').val(''); $('#filterDept').val(''); $('#filterPerPage').val('10');
+        $('#filterSearch').val(''); $('#filterCabang').val(''); $('#filterDept').val(''); $('#filterJabatan').val(''); $('#filterPerPage').val('10');
         loadTable(1);
     });
     $container.on('click', '.pagination a', function (e) {
@@ -429,13 +598,45 @@ document.addEventListener('DOMContentLoaded', function () {
         loadTable(url.searchParams.get('page') || 1);
     });
 
+    function syncPrimaryCabangCheckbox() {
+        const primaryKode = $('input[name="kode_cabang"]:checked').val();
+        $('.f-primary-cabang-badge').addClass('d-none');
+        $('.f-akses-cabang-card').removeClass('border-primary bg-white').addClass('bg-light');
+        if (primaryKode) {
+            $(`.f-akses-cabang-cb[value="${primaryKode}"]`).prop('checked', true);
+            const primaryCard = $(`.f-akses-cabang-card[data-kode="${primaryKode}"]`);
+            primaryCard.removeClass('bg-light').addClass('border-primary bg-white');
+            primaryCard.find('.f-primary-cabang-badge').removeClass('d-none');
+        }
+    }
+
+    $(document).on('change', '.f-kode-cabang-radio', syncPrimaryCabangCheckbox);
+    $(document).on('change', '.f-akses-cabang-cb', function() {
+        const kode = $(this).val();
+        const checked = $(this).is(':checked');
+        const currentPrimary = $('input[name="kode_cabang"]:checked').val();
+
+        if (checked && !currentPrimary) {
+            $(`input[name="kode_cabang"][value="${kode}"]`).prop('checked', true);
+        } else if (!checked && currentPrimary === kode) {
+            const nextChecked = $('.f-akses-cabang-cb:checked').first().val();
+            if (nextChecked) {
+                $(`input[name="kode_cabang"][value="${nextChecked}"]`).prop('checked', true);
+            } else {
+                $('input[name="kode_cabang"]').prop('checked', false);
+            }
+        }
+        syncPrimaryCabangCheckbox();
+    });
+
     $('#btnAddKaryawan').on('click', function () {
         $('#karyawanEditMode').val('create');
         $('#karyawanModalTitle').text('Tambah Karyawan');
-        $('#karyawanModalSubtitle').text('Lengkapi identitas personal, penempatan cabang/dept/jabatan, dan tautan akun user');
+        $('#karyawanModalSubtitle').text('Lengkapi identitas personal, penempatan cabang/dept/jabatan, dan akses multi-cabang');
         $('#karyawanForm')[0].reset();
         $('#fNik').prop('readonly', false);
         $('#btnFillDummyKaryawan').removeClass('d-none');
+        syncPrimaryCabangCheckbox();
     });
 
     $('#btnFillDummyKaryawan').on('click', function () {
@@ -462,7 +663,11 @@ document.addEventListener('DOMContentLoaded', function () {
         $('#fJenisKelamin').val(pick.jk);
         $('#fTempatLahir').val(pick.kota);
         $('#fTanggalLahir').val('1996-05-14');
-        pickOption('#fKodeCabang');
+        const radios = $('.f-kode-cabang-radio');
+        if (radios.length > 0) {
+            radios.eq(Math.floor(Math.random() * radios.length)).prop('checked', true);
+        }
+        syncPrimaryCabangCheckbox();
         pickOption('#fKodeDept');
         pickOption('#fKodeJabatan');
         $('#fStatusKaryawan').val('T');
@@ -487,7 +692,10 @@ document.addEventListener('DOMContentLoaded', function () {
         $('#fNamaKaryawan').val(d.nama);
         $('#fTempatLahir').val(d.tempatLahir || '');
         $('#fTanggalLahir').val(d.tglLahir || '');
-        $('#fKodeCabang').val(d.cabang);
+        $('.f-kode-cabang-radio').prop('checked', false);
+        if (d.cabang) {
+            $(`.f-kode-cabang-radio[value="${d.cabang}"]`).prop('checked', true);
+        }
         $('#fKodeDept').val(d.dept);
         $('#fKodeJabatan').val(d.jabatan);
         $('#fNoHp').val(d.hp || '');
@@ -496,6 +704,15 @@ document.addEventListener('DOMContentLoaded', function () {
         $('#fTanggalMasuk').val(d.tglMasuk || '');
         $('#fStatusAktif').val(String(d.aktif ?? '1'));
         $('#fAlamat').val(d.alamat || '');
+        $('.f-akses-cabang-cb').prop('checked', false);
+        const aksesList = Array.isArray(d.aksesCabang) ? d.aksesCabang : [];
+        aksesList.forEach((kode) => {
+            $(`.f-akses-cabang-cb[value="${kode}"]`).prop('checked', true);
+        });
+        if (d.cabang) {
+            $(`.f-akses-cabang-cb[value="${d.cabang}"]`).prop('checked', true);
+        }
+        syncPrimaryCabangCheckbox();
         bootstrap.Modal.getOrCreateInstance(document.getElementById('karyawanModal')).show();
     });
 
@@ -593,6 +810,185 @@ document.addEventListener('DOMContentLoaded', function () {
         const nik = $('#cuNik').val();
         AppApi.post(`${updateBaseUrl}/${encodeURIComponent(nik)}/link-user`, $(this).serialize()).then(() => {
             bootstrap.Modal.getOrCreateInstance(document.getElementById('createUserKaryawanModal')).hide();
+            loadTable(1);
+        });
+    });
+
+    let scMapInstance = null;
+    let scMapLayers = null;
+    const SC_DEFAULT_LAT = -6.200000;
+    const SC_DEFAULT_LNG = 106.816666;
+
+    function syncSetCabangCards() {
+        const primaryKode = String($('#scPrimaryCabang').val() || '');
+        $('.sc-cabang-item').each(function () {
+            const $item = $(this);
+            const kode = String($item.data('kode') || '');
+            const isChecked = $item.find('.sc-cabang-cb').is(':checked');
+            $item.toggleClass('border-info bg-white shadow-xs', isChecked).toggleClass('bg-light', !isChecked);
+            $item.find('.sc-primary-badge').toggleClass('d-none', kode !== primaryKode);
+        });
+        const totalChecked = $('.sc-cabang-cb:checked').length;
+        $('#scSelectedCountBadge').text(`${totalChecked} dipilih`);
+    }
+
+    function renderSetCabangMap(focusKode = null) {
+        syncSetCabangCards();
+        if (!scMapInstance || typeof L === 'undefined') return;
+
+        scMapLayers.clearLayers();
+        const primaryKode = String($('#scPrimaryCabang').val() || '');
+        const bounds = L.latLngBounds();
+        let validCount = 0;
+        let focusedMarker = null;
+
+        $('.sc-cabang-cb:checked').each(function () {
+            const $cb = $(this);
+            const lat = parseFloat($cb.data('lat'));
+            const lng = parseFloat($cb.data('long'));
+            if (Number.isNaN(lat) || Number.isNaN(lng)) return;
+
+            validCount++;
+            const kode = String($cb.data('kode') || '');
+            const nama = String($cb.data('nama') || kode);
+            const alamat = String($cb.data('alamat') || '-');
+            const radius = Math.max(0, parseInt($cb.data('radius') || '100', 10));
+            const isPrimary = kode === primaryKode;
+            const color = isPrimary ? '#0d6efd' : '#0dcaf0';
+
+            const circle = L.circle([lat, lng], {
+                color: color,
+                fillColor: color,
+                fillOpacity: 0.16,
+                weight: 2,
+                radius: radius
+            }).addTo(scMapLayers);
+
+            const marker = L.marker([lat, lng]).addTo(scMapLayers);
+            marker.bindPopup(
+                `<div class="fs-8">` +
+                `<strong>${nama}</strong> <code>${kode}</code>` +
+                (isPrimary ? ` <span class="badge bg-primary ms-1">Utama</span>` : '') +
+                `<div class="text-muted mt-1">${alamat}</div>` +
+                `<div class="mt-1">Koordinat: <code>${lat.toFixed(6)}, ${lng.toFixed(6)}</code> · Radius: <strong>${radius}m</strong></div>` +
+                `</div>`
+            );
+
+            bounds.extend([lat, lng]);
+            if (circle.getBounds) bounds.extend(circle.getBounds());
+            if (focusKode && kode === focusKode) {
+                focusedMarker = marker;
+            }
+        });
+
+        $('#scMapPointBadge').text(`${validCount} titik aktif`);
+
+        if (validCount > 0 && bounds.isValid()) {
+            scMapInstance.fitBounds(bounds, { padding: [36, 36], maxZoom: 15 });
+            if (focusedMarker) {
+                setTimeout(() => focusedMarker.openPopup(), 180);
+            }
+            $('#scMapStatusText').text(`Menampilkan ${validCount} lokasi cabang terpilih beserta radius geofence.`);
+        } else {
+            scMapInstance.setView([SC_DEFAULT_LAT, SC_DEFAULT_LNG], 11);
+            $('#scMapStatusText').text('Belum ada cabang terpilih yang memiliki koordinat lokasi.');
+        }
+    }
+
+    document.getElementById('setCabangKaryawanModal').addEventListener('shown.bs.modal', function () {
+        if (!scMapInstance && typeof L !== 'undefined') {
+            scMapInstance = L.map('scCabangMap').setView([SC_DEFAULT_LAT, SC_DEFAULT_LNG], 11);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxZoom: 19,
+                attribution: '&copy; OpenStreetMap'
+            }).addTo(scMapInstance);
+            scMapLayers = L.layerGroup().addTo(scMapInstance);
+        }
+        if (scMapInstance) {
+            setTimeout(() => {
+                scMapInstance.invalidateSize();
+                renderSetCabangMap();
+            }, 160);
+        }
+    });
+
+    $(document).on('change', '.sc-primary-radio', function () {
+        const kode = String($(this).val() || '');
+        $('#scPrimaryCabang').val(kode);
+        if (kode) {
+            $(`.sc-cabang-cb[value="${kode}"]`).prop('checked', true);
+        }
+        renderSetCabangMap(kode || null);
+    });
+
+    $(document).on('change', '.sc-cabang-cb', function () {
+        const kode = String($(this).val() || '');
+        const checked = $(this).is(':checked');
+        const currentPrimary = String($('#scPrimaryCabang').val() || '');
+
+        if (checked && !currentPrimary) {
+            $('#scPrimaryCabang').val(kode);
+            $(`.sc-primary-radio[value="${kode}"]`).prop('checked', true);
+        } else if (!checked && currentPrimary === kode) {
+            const nextChecked = String($('.sc-cabang-cb:checked').first().val() || '');
+            $('#scPrimaryCabang').val(nextChecked);
+            if (nextChecked) {
+                $(`.sc-primary-radio[value="${nextChecked}"]`).prop('checked', true);
+            } else {
+                $('.sc-primary-radio').prop('checked', false);
+            }
+        }
+        renderSetCabangMap(checked ? kode : null);
+    });
+
+    $('#btnScCheckAll').on('click', function () {
+        $('.sc-cabang-cb').prop('checked', true);
+        if (!$('#scPrimaryCabang').val()) {
+            const firstKode = String($('.sc-cabang-cb:first').val() || '');
+            if (firstKode) {
+                $('#scPrimaryCabang').val(firstKode);
+                $(`.sc-primary-radio[value="${firstKode}"]`).prop('checked', true);
+            }
+        }
+        renderSetCabangMap();
+    });
+
+    $('#btnScResetPrimary').on('click', function () {
+        const primaryKode = String($('#scPrimaryCabang').val() || '');
+        $('.sc-cabang-cb').prop('checked', false);
+        if (primaryKode) {
+            $(`.sc-cabang-cb[value="${primaryKode}"]`).prop('checked', true);
+            $(`.sc-primary-radio[value="${primaryKode}"]`).prop('checked', true);
+        }
+        renderSetCabangMap(primaryKode || null);
+    });
+
+    $container.on('click', '.btn-set-cabang-karyawan', function () {
+        const d = $(this).data();
+        const primaryKode = String(d.primaryCabang || '');
+        $('#scNik').val(d.nik);
+        $('#scPrimaryCabang').val(primaryKode);
+        $('#scNikDisplay').text(d.nik);
+        $('#scNamaDisplay').text(d.nama);
+        $('.sc-cabang-cb').prop('checked', false);
+        $('.sc-primary-radio').prop('checked', false);
+        const list = Array.isArray(d.aksesCabang) ? d.aksesCabang : [];
+        list.forEach((kode) => {
+            $(`.sc-cabang-cb[value="${kode}"]`).prop('checked', true);
+        });
+        if (primaryKode) {
+            $(`.sc-cabang-cb[value="${primaryKode}"]`).prop('checked', true);
+            $(`.sc-primary-radio[value="${primaryKode}"]`).prop('checked', true);
+        }
+        syncSetCabangCards();
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('setCabangKaryawanModal')).show();
+    });
+
+    $('#setCabangKaryawanForm').on('submit', function (e) {
+        e.preventDefault();
+        const nik = $('#scNik').val();
+        AppApi.put(`${updateBaseUrl}/${encodeURIComponent(nik)}/cabang`, $(this).serialize()).then(() => {
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('setCabangKaryawanModal')).hide();
             loadTable(1);
         });
     });

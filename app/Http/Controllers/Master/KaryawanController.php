@@ -38,6 +38,7 @@ class KaryawanController extends Controller
             'search' => $request->query('search', ''),
             'kode_cabang' => $request->query('kode_cabang', ''),
             'kode_dept' => $request->query('kode_dept', ''),
+            'kode_jabatan' => $request->query('kode_jabatan', ''),
             'per_page' => $request->query('per_page', 10),
             'page' => $request->query('page', 1),
         ], false, false);
@@ -72,6 +73,8 @@ class KaryawanController extends Controller
             'status_karyawan' => 'nullable|in:T,K,M,H,O',
             'status_aktif_karyawan' => 'nullable|in:0,1',
             'id_user' => 'nullable|integer',
+            'akses_cabang' => 'nullable|array',
+            'akses_cabang.*' => 'string|max:10',
         ]);
 
         try {
@@ -107,6 +110,8 @@ class KaryawanController extends Controller
             'status_karyawan' => 'nullable|in:T,K,M,H,O',
             'status_aktif_karyawan' => 'nullable|in:0,1',
             'id_user' => 'nullable|integer',
+            'akses_cabang' => 'nullable|array',
+            'akses_cabang.*' => 'string|max:10',
         ]);
 
         try {
@@ -173,6 +178,34 @@ class KaryawanController extends Controller
     {
         try {
             $res = MasterHrFacade::execute('unlink_user_for_karyawan', ['nik' => $nik]);
+
+            return response()->json(['success' => true, 'message' => $res['message']]);
+        } catch (ValidationException $e) {
+            return response()->json(['success' => false, 'message' => collect($e->errors())->flatten()->first(), 'errors' => $e->errors()], 422);
+        } catch (\Throwable $e) {
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 500);
+        }
+    }
+
+    /**
+     * Memperbarui akses multi-cabang karyawan pada pivot karyawan_cabang.
+     *
+     * @route PUT /master/api-data/karyawan/{nik}/cabang (master.karyawan.sync-cabang)
+     */
+    public function syncCabang(Request $request, string $nik): JsonResponse
+    {
+        $validated = $request->validate([
+            'kode_cabang' => 'nullable|string|max:10',
+            'akses_cabang' => 'nullable|array',
+            'akses_cabang.*' => 'string|max:10',
+        ]);
+
+        try {
+            $res = MasterHrFacade::execute('sync_karyawan_cabang', [
+                'nik' => $nik,
+                'kode_cabang' => $validated['kode_cabang'] ?? null,
+                'akses_cabang' => $validated['akses_cabang'] ?? [],
+            ]);
 
             return response()->json(['success' => true, 'message' => $res['message']]);
         } catch (ValidationException $e) {

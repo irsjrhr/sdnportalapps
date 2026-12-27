@@ -67,4 +67,17 @@ BEGIN
             SELECT 1 FROM public.users_karyawan WHERE id_user = v_user_id OR nik = '202400001'
         );
     END IF;
+
+    -- 6. Pivot karyawan_cabang (1 Karyawan punya banyak Cabang)
+    INSERT INTO public.karyawan_cabang (nik, kode_cabang, created_at, updated_at)
+    SELECT kc.nik, kc.kode_cabang, v_now, v_now
+    FROM (VALUES
+        ('202400001', 'PST'),
+        ('202400001', 'BDG')
+    ) AS kc(nik, kode_cabang)
+    WHERE EXISTS (SELECT 1 FROM public.karyawan k WHERE k.nik = kc.nik)
+      AND EXISTS (SELECT 1 FROM public.cabang c WHERE c.kode_cabang = kc.kode_cabang)
+      AND NOT EXISTS (
+          SELECT 1 FROM public.karyawan_cabang x WHERE x.nik = kc.nik AND x.kode_cabang = kc.kode_cabang
+      );
 END $$;

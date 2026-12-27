@@ -35,4 +35,9 @@ class Cabang extends Model
     {
         return $this->hasMany(Karyawan::class, 'kode_cabang', 'kode_cabang');
     }
+
+    public function karyawanCabangs(): HasMany
+    {
+        return $this->hasMany(KaryawanCabang::class, 'kode_cabang', 'kode_cabang');
+    }
 }

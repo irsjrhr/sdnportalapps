@@ -66,4 +66,17 @@ BEGIN
     INSERT INTO dbo.users_karyawan (id_user, nik, created_at, updated_at)
     VALUES (@UserId, N'202400001', @now, @now);
 END;
+
+-- 6. Pivot karyawan_cabang (1 Karyawan punya banyak Cabang)
+INSERT INTO dbo.karyawan_cabang (nik, kode_cabang, created_at, updated_at)
+SELECT kc.nik, kc.kode_cabang, @now, @now
+FROM (VALUES
+    (N'202400001', N'PST'),
+    (N'202400001', N'BDG')
+) AS kc(nik, kode_cabang)
+WHERE EXISTS (SELECT 1 FROM dbo.karyawan k WHERE k.nik = kc.nik)
+  AND EXISTS (SELECT 1 FROM dbo.cabang c WHERE c.kode_cabang = kc.kode_cabang)
+  AND NOT EXISTS (
+      SELECT 1 FROM dbo.karyawan_cabang x WHERE x.nik = kc.nik AND x.kode_cabang = kc.kode_cabang
+  );
 GO

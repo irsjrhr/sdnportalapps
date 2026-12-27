@@ -8,6 +8,7 @@ use App\Models\Master\Cabang;
 use App\Models\Master\Departemen;
 use App\Models\Master\Jabatan;
 use App\Models\Master\Karyawan;
+use App\Models\Master\KaryawanCabang;
 use App\Models\Master\Role;
 use App\Models\Master\User;
 use App\Models\Master\UserKaryawan;
@@ -186,10 +187,12 @@ class MasterHrService extends BaseBusinessService
         $search = trim((string) $this->getPayloadValue('search', ''));
         $kodeCabang = trim((string) $this->getPayloadValue('kode_cabang', ''));
         $kodeDept = trim((string) $this->getPayloadValue('kode_dept', ''));
+        $kodeJabatan = trim((string) $this->getPayloadValue('kode_jabatan', ''));
         $perPage = $this->resolvePerPage();
 
         $query = Karyawan::with([
-            'cabang:kode_cabang,nama_cabang',
+            'cabang:kode_cabang,nama_cabang,alamat_cabang,lat,long',
+            'cabangs:kode_cabang,nama_cabang,alamat_cabang',
             'departemen:kode_dept,nama_dept',
             'jabatan:kode_jabatan,nama_jabatan',
             'userKaryawan.user:id,name,username,email',
@@ -203,15 +206,21 @@ class MasterHrService extends BaseBusinessService
             });
         }
         if ($kodeCabang !== '') {
-            $query->where('kode_cabang', $kodeCabang);
+            $query->where(function ($q) use ($kodeCabang) {
+                $q->where('kode_cabang', $kodeCabang)
+                    ->orWhereHas('cabangs', fn ($sq) => $sq->where('cabang.kode_cabang', $kodeCabang));
+            });
         }
         if ($kodeDept !== '') {
             $query->where('kode_dept', $kodeDept);
         }
+        if ($kodeJabatan !== '') {
+            $query->where('kode_jabatan', $kodeJabatan);
+        }
 
         return ResponseContract::success_ok('Data karyawan dimuat.', [
             'karyawans' => $query->paginate($perPage)->withQueryString(),
-            'cabangs' => Cabang::orderBy('nama_cabang')->get(['kode_cabang', 'nama_cabang']),
+            'cabangs' => Cabang::orderBy('nama_cabang')->get(['kode_cabang', 'nama_cabang', 'alamat_cabang', 'lat', 'long', 'radius_cabang']),
             'departemens' => Departemen::orderBy('nama_dept')->get(['kode_dept', 'nama_dept']),
             'jabatans' => Jabatan::orderBy('nama_jabatan')->get(['kode_jabatan', 'nama_jabatan']),
             'users' => User::whereDoesntHave('userKaryawan')->orderBy('name')->get(['id', 'name', 'username', 'email']),
@@ -222,7 +231,7 @@ class MasterHrService extends BaseBusinessService
     public function get_karyawan_options(): array
     {
         return ResponseContract::success_ok('Opsi master HR dimuat.', [
-            'cabangs' => Cabang::orderBy('nama_cabang')->get(['kode_cabang', 'nama_cabang']),
+            'cabangs' => Cabang::orderBy('nama_cabang')->get(['kode_cabang', 'nama_cabang', 'alamat_cabang', 'lat', 'long', 'radius_cabang']),
             'departemens' => Departemen::orderBy('nama_dept')->get(['kode_dept', 'nama_dept']),
             'jabatans' => Jabatan::orderBy('nama_jabatan')->get(['kode_jabatan', 'nama_jabatan']),
             'users' => User::whereDoesntHave('userKaryawan')->orderBy('name')->get(['id', 'name', 'username', 'email']),
@@ -248,6 +257,9 @@ class MasterHrService extends BaseBusinessService
             'status_karyawan' => (string) $this->getPayloadValue('status_karyawan', 'T'),
             'status_aktif_karyawan' => (string) $this->getPayloadValue('status_aktif_karyawan', '1'),
         ]);
+
+        $aksesCabang = (array) $this->getPayloadValue('akses_cabang', []);
+        $this->syncCabangPivot($karyawan->nik, array_merge([$karyawan->kode_cabang], $aksesCabang));
 
         $userId = $this->getPayloadValue('id_user');
         if ($userId) {
@@ -279,8 +291,16 @@ class MasterHrService extends BaseBusinessService
             'status_aktif_karyawan' => (string) $this->getPayloadValue('status_aktif_karyawan', '1'),
         ]);
 
+        if ($this->payloadHas('akses_cabang')) {
+            $aksesCabang = (array) $this->getPayloadValue('akses_cabang', []);
+            $this->syncCabangPivot($karyawan->nik, array_merge([$karyawan->kode_cabang], $aksesCabang));
+        }
+
         if ($this->payloadHas('id_user')) {
-            $userId = $this->getPayloadValue('id_user');
+            $aksesCabang = (array) $this->getPayloadValue('akses_cabang', []);
+        $this->syncCabangPivot($karyawan->nik, array_merge([$karyawan->kode_cabang], $aksesCabang));
+
+        $userId = $this->getPayloadValue('id_user');
             $existingPivot = UserKaryawan::where('nik', $karyawan->nik)->first();
 
             if (! $userId) {
@@ -306,6 +326,50 @@ class MasterHrService extends BaseBusinessService
         $karyawan->delete();
 
         return ResponseContract::success_ok('Data karyawan berhasil dihapus.');
+    }
+
+    /**
+     * Memperbarui daftar akses multi-cabang milik karyawan pada pivot karyawan_cabang.
+     */
+    public function sync_karyawan_cabang(): array
+    {
+        $nik = (string) $this->getPayloadValue('nik');
+        $karyawan = Karyawan::findOrFail($nik);
+        $kodeCabangUtama = strtoupper(trim((string) $this->getPayloadValue('kode_cabang', '')));
+        $aksesCabang = (array) $this->getPayloadValue('akses_cabang', []);
+
+        if ($kodeCabangUtama !== '' && $kodeCabangUtama !== $karyawan->kode_cabang) {
+            $karyawan->update(['kode_cabang' => $kodeCabangUtama]);
+        }
+
+        $this->syncCabangPivot($karyawan->nik, array_merge([$karyawan->kode_cabang], $aksesCabang));
+
+        return ResponseContract::success_ok("Akses cabang untuk {$karyawan->nama_karyawan} berhasil diperbarui.");
+    }
+
+    private function syncCabangPivot(string $nik, array $kodeCabangs): void
+    {
+        $targetCodes = array_values(array_unique(array_filter(array_map(
+            fn ($c) => strtoupper(trim((string) $c)),
+            $kodeCabangs
+        ))));
+
+        $existing = KaryawanCabang::where('nik', $nik)->get();
+        foreach ($existing as $pivot) {
+            if (! in_array($pivot->kode_cabang, $targetCodes, true)) {
+                $pivot->delete();
+            }
+        }
+
+        $existingCodes = $existing->pluck('kode_cabang')->all();
+        foreach ($targetCodes as $code) {
+            if (! in_array($code, $existingCodes, true)) {
+                KaryawanCabang::create([
+                    'nik' => $nik,
+                    'kode_cabang' => $code,
+                ]);
+            }
+        }
     }
 
     /**

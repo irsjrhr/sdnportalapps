@@ -4,7 +4,7 @@
             <tr>
                 <th>NIK</th>
                 <th>Nama Karyawan</th>
-                <th>Cabang</th>
+                <th>Kantor Cabang</th>
                 <th>Departemen</th>
                 <th>Jabatan</th>
                 <th>Akun User (<code>users_karyawan</code>)</th>
@@ -23,7 +23,23 @@
                         <div class="fw-semibold">{{ $row->nama_karyawan }}</div>
                         <small class="text-muted">{{ $row->no_hp ?: '-' }}</small>
                     </td>
-                    <td>{{ $row->cabang?->nama_cabang ?? $row->kode_cabang }}</td>
+                    <td>
+                        <div class="fw-semibold">{{ $row->cabang?->nama_cabang ?? $row->kode_cabang }}</div>
+                        <small class="text-muted d-block mb-1">
+                            <i class="fa-solid fa-location-dot me-1 text-secondary"></i>{{ $row->cabang?->alamat_cabang ?: '-' }}
+                        </small>
+                        @if ($row->cabangs && $row->cabangs->isNotEmpty())
+                            <div class="d-flex flex-wrap gap-1 align-items-center">
+                                <span class="text-muted" style="font-size: 10px;">Akses:</span>
+                                @foreach ($row->cabangs as $cb)
+                                    <span class="badge {{ $cb->kode_cabang === $row->kode_cabang ? 'bg-primary-subtle text-primary border border-primary-subtle' : 'bg-light text-dark border' }}"
+                                          style="font-size: 10px;" title="{{ $cb->nama_cabang }}">
+                                        {{ $cb->kode_cabang }}
+                                    </span>
+                                @endforeach
+                            </div>
+                        @endif
+                    </td>
                     <td>{{ $row->departemen?->nama_dept ?? $row->kode_dept }}</td>
                     <td>{{ $row->jabatan?->nama_jabatan ?? $row->kode_jabatan }}</td>
                     <td>
@@ -46,6 +62,15 @@
                         <div class="d-flex flex-column align-items-end gap-1">
                             <div class="btn-group" role="group">
                                 @can('master.karyawan.update')
+                                    <button type="button"
+                                        class="btn btn-sm btn-outline-secondary btn-set-cabang-karyawan"
+                                        data-nik="{{ $row->nik }}"
+                                        data-nama="{{ $row->nama_karyawan }}"
+                                        data-primary-cabang="{{ $row->kode_cabang }}"
+                                        data-akses-cabang='@json($row->cabangs ? $row->cabangs->pluck("kode_cabang")->values() : [])'
+                                        title="Set Multi-Cabang Karyawan">
+                                        <i class="fa-solid fa-map"></i>
+                                    </button>
                                     <button type="button" class="btn btn-sm btn-outline-primary btn-edit-karyawan"
                                         data-nik="{{ $row->nik }}"
                                         data-ktp="{{ $row->no_ktp }}"
@@ -53,6 +78,7 @@
                                         data-tempat-lahir="{{ $row->tempat_lahir }}"
                                         data-tgl-lahir="{{ optional($row->tanggal_lahir)->format('Y-m-d') }}"
                                         data-cabang="{{ $row->kode_cabang }}"
+                                        data-akses-cabang='@json($row->cabangs ? $row->cabangs->pluck("kode_cabang")->values() : [])'
                                         data-dept="{{ $row->kode_dept }}"
                                         data-jabatan="{{ $row->kode_jabatan }}"
                                         data-hp="{{ $row->no_hp }}"

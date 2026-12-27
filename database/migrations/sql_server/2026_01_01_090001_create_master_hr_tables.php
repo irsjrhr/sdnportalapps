@@ -16,6 +16,7 @@ return new class extends Migration
     public function down(): void
     {
         $schema = Schema::connection($this->connection);
+        $schema->dropIfExists('karyawan_cabang');
         $schema->dropIfExists('users_karyawan');
         $schema->dropIfExists('karyawan');
         $schema->dropIfExists('jabatan');

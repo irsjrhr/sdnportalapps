@@ -7,6 +7,7 @@ use App\Models\Master\Cabang;
 use App\Models\Master\Departemen;
 use App\Models\Master\Jabatan;
 use App\Models\Master\Karyawan;
+use App\Models\Master\KaryawanCabang;
 use App\Models\Master\UserKaryawan;
 use App\Models\Setting\SettingsUiTemplate;
 use App\Models\Setting\SettingsUserProfile;
@@ -47,6 +48,7 @@ use App\Observers\Master\CabangObserver;
 use App\Observers\Master\DepartemenObserver;
 use App\Observers\Master\JabatanObserver;
 use App\Observers\Master\KaryawanObserver;
+use App\Observers\Master\KaryawanCabangObserver;
 use App\Observers\Master\UserKaryawanObserver;
 use App\Observers\Setting\SettingsUiTemplateObserver;
 use App\Observers\Setting\SettingsUserProfileObserver;
@@ -155,6 +157,7 @@ class AppServiceProvider extends ServiceProvider
         Departemen::observe(DepartemenObserver::class);
         Jabatan::observe(JabatanObserver::class);
         Karyawan::observe(KaryawanObserver::class);
+        KaryawanCabang::observe(KaryawanCabangObserver::class);
         UserKaryawan::observe(UserKaryawanObserver::class);
 
         // Setting Observers

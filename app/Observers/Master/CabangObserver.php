@@ -74,7 +74,7 @@ class CabangObserver
      */
     public function validateDeleteSoft(Cabang $cabang): void
     {
-        if ($cabang->karyawans()->exists()) {
+        if ($cabang->karyawans()->exists() || $cabang->karyawanCabangs()->exists()) {
             throw ValidationException::withMessages([
                 'cabang' => ["Cabang '{$cabang->nama_cabang}' tidak dapat dihapus karena masih digunakan oleh data karyawan."],
             ]);

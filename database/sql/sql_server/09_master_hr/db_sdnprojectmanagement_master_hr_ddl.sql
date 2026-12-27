@@ -97,4 +97,20 @@ BEGIN
         CONSTRAINT FK_users_karyawan_nik FOREIGN KEY (nik) REFERENCES dbo.karyawan (nik) ON UPDATE CASCADE ON DELETE NO ACTION
     );
 END;
+
+IF OBJECT_ID(N'dbo.karyawan_cabang', N'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.karyawan_cabang (
+        id          BIGINT IDENTITY(1,1) NOT NULL,
+        nik         NVARCHAR(20) NOT NULL,
+        kode_cabang NVARCHAR(10) NOT NULL,
+        created_at  DATETIME2(0) NULL,
+        updated_at  DATETIME2(0) NULL,
+
+        CONSTRAINT PK_karyawan_cabang PRIMARY KEY CLUSTERED (id),
+        CONSTRAINT UQ_karyawan_cabang_nik_kode UNIQUE (nik, kode_cabang),
+        CONSTRAINT FK_karyawan_cabang_nik FOREIGN KEY (nik) REFERENCES dbo.karyawan (nik) ON UPDATE CASCADE ON DELETE CASCADE,
+        CONSTRAINT FK_karyawan_cabang_kode FOREIGN KEY (kode_cabang) REFERENCES dbo.cabang (kode_cabang) ON UPDATE NO ACTION ON DELETE NO ACTION
+    );
+END;
 GO

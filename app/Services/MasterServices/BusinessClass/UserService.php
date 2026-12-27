@@ -10,6 +10,7 @@ use App\Services\Core\Pattern\BaseBusinessService;
 use App\Services\Core\Pattern\ResponseContract;
 use App\Traits\Auditable;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
 
 class UserService extends BaseBusinessService
 {
@@ -33,7 +34,21 @@ class UserService extends BaseBusinessService
         $perPage = (int) $this->getPayloadValue('per_page', 10);
         $perPage = in_array($perPage, [10, 25, 50, 100], true) ? $perPage : 10;
 
-        $query = User::with('roles')->orderBy('name');
+        $with = ['roles'];
+        try {
+            if (Schema::connection('pqsql-dbsdnprojectmanagement')->hasTable('users_karyawan')) {
+                $with = array_merge($with, [
+                    'userKaryawan.karyawan.cabang:kode_cabang,nama_cabang,alamat_cabang,lat,long,radius_cabang',
+                    'userKaryawan.karyawan.cabangs:kode_cabang,nama_cabang,alamat_cabang,lat,long,radius_cabang',
+                    'userKaryawan.karyawan.departemen:kode_dept,nama_dept',
+                    'userKaryawan.karyawan.jabatan:kode_jabatan,nama_jabatan',
+                ]);
+            }
+        } catch (\Throwable $e) {
+            // Abaikan bila tabel HR belum dimigrasi
+        }
+
+        $query = User::with($with)->orderBy('name');
 
         if ($search !== '') {
             $query->where(function ($q) use ($search) {
