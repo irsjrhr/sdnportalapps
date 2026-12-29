@@ -91,4 +91,16 @@ class OpeningBalanceController extends Controller
 
         return $this->crudResponse($request, $res, 'cardstock.opening-balances', 'Gagal melakukan Roll-Forward Saldo Awal.');
     }
+
+    /**
+     * Menghapus permanen (Hard Delete) satu baris Saldo Awal Bulan.
+     *
+     * @route DELETE /master/api-data/cardstock/opening-balances/{id} (cardstock.opening-balances.destroy)
+     */
+    public function destroy(Request $request, int $id): RedirectResponse|JsonResponse
+    {
+        $res = OpeningBalanceFacade::execute('destroy', ['opening_balance_id' => $id]);
+
+        return $this->crudResponse($request, $res, 'cardstock.opening-balances', 'Gagal menghapus Saldo Awal Bulan.');
+    }
 }

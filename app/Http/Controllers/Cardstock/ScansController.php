@@ -58,13 +58,12 @@ class ScansController extends Controller
         $data = $result['data'] ?? [];
 
         return view('cardstock.scans_async', [
-            'counts' => $data['counts'] ?? ['all' => 0, 'active' => 0, 'voided' => 0],
             'groups' => $data['groups'] ?? [],
         ]);
     }
 
     // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-    // SECTION: SERVICE / SERVER BE (Operasi Koreksi Qty/UoM & Void/Restore)
+    // SECTION: SERVICE / SERVER BE (Operasi Koreksi Qty/UoM & Hard Delete)
     // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
     /**
@@ -86,29 +85,15 @@ class ScansController extends Controller
     }
 
     /**
-     * Menandai baris item scan sebagai VOID (is_voided = true, tanpa SoftDeletes).
+     * Menghapus permanen (Hard Delete) baris item scan tanpa SoftDeletes.
      *
-     * @route POST /cardstock/api-data/scans/items/{detailId}/void (cardstock.scans.items.void)
+     * @route DELETE /cardstock/api-data/scans/items/{detailId} (cardstock.scans.items.destroy)
      */
-    public function voidItem(Request $request, int $detailId): JsonResponse
+    public function destroyItem(Request $request, int $detailId): JsonResponse
     {
-        $result = ScanManagementFacade::execute('voidItem', [
+        $result = ScanManagementFacade::execute('deleteItem', [
             'detail_id' => $detailId,
-            'reason' => $request->input('reason', 'Dibatalkan (Void) oleh Admin pada Manage Data Scan'),
-        ]);
-
-        return response()->json($result, (int) ($result['http_status'] ?? 200));
-    }
-
-    /**
-     * Mengaktifkan kembali baris item scan yang sebelumnya di-Void (is_voided = false).
-     *
-     * @route POST /cardstock/api-data/scans/items/{detailId}/restore (cardstock.scans.items.restore)
-     */
-    public function restoreVoidItem(int $detailId): JsonResponse
-    {
-        $result = ScanManagementFacade::execute('restoreVoidItem', [
-            'detail_id' => $detailId,
+            'reason' => $request->input('reason', 'Dihapus permanen oleh Admin pada Manage Data Scan'),
         ]);
 
         return response()->json($result, (int) ($result['http_status'] ?? 200));

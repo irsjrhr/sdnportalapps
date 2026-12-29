@@ -95,7 +95,7 @@
                     <!-- Main Login Form -->
                     <form id="loginForm" method="POST" action="{{ route('login') }}" novalidate>
                         @csrf
-                        <input type="hidden" id="loginRedirectTarget" value="{{ route('entry.index') }}">
+                        <input type="hidden" id="loginRedirectTarget" value="{{ route('applauncher.index') }}">
 
                         <!-- Username / Email Input -->
                         <div class="mb-3">

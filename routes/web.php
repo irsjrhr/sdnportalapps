@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AppLauncher\AppLauncherController;
 use App\Http\Controllers\Cardstock\CategoriesController as CardstockCategoriesController;
 use App\Http\Controllers\Cardstock\DashboardController as CardstockDashboardController;
 use App\Http\Controllers\Cardstock\ItemsController as CardstockItemsController;
@@ -30,7 +31,6 @@ use App\Http\Controllers\Monitoring\LogController as MonitoringLogController;
 use App\Http\Controllers\Monitoring\NetworkDashboardController;
 use App\Http\Controllers\Monitoring\ServersController;
 use App\Http\Controllers\Monitoring\TrafficController;
-use App\Http\Controllers\Entry\EntryController;
 use App\Http\Controllers\Setting\AccountController;
 use App\Http\Controllers\Setting\AccountSecurityController;
 use App\Http\Controllers\Setting\UiTemplatingController;
@@ -57,772 +57,578 @@ use Illuminate\Support\Facades\Route;
 
 Route::middleware('auth')->group(function () {
     // =========================================================================
-    // SECTION FE (View Halaman, Partial Async & Download) - Tanpa Middleware Permission
+    // ROOT, APP LAUNCHER & SHARED MEDIA (BEBAS AUTORISASI MODUL)
     // =========================================================================
-
-    // ++++++ ROOT & ENTRY HUB (BEBAS AUTORISASI MODUL) + APP ENTRY POINTS
-    // [FE - PAGE]
-    // Root "/" diarahkan ke Entry Hub netral (/entry) yang hanya membutuhkan middleware "auth"
+    // Root "/" diarahkan ke App Launcher netral (/applauncher) yang hanya membutuhkan middleware "auth"
     // agar seluruh akun terautentikasi selalu punya halaman awal tanpa risiko 403 pasca-login.
-    Route::get('/', fn() => redirect()->route('entry.index'));
-    Route::get('/entry', [EntryController::class, 'index'])->name('entry.index');
-
-    // App Entry Points (/master, /workspace, /cardstock, /monitoring, /setting):
-    // Sengaja tidak dipasangi ->can(...) tunggal di level route karena syarat masuk App bersifat
-    // logika OR (memiliki minimal 1 permission ".view" modul di dalam App tersebut).
-    // Validasi akses & penyaringan modul/section yang tampil dilakukan di EntryController::appEntry()
-    // via AppLandingResolver::accessibleSectionsFor() (mengembalikan 403 jika 0 modul diizinkan).
-    Route::get('/master', [EntryController::class, 'appEntry'])->defaults('appKey', 'master')->name('master.entry');
-    Route::get('/workspace', [EntryController::class, 'appEntry'])->defaults('appKey', 'workspace')->name('workspace.entry');
-    Route::get('/cardstock', [EntryController::class, 'appEntry'])->defaults('appKey', 'cardstock')->name('cardstock.entry');
-    Route::get('/monitoring', [EntryController::class, 'appEntry'])->defaults('appKey', 'monitoring')->name('monitoring.entry');
-    Route::get('/setting', [EntryController::class, 'appEntry'])->defaults('appKey', 'setting')->name('setting.entry');
-    //++++++ END OF ROOT & ENTRY HUB + APP ENTRY POINTS
-
-    // -------------------------------------------------------------------------
-    // [App: Workspace]
-    // -------------------------------------------------------------------------
-
-    // ++++++ WORKSPACE - DASHBOARD WORKSPACE
-    // [FE - PAGE]
-    Route::get('/workspace/dashboard', [WorkspaceDashboardController::class, 'index'])->can('workspace.dashboard.view')->name('workspace.dashboard');
-    // [FE - ASYNC]
-    // Memuat partial KPI & grafik Chart.js Dashboard Workspace secara async (lintas proyek)
-    Route::get('/workspace/dashboard/async', [WorkspaceDashboardController::class, 'indexAsync'])->name('workspace.dashboard.async');
-    //++++++ END OF WORKSPACE - DASHBOARD WORKSPACE
-
-    // ++++++ WORKSPACE - KANBAN PROJECT
-    // [FE - PAGE]
-    Route::get('/workspace/kanban-project', [KanbanProjectController::class, 'index'])->can('workspace.kanban-project.view')->name('workspace.kanban-project');
-    // [FE - ASYNC]
-    // Memuat partial papan Kanban Board proyek secara asynchronous beserta payload daftar proyek (filter search, status, priority)
-    Route::get('/workspace/kanban-project/kanban-board-async', [KanbanProjectController::class, 'kanbanBoardAsync'])
-        ->can('workspace.kanban-project.kanban-board.view')
-        ->name('workspace.kanban-project.kanban-board.async');
-    // Memuat partial tab Board & List View (Grid Board & Table List proyek)
-    Route::get('/workspace/kanban-project/board-list-async', [KanbanProjectController::class, 'boardListAsync'])
-        ->can('workspace.kanban-project.board-list.view')
-        ->name('workspace.kanban-project.board-list.async');
-    // Memuat partial tab Portofolio Dashboard pada halaman Kanban Project
-    Route::get('/workspace/kanban-project/dashboard-async', [KanbanProjectController::class, 'dashboardAsync'])
-        ->can('workspace.kanban-project.dashboard.view')
-        ->name('workspace.kanban-project.dashboard.async');
-    // Memuat partial tab Calendar & Timeline (Calendar Grid & Gantt Timeline proyek)
-    Route::get('/workspace/kanban-project/timeline-async', [KanbanProjectController::class, 'timelineAsync'])
-        ->can('workspace.kanban-project.calendar-timeline.view')
-        ->name('workspace.kanban-project.timeline.async');
-    // Memuat partial shell tab Role & Permission Project pada Kanban Project
-    Route::get('/workspace/kanban-project/role-permissions-async', [KanbanProjectController::class, 'rolePermissionsHubAsync'])
-        ->can('workspace.kanban-project.role-permission.view')
-        ->name('workspace.kanban-project.role-permissions.async');
-    // Mengambil ringkasan impact relasi sebelum hapus proyek
-    Route::get('/workspace/kanban-project/{project}/delete-impact', [KanbanProjectController::class, 'deleteImpact'])
-        ->can('workspace.kanban-project.delete')
-        ->name('workspace.kanban-project.delete-impact');
-    //++++++ END OF WORKSPACE - KANBAN PROJECT
-
-    // ++++++ WORKSPACE - KANBAN TASK
-    // [FE - PAGE]
-    Route::get('/workspace/kanban-task', [KanbanTaskController::class, 'index'])->can('workspace.kanban-task.view')->name('workspace.kanban-task');
-    Route::get('/workspace/kanban-task/documents/{document}/download', [KanbanTaskController::class, 'downloadDocument'])->can('workspace.kanban-task.view')->name('workspace.kanban-task.documents.download');
-    Route::get('/workspace/kanban-task/documents/{document}/preview', [KanbanTaskController::class, 'previewDocument'])->name('workspace.kanban-task.documents.preview');
-    Route::get('/workspace/documentation/documents/{document}/view', [KanbanTaskController::class, 'showDocument'])->name('workspace.documentation.documents.show');
-    // [FE - ASYNC]
-    // Mengambil daftar file dokumen (BRD, FSD, PRD, ERD, Blueprints, Assets) untuk Asset Modal File Explorer
-    Route::get('/workspace/documentation/asset-modal-files', [KanbanTaskController::class, 'assetModalFiles'])->name('workspace.documentation.asset-modal-files');
-    Route::get('/workspace/documentation/templates', [KanbanTaskController::class, 'documentTemplates'])->name('workspace.documentation.templates');
-    // Memuat partial papan Kanban Board tugas proyek secara asynchronous (kolom status + kartu task)
-    Route::get('/workspace/kanban-task/kanban-board-async', [KanbanTaskController::class, 'kanbanBoardAsync'])
-        ->middleware('project.can:kanban-board.view')
-        ->name('workspace.kanban-task.kanban-board.async');
-    // Memuat partial tab Board & List View (Grid Board & Table List task proyek)
-    Route::get('/workspace/kanban-task/board-list-async', [KanbanTaskController::class, 'boardListAsync'])
-        ->middleware('project.can:board-list.view')
-        ->name('workspace.kanban-task.board-list.async');
-    // Memuat partial tab Calendar & Timeline (Calendar Grid & Gantt Timeline proyek)
-    Route::get('/workspace/kanban-task/timeline-async', [KanbanTaskController::class, 'timelineAsync'])
-        ->middleware('project.can:calendar-timeline.view')
-        ->name('workspace.kanban-task.timeline.async');
-    // Memuat partial tab Portofolio Dashboard khusus proyek aktif
-    Route::get('/workspace/kanban-task/dashboard-async', [KanbanTaskController::class, 'dashboardAsync'])
-        ->middleware('project.can:dashboard.view')
-        ->name('workspace.kanban-task.dashboard.async');
-    // Memuat partial tab Sprint Analytics (metrik velocity, estimasi jam & beban assignee)
-    Route::get('/workspace/kanban-task/sprint-analytics', [KanbanTaskController::class, 'sprintAnalyticsAsync'])
-        ->middleware('project.can:sprint-analytics.view')
-        ->name('workspace.kanban-task.sprint-analytics');
-    // Memuat partial daftar dokumen per kategori (BRD, FSD, PRD, ERD, Blueprint, Assets, Other) dengan search & paginasi
-    Route::get('/workspace/kanban-task/documents-async', [KanbanTaskController::class, 'documentsAsync'])
-        ->middleware('project.can:documentation.view')
-        ->name('workspace.kanban-task.documents.async');
-    // Memuat partial shell tab Documentation Hub (header, dropzone upload & 7 box kategori)
-    Route::get('/workspace/kanban-task/documentation-hub-async', [KanbanTaskController::class, 'documentationHubAsync'])
-        ->middleware('project.can:documentation.view')
-        ->name('workspace.kanban-task.documentation-hub.async');
-    // Memuat partial daftar whiteboard yang terhubung dengan proyek aktif
-    Route::get('/workspace/kanban-task/boards-async', [KanbanTaskController::class, 'boardsAsync'])
-        ->middleware('project.can:board-whiteboard.view')
-        ->name('workspace.kanban-task.boards.async');
-    // Memuat partial shell tab Teams Hub (header, tombol Add Member & filter anggota proyek)
-    Route::get('/workspace/kanban-task/teams-hub-async', [KanbanTaskController::class, 'teamsHubAsync'])
-        ->middleware('project.can:teams.view')
-        ->name('workspace.kanban-task.teams-hub.async');
-    // Memuat partial shell tab Board Whiteboard (kanvas gambar, toolbar & daftar board)
-    Route::get('/workspace/kanban-task/whiteboard-hub-async', [KanbanTaskController::class, 'whiteboardHubAsync'])
-        ->middleware('project.can:board-whiteboard.view')
-        ->name('workspace.kanban-task.whiteboard-hub.async');
-    // Memuat partial tab Setting proyek (preferences, domain & tautan governance)
-    Route::get('/workspace/kanban-task/setting-async', [KanbanTaskController::class, 'settingAsync'])
-        ->middleware('project.can:setting.view')
-        ->name('workspace.kanban-task.setting.async');
-    // Memuat partial tab GitHub Stream (riwayat commit, push event, compare & statistik kontributor)
-    Route::get('/workspace/kanban-task/github-async', [KanbanTaskController::class, 'githubAsync'])
-        ->middleware('project.can:github-stream.view')
-        ->name('workspace.kanban-task.github.async');
-    // Memuat partial tab Overview (ringkasan kode, kategori, status & progres proyek)
-    Route::get('/workspace/kanban-task/overview-async', [KanbanTaskController::class, 'overviewAsync'])
-        ->middleware('project.can:overview.view')
-        ->name('workspace.kanban-task.overview.async');
-    //++++++ END OF WORKSPACE - KANBAN TASK
-
-    // ++++++ WORKSPACE - CALENDAR & TIMELINE
-    // [FE - PAGE]
-    Route::get('/workspace/calendar-timeline', [CalendarTimelineController::class, 'index'])->can('workspace.calendar-timeline.view')->name('workspace.calendar-timeline');
-    Route::get('/workspace/timeline', fn() => redirect()->route('workspace.calendar-timeline'))->can('workspace.calendar-timeline.view')->name('workspace.timeline');
-    //++++++ END OF WORKSPACE - CALENDAR & TIMELINE
-
-    // ++++++ WORKSPACE - CATEGORY STATUS
-    // [FE - PAGE]
-    Route::get('/workspace/category-status', [CategoryStatusController::class, 'index'])->can('workspace.category-status.view')->name('workspace.category-status');
-    // [FE - ASYNC]
-    // Memuat partial tabel daftar task lintas proyek berdasarkan filter status, project & priority
-    Route::get('/workspace/category-status/async', [CategoryStatusController::class, 'indexAsync'])->name('workspace.category-status.async');
-    //++++++ END OF WORKSPACE - CATEGORY STATUS
-
-    // ++++++ WORKSPACE - TEAMS
-    // [FE - PAGE]
-    Route::get('/workspace/teams', [TeamsController::class, 'index'])->can('workspace.teams.view')->name('workspace.teams');
-    // [FE - ASYNC]
-    // Memuat partial daftar anggota tim proyek (mode tabel di Teams atau mode cards di Kanban Task)
-    Route::get('/workspace/teams/async', [TeamsController::class, 'indexAsync'])
-        ->middleware('project.can:teams.view')
-        ->name('workspace.teams.async');
-    // Memuat partial matriks pengaturan Role & Permission Project (checklist, DOM search & filter)
-    Route::get('/workspace/teams/role-permissions-async', [TeamsController::class, 'rolePermissionsAsync'])->name('workspace.teams.role-permissions.async');
-    // Mencari user secara asynchronous untuk box autocomplete pada modal Add Team Member
-    Route::get('/workspace/teams/search-users', [TeamsController::class, 'searchUsers'])->name('workspace.teams.search-users');
-    //++++++ END OF WORKSPACE - TEAMS
-
-    // ++++++ WORKSPACE - SLA TRACKER
-    // [FE - PAGE]
-    Route::get('/workspace/sla', [SlaController::class, 'index'])->can('workspace.sla.view')->name('workspace.sla');
-    // [FE - ASYNC]
-    // Memuat partial kebijakan SLA Tracker & pemantauan tenggat waktu task
-    Route::get('/workspace/sla/async', [SlaController::class, 'indexAsync'])->name('workspace.sla.async');
-    //++++++ END OF WORKSPACE - SLA TRACKER
-
-    // ++++++ WORKSPACE - BOARD (WHITEBOARD)
-    // [FE - PAGE]
-    Route::get('/workspace/board', [BoardController::class, 'index'])->can('workspace.board.view')->name('workspace.board');
-    // [FE - ASYNC]
-    // Memuat partial daftar papan whiteboard pada halaman Whiteboard Studio
-    Route::get('/workspace/board/async', [BoardController::class, 'indexAsync'])
-        ->middleware('project.can:board-whiteboard.view')
-        ->name('workspace.board.async');
-    //++++++ END OF WORKSPACE - BOARD (WHITEBOARD)
-
-    // ++++++ WORKSPACE - MESSAGES
-    // [FE - PAGE]
-    Route::get('/workspace/messages', [MessagesController::class, 'index'])->can('workspace.messages.view')->name('workspace.messages');
-    // [FE - ASYNC]
-    // Memuat partial daftar percakapan & riwayat pesan antar user workspace
-    Route::get('/workspace/messages/async', [MessagesController::class, 'indexAsync'])->name('workspace.messages.async');
-    //++++++ END OF WORKSPACE - MESSAGES
-
-    // ++++++ WORKSPACE - SETTING
-    // [FE - PAGE]
-    Route::get('/workspace/setting', [WorkspaceSettingController::class, 'index'])->can('workspace.setting.view')->name('workspace.setting');
-    //++++++ END OF WORKSPACE - SETTING
-
-    // -------------------------------------------------------------------------
-    // [App: Workspace -> Documentation Suite]
-    // -------------------------------------------------------------------------
-
-    // ++++++ DOCUMENTATION - BRD
-    // [FE - PAGE]
-    Route::get('/workspace/documentation/brd', [BrdController::class, 'index'])->can('workspace.documentation.brd.view')->name('workspace.documentation.brd');
-    // [FE - ASYNC]
-    // Memuat partial daftar dokumen BRD (Business Requirement Document) per proyek
-    Route::get('/workspace/documentation/brd/async', [BrdController::class, 'indexAsync'])
-        ->middleware('project.can:documentation.view')
-        ->name('workspace.documentation.brd.async');
-    //++++++ END OF DOCUMENTATION - BRD
-
-    // ++++++ DOCUMENTATION - FSD
-    // [FE - PAGE]
-    Route::get('/workspace/documentation/fsd', [FsdController::class, 'index'])->can('workspace.documentation.fsd.view')->name('workspace.documentation.fsd');
-    // [FE - ASYNC]
-    // Memuat partial daftar dokumen FSD (Functional Specification Document) per proyek
-    Route::get('/workspace/documentation/fsd/async', [FsdController::class, 'indexAsync'])
-        ->middleware('project.can:documentation.view')
-        ->name('workspace.documentation.fsd.async');
-    //++++++ END OF DOCUMENTATION - FSD
-
-    // ++++++ DOCUMENTATION - PRD
-    // [FE - PAGE]
-    Route::get('/workspace/documentation/prd', [PrdController::class, 'index'])->can('workspace.documentation.prd.view')->name('workspace.documentation.prd');
-    // [FE - ASYNC]
-    // Memuat partial daftar dokumen PRD (Product Requirement Document) per proyek
-    Route::get('/workspace/documentation/prd/async', [PrdController::class, 'indexAsync'])
-        ->middleware('project.can:documentation.view')
-        ->name('workspace.documentation.prd.async');
-    //++++++ END OF DOCUMENTATION - PRD
-
-    // ++++++ DOCUMENTATION - ERD
-    // [FE - PAGE]
-    Route::get('/workspace/documentation/erd', [ErdController::class, 'index'])->can('workspace.documentation.erd.view')->name('workspace.documentation.erd');
-    // [FE - ASYNC]
-    // Memuat partial daftar dokumen ERD (Entity Relationship Diagram) per proyek
-    Route::get('/workspace/documentation/erd/async', [ErdController::class, 'indexAsync'])
-        ->middleware('project.can:documentation.view')
-        ->name('workspace.documentation.erd.async');
-    //++++++ END OF DOCUMENTATION - ERD
-
-    // ++++++ DOCUMENTATION - BLUEPRINTS
-    // [FE - PAGE]
-    Route::get('/workspace/documentation/blueprints', [BlueprintsController::class, 'index'])->can('workspace.documentation.blueprints.view')->name('workspace.documentation.blueprints');
-    // [FE - ASYNC]
-    // Memuat partial daftar dokumen Architecture & System Blueprints per proyek
-    Route::get('/workspace/documentation/blueprints/async', [BlueprintsController::class, 'indexAsync'])
-        ->middleware('project.can:documentation.view')
-        ->name('workspace.documentation.blueprints.async');
-    //++++++ END OF DOCUMENTATION - BLUEPRINTS
-
-    // ++++++ DOCUMENTATION - TRACKING VERSION
-    // [FE - PAGE]
-    Route::get('/workspace/documentation/tracking-version', [TrackingVersionController::class, 'index'])->can('workspace.documentation.tracking-version.view')->name('workspace.documentation.tracking-version');
-    // [FE - ASYNC]
-    // Memuat partial matriks & pohon riwayat versi dokumen proyek (KPI & semantic version)
-    Route::get('/workspace/documentation/tracking-version/async', [TrackingVersionController::class, 'indexAsync'])
-        ->middleware('project.can:documentation.view')
-        ->name('workspace.documentation.tracking-version.async');
-    //++++++ END OF DOCUMENTATION - TRACKING VERSION
-
-    // ++++++ DOCUMENTATION - DOCUMENT TEMPLATES
-    // [FE - PAGE]
-    Route::get('/workspace/documentation/document-templates', [DocumentTemplateController::class, 'index'])->can('workspace.documentation.templates.view')->name('workspace.documentation.document-templates');
-    // [FE - ASYNC]
-    // Memuat partial daftar master template dokumen CMS (BRD, PRD, FSD, ERD, Blueprints) termasuk soft-delete
-    Route::get('/workspace/documentation/document-templates/async', [DocumentTemplateController::class, 'indexAsync'])
-        ->can('workspace.documentation.templates.view')
-        ->name('workspace.documentation.document-templates.async');
-    //++++++ END OF DOCUMENTATION - DOCUMENT TEMPLATES
-
-    // -------------------------------------------------------------------------
-    // [App: Workspace -> Unified CMS Studio]
-    // -------------------------------------------------------------------------
-    // [FE - PAGE] Editor konten CMS terpadu untuk semua sumber tabel & tipe dokumen (?id={id_doc}&embed=1)
-    Route::get('/workspace/cms/{doc_source}/{doc_type}', [CmsController::class, 'editor'])
-        ->name('workspace.cms.editor');
-
-    // ++++++ DOCUMENTATION - COMMENTS
-    // [FE - ASYNC]
-    // Memuat partial HTML daftar komentar (root + threaded replies) secara asynchronous untuk dokumen maupun template
-    Route::get('/workspace/documentation/comments/async', [DocumentCommentController::class, 'indexAsync'])
-        ->name('workspace.documentation.comments.async');
-    // Memuat partial HTML satu box komentar utama + balasannya untuk refresh parsial ringan
-    Route::get('/workspace/documentation/comments/{comment}/async', [DocumentCommentController::class, 'itemAsync'])
-        ->name('workspace.documentation.comments.item-async');
-    //++++++ END OF DOCUMENTATION - COMMENTS
-
-    // -------------------------------------------------------------------------
-    // [App: Monitoring]
-    // -------------------------------------------------------------------------
-
-    // ++++++ MONITORING - INFRASTRUCTURE & ANALYTICS
-    // [FE - PAGE] & [FE - ASYNC]
-    Route::get('/monitoring/dashboard', [MonitoringDashboardController::class, 'index'])->can('monitoring.dashboard.view')->name('monitoring.dashboard');
-    Route::get('/monitoring/dashboard/async', [MonitoringDashboardController::class, 'indexAsync'])->can('monitoring.dashboard.view')->name('monitoring.dashboard.async');
-
-    // ++++++ MONITORING - NETWORK MODULE (DASHBOARD, SERVERS, TRAFFIC, DOMAINS)
-    Route::get('/monitoring/network', fn() => redirect()->route('monitoring.network.dashboard'))->name('monitoring.network');
-    Route::get('/monitoring/network/dashboard', [NetworkDashboardController::class, 'index'])->can('monitoring.dashboard.view')->name('monitoring.network.dashboard');
-    Route::get('/monitoring/network/dashboard/async', [NetworkDashboardController::class, 'indexAsync'])->can('monitoring.dashboard.view')->name('monitoring.network.dashboard.async');
-    Route::get('/monitoring/network/servers', [ServersController::class, 'index'])->can('monitoring.servers.view')->name('monitoring.servers');
-    Route::get('/monitoring/network/servers/async', [ServersController::class, 'indexAsync'])->can('monitoring.servers.view')->name('monitoring.servers.async');
-
-    Route::get('/monitoring/network/traffic', [TrafficController::class, 'index'])->can('monitoring.traffic.view')->name('monitoring.traffic');
-    Route::get('/monitoring/network/traffic/async', [TrafficController::class, 'indexAsync'])->can('monitoring.traffic.view')->name('monitoring.traffic.async');
-
-    Route::get('/monitoring/network/domains', [DomainsController::class, 'index'])->can('monitoring.domains.view')->name('monitoring.domains');
-    Route::get('/monitoring/network/domains/async', [DomainsController::class, 'indexAsync'])->can('monitoring.domains.view')->name('monitoring.domains.async');
-
-    // Legacy redirects ke /monitoring/network/*
-    Route::get('/monitoring/servers', fn() => redirect()->route('monitoring.servers'));
-    Route::get('/monitoring/traffic', fn() => redirect()->route('monitoring.traffic'));
-    Route::get('/monitoring/domains', fn() => redirect()->route('monitoring.domains'));
-
-    Route::get('/monitoring/database', [DatabaseController::class, 'index'])->can('monitoring.database.view')->name('monitoring.database');
-    Route::get('/monitoring/database/dashboard', [DatabaseController::class, 'index'])->defaults('section', 'dashboard')->can('monitoring.database.view')->name('monitoring.database.dashboard');
-    Route::get('/monitoring/database/connections', [DatabaseController::class, 'index'])->defaults('section', 'connections')->can('monitoring.database.view')->name('monitoring.database.connections');
-    Route::get('/monitoring/database/sources', [DatabaseController::class, 'index'])->defaults('section', 'sources')->can('monitoring.database.view')->name('monitoring.database.sources');
-    Route::get('/monitoring/database/sp-templates', [DatabaseController::class, 'index'])->defaults('section', 'sp-templates')->can('monitoring.database.view')->name('monitoring.database.sp-templates');
-    Route::get('/monitoring/database/async', [DatabaseController::class, 'indexAsync'])->can('monitoring.database.view')->name('monitoring.database.async');
-    Route::get('/monitoring/database/export', [DatabaseController::class, 'export'])->can('monitoring.database.view')->name('monitoring.database.export');
-
-    // ++++++ MONITORING - LOGS (LOG MODEL, LOG SERVICES, LOG LOGIN)
-    Route::get('/monitoring/logs/models', [MonitoringLogController::class, 'models'])->can('monitoring.logs.models.view')->name('monitoring.logs.models');
-    Route::get('/monitoring/logs/models/async', [MonitoringLogController::class, 'modelsAsync'])->can('monitoring.logs.models.view')->name('monitoring.logs.models.async');
-
-    Route::get('/monitoring/logs/services', [MonitoringLogController::class, 'services'])->can('monitoring.logs.services.view')->name('monitoring.logs.services');
-    Route::get('/monitoring/logs/services/async', [MonitoringLogController::class, 'servicesAsync'])->can('monitoring.logs.services.view')->name('monitoring.logs.services.async');
-
-    Route::get('/monitoring/logs/logins', [MonitoringLogController::class, 'logins'])->can('monitoring.logs.logins.view')->name('monitoring.logs.logins');
-    Route::get('/monitoring/logs/logins/async', [MonitoringLogController::class, 'loginsAsync'])->can('monitoring.logs.logins.view')->name('monitoring.logs.logins.async');
-    //++++++ END OF MONITORING - INFRASTRUCTURE & ANALYTICS
-
-    // -------------------------------------------------------------------------
-    // [App: Master Data & RBAC]
-    // -------------------------------------------------------------------------
-
-    // ++++++ MASTER - DASHBOARD MASTER
-    // [FE - PAGE]
-    Route::get('/master/dashboard', [MasterDashboardController::class, 'index'])->can('master.dashboard.view')->name('master.dashboard');
-    // [FE - ASYNC]
-    // Memuat partial KPI cards & 5 grafik Chart.js statistik Master Data (App, Module, Permission, Role, Users)
-    Route::get('/master/dashboard/async', [MasterDashboardController::class, 'indexAsync'])->name('master.dashboard.async');
-    //++++++ END OF MASTER - DASHBOARD MASTER
-
-    // ++++++ MASTER - ROLE & ROLE PERMISSION
-    // [FE - PAGE]
-    Route::get('/master/role', [RoleController::class, 'index'])->can('master.role.view')->name('master.role');
-    Route::get('/master/role/{id}/createrolepermission', [RoleController::class, 'createRolePermission'])->can('master.role.permission')->name('master.role.createrolepermission');
-    // [FE - ASYNC]
-    // Memuat partial tabel daftar Role global beserta jumlah user & permission
-    Route::get('/master/role/async', [RoleController::class, 'indexAsync'])->name('master.role.async');
-    //++++++ END OF MASTER - ROLE & ROLE PERMISSION
-
-    // ++++++ MASTER - APP
-    // [FE - PAGE]
-    Route::get('/master/app', [AppController::class, 'index'])->can('master.app.view')->name('master.app');
-    // [FE - ASYNC]
-    // Memuat partial tabel daftar App pada hierarki RBAC beserta jumlah module
-    Route::get('/master/app/async', [AppController::class, 'indexAsync'])->name('master.app.async');
-    //++++++ END OF MASTER - APP
-
-    // ++++++ MASTER - PERMISSION
-    // [FE - PAGE]
-    Route::get('/master/permission', [PermissionController::class, 'index'])->can('master.permission.view')->name('master.permission');
-    // [FE - ASYNC]
-    // Memuat partial tabel daftar Permission global (<app>.<module>.<fiture>) dengan filter module & pencarian
-    Route::get('/master/permission/async', [PermissionController::class, 'indexAsync'])->name('master.permission.async');
-    //++++++ END OF MASTER - PERMISSION
-
-    // ++++++ MASTER - MODULE
-    // [FE - PAGE]
-    Route::get('/master/module', [ModuleController::class, 'index'])->can('master.module.view')->name('master.module');
-    // [FE - ASYNC]
-    // Memuat partial tabel daftar Module per App beserta jumlah permission
-    Route::get('/master/module/async', [ModuleController::class, 'indexAsync'])->name('master.module.async');
-    //++++++ END OF MASTER - MODULE
-
-    // ++++++ MASTER - USERS
-    // [FE - PAGE]
-    Route::get('/master/users', [UsersController::class, 'index'])->can('master.users.view')->name('master.users');
-    // [FE - ASYNC]
-    // Memuat partial tabel daftar Users beserta role tunggal yang dimiliki
-    Route::get('/master/users/async', [UsersController::class, 'indexAsync'])->name('master.users.async');
-    //++++++ END OF MASTER - USERS
-
-    // ++++++ MASTER - ACTIVE AUTHORIZATION MATRIX
-    // [FE - PAGE]
-    Route::get('/master/active-authorization', [ActiveAuthorizationController::class, 'index'])->can('master.active-authorization.view')->name('master.active-authorization');
-    // [FE - ASYNC]
-    // Memuat partial 3 summary distinct (App, Role, Permission aktif), 3 grafik Chart.js & tabel matriks detail user
-    Route::get('/master/active-authorization/async', [ActiveAuthorizationController::class, 'indexAsync'])->name('master.active-authorization.async');
-    //++++++ END OF MASTER - ACTIVE AUTHORIZATION MATRIX
-
-    // ++++++ MASTER - PROJECT ROLE (WORKSPACE PROJECT RBAC)
-    Route::get('/master/project-role', [ProjectRoleController::class, 'index'])->can('master.project-role.view')->name('master.project-role');
-    Route::get('/master/project-role/async', [ProjectRoleController::class, 'indexAsync'])->can('master.project-role.view')->name('master.project-role.async');
-    Route::get('/master/project-role/{id}/createrolepermission', [ProjectRoleController::class, 'createRolePermission'])->can('master.project-role.permission')->name('master.project-role.createrolepermission');
-    //++++++ END OF MASTER - PROJECT ROLE
-
-    // ++++++ MASTER - PROJECT MODULE (WORKSPACE PROJECT RBAC)
-    Route::get('/master/project-module', [ProjectModuleController::class, 'index'])->can('master.project-module.view')->name('master.project-module');
-    Route::get('/master/project-module/async', [ProjectModuleController::class, 'indexAsync'])->can('master.project-module.view')->name('master.project-module.async');
-    //++++++ END OF MASTER - PROJECT MODULE
-
-    // ++++++ MASTER - PROJECT PERMISSION (WORKSPACE PROJECT RBAC)
-    Route::get('/master/project-permission', [ProjectPermissionController::class, 'index'])->can('master.project-permission.view')->name('master.project-permission');
-    Route::get('/master/project-permission/async', [ProjectPermissionController::class, 'indexAsync'])->can('master.project-permission.view')->name('master.project-permission.async');
-    //++++++ END OF MASTER - PROJECT PERMISSION
-
-    // ++++++ MASTER - PROJECT ACTIVE AUTHORIZATION MATRIX
-    Route::get('/master/project-active-authorization', [ProjectActiveAuthorizationController::class, 'index'])->can('master.project-active-authorization.view')->name('master.project-active-authorization');
-    Route::get('/master/project-active-authorization/async', [ProjectActiveAuthorizationController::class, 'indexAsync'])->can('master.project-active-authorization.view')->name('master.project-active-authorization.async');
-    //++++++ END OF MASTER - PROJECT ACTIVE AUTHORIZATION MATRIX
-
-    // ++++++ MASTER - SLA TIER (STANDAR GLOBAL SLA)
-    Route::get('/master/sla-tier', [SlaTierController::class, 'index'])->can('master.sla-tier.view')->name('master.sla-tier');
-    Route::get('/master/sla-tier/async', [SlaTierController::class, 'indexAsync'])->can('master.sla-tier.view')->name('master.sla-tier.async');
-    //++++++ END OF MASTER - SLA TIER
-
-    // ++++++ MASTER - HR & ORGANISASI (CABANG, DEPARTEMEN, JABATAN, KARYAWAN)
-    Route::get('/master/cabang', [CabangController::class, 'index'])->can('master.cabang.view')->name('master.cabang');
-    Route::get('/master/cabang/async', [CabangController::class, 'indexAsync'])->can('master.cabang.view')->name('master.cabang.async');
-
-    Route::get('/master/departemen', [DepartemenController::class, 'index'])->can('master.departemen.view')->name('master.departemen');
-    Route::get('/master/departemen/async', [DepartemenController::class, 'indexAsync'])->can('master.departemen.view')->name('master.departemen.async');
-
-    Route::get('/master/jabatan', [JabatanController::class, 'index'])->can('master.jabatan.view')->name('master.jabatan');
-    Route::get('/master/jabatan/async', [JabatanController::class, 'indexAsync'])->can('master.jabatan.view')->name('master.jabatan.async');
-
-    Route::get('/master/karyawan', [KaryawanController::class, 'index'])->can('master.karyawan.view')->name('master.karyawan');
-    Route::get('/master/karyawan/async', [KaryawanController::class, 'indexAsync'])->can('master.karyawan.view')->name('master.karyawan.async');
-    //++++++ END OF MASTER - HR & ORGANISASI
-
-    // -------------------------------------------------------------------------
-    // [App: Setting]
-    // -------------------------------------------------------------------------
-
-    // ++++++ SETTING - PENGATURAN APLIKASI
-    // [FE - PAGE]
-    Route::get('/setting/account', [AccountController::class, 'index'])->can('setting.account.view')->name('setting.account');
-    Route::get('/setting/account/async', [AccountController::class, 'indexAsync'])->can('setting.account.view')->name('setting.account.async');
+    Route::get('/', fn () => redirect()->route('applauncher.index'));
+    Route::get('/applauncher', [AppLauncherController::class, 'index'])->name('applauncher.index');
     Route::get('/media/avatar', [AccountController::class, 'avatarShow'])->name('setting.account.avatar.show');
-    Route::get('/setting/account-security', [AccountSecurityController::class, 'index'])->can('setting.account-security.view')->name('setting.account-security');
-    Route::get('/setting/account-security/async', [AccountSecurityController::class, 'indexAsync'])->can('setting.account-security.view')->name('setting.account-security.async');
-    Route::get('/setting/ui-templating', [UiTemplatingController::class, 'index'])->can('setting.ui-templating.view')->name('setting.ui-templating');
-    Route::get('/setting/ui-templating/async', [UiTemplatingController::class, 'indexAsync'])->can('setting.ui-templating.view')->name('setting.ui-templating.async');
-    //++++++ END OF SETTING - PENGATURAN APLIKASI
 
     // =========================================================================
-    // SECTION BE (Service Mutasi Data api-data)
+    // APP GROUP 1: WORKSPACE (/workspace/*)
     // =========================================================================
+    Route::prefix('workspace')->group(function () {
+        // [ENTRY POINT] App Launcher khusus Workspace (OR-logic via AppLandingResolver)
+        Route::get('/', [AppLauncherController::class, 'appEntry'])
+            ->defaults('appKey', 'workspace')
+            ->name('workspace.entry');
 
-    // -------------------------------------------------------------------------
-    // [App: Workspace]
-    // -------------------------------------------------------------------------
+        // ---------------------------------------------------------------------
+        // SECTION FE (View Halaman, Partial Async & Download)
+        // ---------------------------------------------------------------------
 
-    // ++++++ WORKSPACE - KANBAN PROJECT (API-DATA)
-    Route::post('/workspace/api-data/kanban-project', [KanbanProjectController::class, 'store'])->name('workspace.kanban-project.store');
-    Route::put('/workspace/api-data/kanban-project/{project}', [KanbanProjectController::class, 'update'])->name('workspace.kanban-project.update');
-    Route::patch('/workspace/api-data/kanban-project/{project}/status', [KanbanProjectController::class, 'updateStatus'])->name('workspace.kanban-project.status');
-    Route::delete('/workspace/api-data/kanban-project/{project}', [KanbanProjectController::class, 'destroy'])->name('workspace.kanban-project.destroy');
-    //++++++ END OF WORKSPACE - KANBAN PROJECT (API-DATA)
+        // Dashboard Workspace
+        Route::get('/dashboard', [WorkspaceDashboardController::class, 'index'])->can('workspace.dashboard.view')->name('workspace.dashboard');
+        Route::get('/dashboard/async', [WorkspaceDashboardController::class, 'indexAsync'])->name('workspace.dashboard.async');
 
-    // ++++++ WORKSPACE - KANBAN TASK (API-DATA)
-    Route::post('/workspace/api-data/kanban-task', [KanbanTaskController::class, 'store'])->name('workspace.kanban-task.store');
-    Route::post('/workspace/api-data/kanban-task/documents', [KanbanTaskController::class, 'storeDocument'])->name('workspace.kanban-task.documents.store');
-    Route::post('/workspace/api-data/kanban-task/github/sync', [KanbanTaskController::class, 'syncGithubStream'])
-        ->middleware('project.can:github-stream.sync')
-        ->name('workspace.kanban-task.github.sync');
-    Route::post('/workspace/api-data/kanban-task/github/config', [KanbanTaskController::class, 'saveGithubConfig'])
-        ->middleware('project.can:github-stream.sync')
-        ->name('workspace.kanban-task.github.config');
-    Route::delete('/workspace/api-data/kanban-task/documents/{document}', [KanbanTaskController::class, 'destroyDocument'])->name('workspace.kanban-task.documents.destroy');
-    Route::put('/workspace/api-data/kanban-task/{task}', [KanbanTaskController::class, 'update'])->name('workspace.kanban-task.update');
-    Route::patch('/workspace/api-data/kanban-task/{task}/status', [KanbanTaskController::class, 'updateStatus'])->name('workspace.kanban-task.status');
-    Route::patch('/workspace/api-data/kanban-task/{task}/subtask', [KanbanTaskController::class, 'toggleSubtask'])->name('workspace.kanban-task.subtask');
-    Route::delete('/workspace/api-data/kanban-task/{task}', [KanbanTaskController::class, 'destroy'])->name('workspace.kanban-task.destroy');
-    //++++++ END OF WORKSPACE - KANBAN TASK (API-DATA)
+        // Kanban Project
+        Route::get('/kanban-project', [KanbanProjectController::class, 'index'])->can('workspace.kanban-project.view')->name('workspace.kanban-project');
+        Route::get('/kanban-project/kanban-board-async', [KanbanProjectController::class, 'kanbanBoardAsync'])
+            ->can('workspace.kanban-project.kanban-board.view')
+            ->name('workspace.kanban-project.kanban-board.async');
+        Route::get('/kanban-project/board-list-async', [KanbanProjectController::class, 'boardListAsync'])
+            ->can('workspace.kanban-project.board-list.view')
+            ->name('workspace.kanban-project.board-list.async');
+        Route::get('/kanban-project/dashboard-async', [KanbanProjectController::class, 'dashboardAsync'])
+            ->can('workspace.kanban-project.dashboard.view')
+            ->name('workspace.kanban-project.dashboard.async');
+        Route::get('/kanban-project/timeline-async', [KanbanProjectController::class, 'timelineAsync'])
+            ->can('workspace.kanban-project.calendar-timeline.view')
+            ->name('workspace.kanban-project.timeline.async');
+        Route::get('/kanban-project/role-permissions-async', [KanbanProjectController::class, 'rolePermissionsHubAsync'])
+            ->can('workspace.kanban-project.role-permission.view')
+            ->name('workspace.kanban-project.role-permissions.async');
+        Route::get('/kanban-project/{project}/delete-impact', [KanbanProjectController::class, 'deleteImpact'])
+            ->can('workspace.kanban-project.delete')
+            ->name('workspace.kanban-project.delete-impact');
 
-    // ++++++ WORKSPACE - CALENDAR & TIMELINE (API-DATA)
-    Route::patch('/workspace/api-data/calendar-timeline/schedule', [CalendarTimelineController::class, 'updateSchedule'])->name('workspace.calendar-timeline.schedule');
-    //++++++ END OF WORKSPACE - CALENDAR & TIMELINE (API-DATA)
+        // Kanban Task
+        Route::get('/kanban-task', [KanbanTaskController::class, 'index'])->can('workspace.kanban-task.view')->name('workspace.kanban-task');
+        Route::get('/kanban-task/documents/{document}/download', [KanbanTaskController::class, 'downloadDocument'])->can('workspace.kanban-task.view')->name('workspace.kanban-task.documents.download');
+        Route::get('/kanban-task/documents/{document}/preview', [KanbanTaskController::class, 'previewDocument'])->name('workspace.kanban-task.documents.preview');
+        Route::get('/kanban-task/kanban-board-async', [KanbanTaskController::class, 'kanbanBoardAsync'])
+            ->middleware('project.can:kanban-board.view')
+            ->name('workspace.kanban-task.kanban-board.async');
+        Route::get('/kanban-task/board-list-async', [KanbanTaskController::class, 'boardListAsync'])
+            ->middleware('project.can:board-list.view')
+            ->name('workspace.kanban-task.board-list.async');
+        Route::get('/kanban-task/timeline-async', [KanbanTaskController::class, 'timelineAsync'])
+            ->middleware('project.can:calendar-timeline.view')
+            ->name('workspace.kanban-task.timeline.async');
+        Route::get('/kanban-task/dashboard-async', [KanbanTaskController::class, 'dashboardAsync'])
+            ->middleware('project.can:dashboard.view')
+            ->name('workspace.kanban-task.dashboard.async');
+        Route::get('/kanban-task/sprint-analytics', [KanbanTaskController::class, 'sprintAnalyticsAsync'])
+            ->middleware('project.can:sprint-analytics.view')
+            ->name('workspace.kanban-task.sprint-analytics');
+        Route::get('/kanban-task/documents-async', [KanbanTaskController::class, 'documentsAsync'])
+            ->middleware('project.can:documentation.view')
+            ->name('workspace.kanban-task.documents.async');
+        Route::get('/kanban-task/documentation-hub-async', [KanbanTaskController::class, 'documentationHubAsync'])
+            ->middleware('project.can:documentation.view')
+            ->name('workspace.kanban-task.documentation-hub.async');
+        Route::get('/kanban-task/boards-async', [KanbanTaskController::class, 'boardsAsync'])
+            ->middleware('project.can:board-whiteboard.view')
+            ->name('workspace.kanban-task.boards.async');
+        Route::get('/kanban-task/teams-hub-async', [KanbanTaskController::class, 'teamsHubAsync'])
+            ->middleware('project.can:teams.view')
+            ->name('workspace.kanban-task.teams-hub.async');
+        Route::get('/kanban-task/whiteboard-hub-async', [KanbanTaskController::class, 'whiteboardHubAsync'])
+            ->middleware('project.can:board-whiteboard.view')
+            ->name('workspace.kanban-task.whiteboard-hub.async');
+        Route::get('/kanban-task/setting-async', [KanbanTaskController::class, 'settingAsync'])
+            ->middleware('project.can:setting.view')
+            ->name('workspace.kanban-task.setting.async');
+        Route::get('/kanban-task/github-async', [KanbanTaskController::class, 'githubAsync'])
+            ->middleware('project.can:github-stream.view')
+            ->name('workspace.kanban-task.github.async');
+        Route::get('/kanban-task/overview-async', [KanbanTaskController::class, 'overviewAsync'])
+            ->middleware('project.can:overview.view')
+            ->name('workspace.kanban-task.overview.async');
 
-    // ++++++ WORKSPACE - TEAMS (API-DATA)
-    Route::post('/workspace/api-data/teams/role-permissions', [TeamsController::class, 'syncRolePermissions'])->name('workspace.teams.role-permissions.sync');
-    Route::post('/workspace/api-data/teams', [TeamsController::class, 'store'])->name('workspace.teams.store');
-    Route::put('/workspace/api-data/teams/{member}', [TeamsController::class, 'update'])->name('workspace.teams.update');
-    Route::delete('/workspace/api-data/teams/{member}', [TeamsController::class, 'destroy'])->name('workspace.teams.destroy');
-    //++++++ END OF WORKSPACE - TEAMS (API-DATA)
+        // Calendar & Timeline
+        Route::get('/calendar-timeline', [CalendarTimelineController::class, 'index'])->can('workspace.calendar-timeline.view')->name('workspace.calendar-timeline');
+        Route::get('/timeline', fn () => redirect()->route('workspace.calendar-timeline'))->can('workspace.calendar-timeline.view')->name('workspace.timeline');
 
-    // ++++++ WORKSPACE - SLA TRACKER (API-DATA)
-    Route::post('/workspace/api-data/sla', [SlaController::class, 'store'])->name('workspace.sla.store');
-    Route::put('/workspace/api-data/sla/{policy}', [SlaController::class, 'update'])->name('workspace.sla.update');
-    Route::delete('/workspace/api-data/sla/{policy}', [SlaController::class, 'destroy'])->name('workspace.sla.destroy');
-    //++++++ END OF WORKSPACE - SLA TRACKER (API-DATA)
+        // Category Status
+        Route::get('/category-status', [CategoryStatusController::class, 'index'])->can('workspace.category-status.view')->name('workspace.category-status');
+        Route::get('/category-status/async', [CategoryStatusController::class, 'indexAsync'])->name('workspace.category-status.async');
 
-    // ++++++ WORKSPACE - BOARD WHITEBOARD (API-DATA)
-    Route::post('/workspace/api-data/board', [BoardController::class, 'store'])->name('workspace.board.store');
-    Route::put('/workspace/api-data/board/{board}', [BoardController::class, 'update'])->name('workspace.board.update');
-    Route::delete('/workspace/api-data/board/{board}', [BoardController::class, 'destroy'])->name('workspace.board.destroy');
-    //++++++ END OF WORKSPACE - BOARD WHITEBOARD (API-DATA)
+        // Teams
+        Route::get('/teams', [TeamsController::class, 'index'])->can('workspace.teams.view')->name('workspace.teams');
+        Route::get('/teams/async', [TeamsController::class, 'indexAsync'])
+            ->middleware('project.can:teams.view')
+            ->name('workspace.teams.async');
+        Route::get('/teams/role-permissions-async', [TeamsController::class, 'rolePermissionsAsync'])->name('workspace.teams.role-permissions.async');
+        Route::get('/teams/search-users', [TeamsController::class, 'searchUsers'])->name('workspace.teams.search-users');
 
-    // ++++++ WORKSPACE - MESSAGES (API-DATA)
-    Route::post('/workspace/api-data/messages', [MessagesController::class, 'store'])->name('workspace.messages.store');
-    Route::delete('/workspace/api-data/messages/{message}', [MessagesController::class, 'destroy'])->name('workspace.messages.destroy');
-    //++++++ END OF WORKSPACE - MESSAGES (API-DATA)
+        // SLA Tracker
+        Route::get('/sla', [SlaController::class, 'index'])->can('workspace.sla.view')->name('workspace.sla');
+        Route::get('/sla/async', [SlaController::class, 'indexAsync'])->name('workspace.sla.async');
 
-    // ++++++ WORKSPACE - SETTING (API-DATA)
-    Route::put('/workspace/api-data/setting', [WorkspaceSettingController::class, 'update'])->name('workspace.setting.update');
-    //++++++ END OF WORKSPACE - SETTING (API-DATA)
+        // Board (Whiteboard)
+        Route::get('/board', [BoardController::class, 'index'])->can('workspace.board.view')->name('workspace.board');
+        Route::get('/board/async', [BoardController::class, 'indexAsync'])
+            ->middleware('project.can:board-whiteboard.view')
+            ->name('workspace.board.async');
 
-    // -------------------------------------------------------------------------
-    // [App: Monitoring] (API-DATA)
-    // -------------------------------------------------------------------------
-    Route::post('/monitoring/api-data/sync-workspace', [MonitoringDashboardController::class, 'syncWorkspace'])->name('monitoring.sync-workspace');
-    Route::post('/monitoring/api-data/domains', [DomainsController::class, 'store'])->name('monitoring.domains.store');
-    Route::get('/monitoring/api-data/domains/{id}/delete-impact', [DomainsController::class, 'deleteImpact'])->name('monitoring.domains.delete-impact');
-    Route::put('/monitoring/api-data/domains/{id}', [DomainsController::class, 'update'])->name('monitoring.domains.update');
-    Route::delete('/monitoring/api-data/domains/{id}', [DomainsController::class, 'destroy'])->name('monitoring.domains.destroy');
-    Route::post('/monitoring/api-data/domains/{id}/ping', [DomainsController::class, 'ping'])->name('monitoring.domains.ping');
-    Route::post('/monitoring/api-data/domains/{id}/whois', [DomainsController::class, 'whois'])->name('monitoring.domains.whois');
-    Route::post('/monitoring/api-data/domains/scan-ssl', [DomainsController::class, 'scanSsl'])->name('monitoring.domains.scan-ssl');
+        // Messages & Setting
+        Route::get('/messages', [MessagesController::class, 'index'])->can('workspace.messages.view')->name('workspace.messages');
+        Route::get('/messages/async', [MessagesController::class, 'indexAsync'])->name('workspace.messages.async');
+        Route::get('/setting', [WorkspaceSettingController::class, 'index'])->can('workspace.setting.view')->name('workspace.setting');
 
-    Route::post('/monitoring/api-data/servers', [ServersController::class, 'store'])->name('monitoring.servers.store');
-    Route::put('/monitoring/api-data/servers/{id}', [ServersController::class, 'update'])->name('monitoring.servers.update');
-    Route::delete('/monitoring/api-data/servers/{id}', [ServersController::class, 'destroy'])->name('monitoring.servers.destroy');
+        // Documentation Suite (FE)
+        Route::prefix('documentation')->group(function () {
+            Route::get('/documents/{document}/view', [KanbanTaskController::class, 'showDocument'])->name('workspace.documentation.documents.show');
+            Route::get('/asset-modal-files', [KanbanTaskController::class, 'assetModalFiles'])->name('workspace.documentation.asset-modal-files');
+            Route::get('/templates', [KanbanTaskController::class, 'documentTemplates'])->name('workspace.documentation.templates');
 
-    Route::post('/monitoring/api-data/database', [DatabaseController::class, 'store'])->name('monitoring.database.store');
-    Route::put('/monitoring/api-data/database/{id}', [DatabaseController::class, 'update'])->name('monitoring.database.update');
-    Route::delete('/monitoring/api-data/database/{id}', [DatabaseController::class, 'destroy'])->name('monitoring.database.destroy');
-    Route::post('/monitoring/api-data/database/sources', [DatabaseController::class, 'addDatabase'])->name('monitoring.database.sources.store');
-    Route::put('/monitoring/api-data/database/sources/{id}', [DatabaseController::class, 'updateDatabase'])->name('monitoring.database.sources.update');
-    Route::post('/monitoring/api-data/database/sources/sync/{id?}', [DatabaseController::class, 'syncDatabase'])->name('monitoring.database.sources.sync');
-    Route::delete('/monitoring/api-data/database/sources/{id}', [DatabaseController::class, 'destroyDatabase'])->name('monitoring.database.sources.destroy');
-    Route::post('/monitoring/api-data/database/servers', [DatabaseController::class, 'storeServer'])->name('monitoring.database.servers.store');
-    Route::put('/monitoring/api-data/database/servers/{id}', [DatabaseController::class, 'updateServer'])->name('monitoring.database.servers.update');
-    Route::delete('/monitoring/api-data/database/servers/{id}', [DatabaseController::class, 'destroyServer'])->name('monitoring.database.servers.destroy');
-    Route::post('/monitoring/api-data/database/sp-templates', [DatabaseController::class, 'storeSpTemplate'])->name('monitoring.database.sp-templates.store');
-    Route::put('/monitoring/api-data/database/sp-templates/{id}', [DatabaseController::class, 'updateSpTemplate'])->name('monitoring.database.sp-templates.update');
-    Route::delete('/monitoring/api-data/database/sp-templates/{id}', [DatabaseController::class, 'destroySpTemplate'])->name('monitoring.database.sp-templates.destroy');
-    Route::post('/monitoring/api-data/database/types', [DatabaseController::class, 'storeType'])->name('monitoring.database.types.store');
-    Route::put('/monitoring/api-data/database/types/{id}', [DatabaseController::class, 'updateType'])->name('monitoring.database.types.update');
-    Route::delete('/monitoring/api-data/database/types/{id}', [DatabaseController::class, 'destroyType'])->name('monitoring.database.types.destroy');
+            Route::get('/brd', [BrdController::class, 'index'])->can('workspace.documentation.brd.view')->name('workspace.documentation.brd');
+            Route::get('/brd/async', [BrdController::class, 'indexAsync'])->middleware('project.can:documentation.view')->name('workspace.documentation.brd.async');
 
-    Route::post('/monitoring/api-data/traffic', [TrafficController::class, 'store'])->name('monitoring.traffic.store');
-    Route::put('/monitoring/api-data/traffic/{id}', [TrafficController::class, 'update'])->name('monitoring.traffic.update');
-    Route::delete('/monitoring/api-data/traffic/{id}', [TrafficController::class, 'destroy'])->name('monitoring.traffic.destroy');
-    Route::post('/monitoring/api-data/traffic/{id}/test-request', [TrafficController::class, 'testRequest'])->name('monitoring.traffic.test-request');
+            Route::get('/fsd', [FsdController::class, 'index'])->can('workspace.documentation.fsd.view')->name('workspace.documentation.fsd');
+            Route::get('/fsd/async', [FsdController::class, 'indexAsync'])->middleware('project.can:documentation.view')->name('workspace.documentation.fsd.async');
 
-    // -------------------------------------------------------------------------
-    // [App: Workspace -> Documentation Suite]
-    // -------------------------------------------------------------------------
+            Route::get('/prd', [PrdController::class, 'index'])->can('workspace.documentation.prd.view')->name('workspace.documentation.prd');
+            Route::get('/prd/async', [PrdController::class, 'indexAsync'])->middleware('project.can:documentation.view')->name('workspace.documentation.prd.async');
 
-    // ++++++ DOCUMENTATION - BRD (API-DATA)
-    Route::post('/workspace/documentation/api-data/brd', [BrdController::class, 'store'])->name('workspace.documentation.brd.store');
-    Route::put('/workspace/documentation/api-data/brd/{document}', [BrdController::class, 'update'])->name('workspace.documentation.brd.update');
-    Route::delete('/workspace/documentation/api-data/brd/{document}', [BrdController::class, 'destroy'])->name('workspace.documentation.brd.destroy');
-    //++++++ END OF DOCUMENTATION - BRD (API-DATA)
+            Route::get('/erd', [ErdController::class, 'index'])->can('workspace.documentation.erd.view')->name('workspace.documentation.erd');
+            Route::get('/erd/async', [ErdController::class, 'indexAsync'])->middleware('project.can:documentation.view')->name('workspace.documentation.erd.async');
 
-    // ++++++ DOCUMENTATION - FSD (API-DATA)
-    Route::post('/workspace/documentation/api-data/fsd', [FsdController::class, 'store'])->name('workspace.documentation.fsd.store');
-    Route::put('/workspace/documentation/api-data/fsd/{document}', [FsdController::class, 'update'])->name('workspace.documentation.fsd.update');
-    Route::delete('/workspace/documentation/api-data/fsd/{document}', [FsdController::class, 'destroy'])->name('workspace.documentation.fsd.destroy');
-    //++++++ END OF DOCUMENTATION - FSD (API-DATA)
+            Route::get('/blueprints', [BlueprintsController::class, 'index'])->can('workspace.documentation.blueprints.view')->name('workspace.documentation.blueprints');
+            Route::get('/blueprints/async', [BlueprintsController::class, 'indexAsync'])->middleware('project.can:documentation.view')->name('workspace.documentation.blueprints.async');
 
-    // ++++++ DOCUMENTATION - PRD (API-DATA)
-    Route::post('/workspace/documentation/api-data/prd', [PrdController::class, 'store'])->name('workspace.documentation.prd.store');
-    Route::put('/workspace/documentation/api-data/prd/{document}', [PrdController::class, 'update'])->name('workspace.documentation.prd.update');
-    Route::delete('/workspace/documentation/api-data/prd/{document}', [PrdController::class, 'destroy'])->name('workspace.documentation.prd.destroy');
-    //++++++ END OF DOCUMENTATION - PRD (API-DATA)
+            Route::get('/tracking-version', [TrackingVersionController::class, 'index'])->can('workspace.documentation.tracking-version.view')->name('workspace.documentation.tracking-version');
+            Route::get('/tracking-version/async', [TrackingVersionController::class, 'indexAsync'])->middleware('project.can:documentation.view')->name('workspace.documentation.tracking-version.async');
 
-    // ++++++ DOCUMENTATION - ERD (API-DATA)
-    Route::post('/workspace/documentation/api-data/erd', [ErdController::class, 'store'])->name('workspace.documentation.erd.store');
-    Route::put('/workspace/documentation/api-data/erd/{document}', [ErdController::class, 'update'])->name('workspace.documentation.erd.update');
-    Route::delete('/workspace/documentation/api-data/erd/{document}', [ErdController::class, 'destroy'])->name('workspace.documentation.erd.destroy');
-    //++++++ END OF DOCUMENTATION - ERD (API-DATA)
+            Route::get('/document-templates', [DocumentTemplateController::class, 'index'])->can('workspace.documentation.templates.view')->name('workspace.documentation.document-templates');
+            Route::get('/document-templates/async', [DocumentTemplateController::class, 'indexAsync'])->can('workspace.documentation.templates.view')->name('workspace.documentation.document-templates.async');
 
-    // ++++++ DOCUMENTATION - BLUEPRINTS (API-DATA)
-    Route::post('/workspace/documentation/api-data/blueprints', [BlueprintsController::class, 'store'])->name('workspace.documentation.blueprints.store');
-    Route::put('/workspace/documentation/api-data/blueprints/{document}', [BlueprintsController::class, 'update'])->name('workspace.documentation.blueprints.update');
-    Route::delete('/workspace/documentation/api-data/blueprints/{document}', [BlueprintsController::class, 'destroy'])->name('workspace.documentation.blueprints.destroy');
-    //++++++ END OF DOCUMENTATION - BLUEPRINTS (API-DATA)
+            Route::get('/comments/async', [DocumentCommentController::class, 'indexAsync'])->name('workspace.documentation.comments.async');
+            Route::get('/comments/{comment}/async', [DocumentCommentController::class, 'itemAsync'])->name('workspace.documentation.comments.item-async');
 
-    // ++++++ DOCUMENTATION - DOCUMENT STUDIO (API-DATA)
-    Route::put('/workspace/documentation/api-data/documents/{document}/content', [KanbanTaskController::class, 'updateDocumentContent'])->name('workspace.documentation.documents.update-content');
-    //++++++ END OF DOCUMENTATION - DOCUMENT STUDIO (API-DATA)
+            // Documentation Suite (BE - API-DATA)
+            Route::prefix('api-data')->group(function () {
+                Route::post('/brd', [BrdController::class, 'store'])->name('workspace.documentation.brd.store');
+                Route::put('/brd/{document}', [BrdController::class, 'update'])->name('workspace.documentation.brd.update');
+                Route::delete('/brd/{document}', [BrdController::class, 'destroy'])->name('workspace.documentation.brd.destroy');
 
-    // ++++++ DOCUMENTATION - DOCUMENT TEMPLATES (API-DATA)
-    Route::post('/workspace/documentation/api-data/document-templates', [DocumentTemplateController::class, 'store'])->name('workspace.documentation.document-templates.store');
-    Route::put('/workspace/documentation/api-data/document-templates/{template}', [DocumentTemplateController::class, 'update'])->name('workspace.documentation.document-templates.update');
-    Route::post('/workspace/documentation/api-data/document-templates/{template}/clone', [DocumentTemplateController::class, 'clone'])->name('workspace.documentation.document-templates.clone');
-    Route::delete('/workspace/documentation/api-data/document-templates/{template}', [DocumentTemplateController::class, 'destroy'])->name('workspace.documentation.document-templates.destroy');
-    //++++++ END OF DOCUMENTATION - DOCUMENT TEMPLATES (API-DATA)
+                Route::post('/fsd', [FsdController::class, 'store'])->name('workspace.documentation.fsd.store');
+                Route::put('/fsd/{document}', [FsdController::class, 'update'])->name('workspace.documentation.fsd.update');
+                Route::delete('/fsd/{document}', [FsdController::class, 'destroy'])->name('workspace.documentation.fsd.destroy');
 
-    // ++++++ UNIFIED CMS STUDIO (API-DATA)
-    Route::put('/workspace/cms/api-data/{doc_source}/{doc_type}/content', [CmsController::class, 'updateContent'])->name('workspace.cms.update-content');
-    //++++++ END OF UNIFIED CMS STUDIO (API-DATA)
+                Route::post('/prd', [PrdController::class, 'store'])->name('workspace.documentation.prd.store');
+                Route::put('/prd/{document}', [PrdController::class, 'update'])->name('workspace.documentation.prd.update');
+                Route::delete('/prd/{document}', [PrdController::class, 'destroy'])->name('workspace.documentation.prd.destroy');
 
-    // ++++++ DOCUMENTATION - TRACKING VERSION (API-DATA)
-    Route::post('/workspace/documentation/api-data/tracking-version/bump', [TrackingVersionController::class, 'bumpVersion'])->name('workspace.documentation.tracking-version.bump');
-    //++++++ END OF DOCUMENTATION - TRACKING VERSION (API-DATA)
+                Route::post('/erd', [ErdController::class, 'store'])->name('workspace.documentation.erd.store');
+                Route::put('/erd/{document}', [ErdController::class, 'update'])->name('workspace.documentation.erd.update');
+                Route::delete('/erd/{document}', [ErdController::class, 'destroy'])->name('workspace.documentation.erd.destroy');
 
-    // ++++++ DOCUMENTATION - COMMENTS (API-DATA)
-    Route::post('/workspace/documentation/api-data/comments', [DocumentCommentController::class, 'store'])->name('workspace.documentation.comments.store');
-    Route::put('/workspace/documentation/api-data/comments/{comment}', [DocumentCommentController::class, 'update'])->name('workspace.documentation.comments.update');
-    Route::patch('/workspace/documentation/api-data/comments/{comment}/resolve', [DocumentCommentController::class, 'toggleResolve'])->name('workspace.documentation.comments.resolve');
-    Route::delete('/workspace/documentation/api-data/comments/{comment}', [DocumentCommentController::class, 'destroy'])->name('workspace.documentation.comments.destroy');
-    //++++++ END OF DOCUMENTATION - COMMENTS (API-DATA)
+                Route::post('/blueprints', [BlueprintsController::class, 'store'])->name('workspace.documentation.blueprints.store');
+                Route::put('/blueprints/{document}', [BlueprintsController::class, 'update'])->name('workspace.documentation.blueprints.update');
+                Route::delete('/blueprints/{document}', [BlueprintsController::class, 'destroy'])->name('workspace.documentation.blueprints.destroy');
 
-    // -------------------------------------------------------------------------
-    // [App: Master Data & RBAC]
-    // -------------------------------------------------------------------------
+                Route::put('/documents/{document}/content', [KanbanTaskController::class, 'updateDocumentContent'])->name('workspace.documentation.documents.update-content');
 
-    // ++++++ MASTER - ROLE & ROLE PERMISSION (API-DATA)
-    Route::post('/master/api-data/role', [RoleController::class, 'store'])->name('master.role.store');
-    Route::put('/master/api-data/role/{role}', [RoleController::class, 'update'])->name('master.role.update');
-    Route::delete('/master/api-data/role/{role}', [RoleController::class, 'destroy'])->name('master.role.destroy');
-    Route::post('/master/api-data/role/{id}/storerolepermission', [RoleController::class, 'storeRolePermission'])->name('master.role.storerolepermission');
-    Route::post('/master/api-data/role/{id}/storegrouprolepermission', [RoleController::class, 'storeGroupRolePermission'])->name('master.role.storegrouprolepermission');
-    //++++++ END OF MASTER - ROLE & ROLE PERMISSION (API-DATA)
+                Route::post('/document-templates', [DocumentTemplateController::class, 'store'])->name('workspace.documentation.document-templates.store');
+                Route::put('/document-templates/{template}', [DocumentTemplateController::class, 'update'])->name('workspace.documentation.document-templates.update');
+                Route::post('/document-templates/{template}/clone', [DocumentTemplateController::class, 'clone'])->name('workspace.documentation.document-templates.clone');
+                Route::delete('/document-templates/{template}', [DocumentTemplateController::class, 'destroy'])->name('workspace.documentation.document-templates.destroy');
 
-    // ++++++ MASTER - APP (API-DATA)
-    Route::post('/master/api-data/app', [AppController::class, 'store'])->name('master.app.store');
-    Route::put('/master/api-data/app/{app}', [AppController::class, 'update'])->name('master.app.update');
-    Route::delete('/master/api-data/app/{app}', [AppController::class, 'destroy'])->name('master.app.destroy');
-    //++++++ END OF MASTER - APP (API-DATA)
+                Route::post('/tracking-version/bump', [TrackingVersionController::class, 'bumpVersion'])->name('workspace.documentation.tracking-version.bump');
 
-    // ++++++ MASTER - PERMISSION (API-DATA)
-    Route::post('/master/api-data/permission', [PermissionController::class, 'store'])->name('master.permission.store');
-    Route::put('/master/api-data/permission/{permission}', [PermissionController::class, 'update'])->name('master.permission.update');
-    Route::delete('/master/api-data/permission/{permission}', [PermissionController::class, 'destroy'])->name('master.permission.destroy');
-    //++++++ END OF MASTER - PERMISSION (API-DATA)
+                Route::post('/comments', [DocumentCommentController::class, 'store'])->name('workspace.documentation.comments.store');
+                Route::put('/comments/{comment}', [DocumentCommentController::class, 'update'])->name('workspace.documentation.comments.update');
+                Route::patch('/comments/{comment}/resolve', [DocumentCommentController::class, 'toggleResolve'])->name('workspace.documentation.comments.resolve');
+                Route::delete('/comments/{comment}', [DocumentCommentController::class, 'destroy'])->name('workspace.documentation.comments.destroy');
+            });
+        });
 
-    // ++++++ MASTER - PROJECT ROLE (API-DATA)
-    Route::post('/master/api-data/project-role', [ProjectRoleController::class, 'store'])->name('master.project-role.store');
-    Route::put('/master/api-data/project-role/{id}', [ProjectRoleController::class, 'update'])->name('master.project-role.update');
-    Route::delete('/master/api-data/project-role/{id}', [ProjectRoleController::class, 'destroy'])->name('master.project-role.destroy');
-    Route::post('/master/api-data/project-role/{id}/createrolepermission', [ProjectRoleController::class, 'syncPermissions'])->name('master.project-role.sync-permission');
-    //++++++ END OF MASTER - PROJECT ROLE (API-DATA)
+        // Unified CMS Studio (FE & BE)
+        Route::get('/cms/{doc_source}/{doc_type}', [CmsController::class, 'editor'])->name('workspace.cms.editor');
+        Route::put('/cms/api-data/{doc_source}/{doc_type}/content', [CmsController::class, 'updateContent'])->name('workspace.cms.update-content');
 
-    // ++++++ MASTER - PROJECT MODULE (API-DATA)
-    Route::post('/master/api-data/project-module', [ProjectModuleController::class, 'store'])->name('master.project-module.store');
-    Route::put('/master/api-data/project-module/{id}', [ProjectModuleController::class, 'update'])->name('master.project-module.update');
-    Route::delete('/master/api-data/project-module/{id}', [ProjectModuleController::class, 'destroy'])->name('master.project-module.destroy');
-    //++++++ END OF MASTER - PROJECT MODULE (API-DATA)
+        // ---------------------------------------------------------------------
+        // SECTION BE (Service Mutasi Data api-data)
+        // ---------------------------------------------------------------------
+        Route::prefix('api-data')->group(function () {
+            // Kanban Project
+            Route::post('/kanban-project', [KanbanProjectController::class, 'store'])->name('workspace.kanban-project.store');
+            Route::put('/kanban-project/{project}', [KanbanProjectController::class, 'update'])->name('workspace.kanban-project.update');
+            Route::patch('/kanban-project/{project}/status', [KanbanProjectController::class, 'updateStatus'])->name('workspace.kanban-project.status');
+            Route::delete('/kanban-project/{project}', [KanbanProjectController::class, 'destroy'])->name('workspace.kanban-project.destroy');
 
-    // ++++++ MASTER - PROJECT PERMISSION (API-DATA)
-    Route::post('/master/api-data/project-permission', [ProjectPermissionController::class, 'store'])->name('master.project-permission.store');
-    Route::put('/master/api-data/project-permission/{id}', [ProjectPermissionController::class, 'update'])->name('master.project-permission.update');
-    Route::delete('/master/api-data/project-permission/{id}', [ProjectPermissionController::class, 'destroy'])->name('master.project-permission.destroy');
-    //++++++ END OF MASTER - PROJECT PERMISSION (API-DATA)
+            // Kanban Task
+            Route::post('/kanban-task', [KanbanTaskController::class, 'store'])->name('workspace.kanban-task.store');
+            Route::post('/kanban-task/documents', [KanbanTaskController::class, 'storeDocument'])->name('workspace.kanban-task.documents.store');
+            Route::post('/kanban-task/github/sync', [KanbanTaskController::class, 'syncGithubStream'])
+                ->middleware('project.can:github-stream.sync')
+                ->name('workspace.kanban-task.github.sync');
+            Route::post('/kanban-task/github/config', [KanbanTaskController::class, 'saveGithubConfig'])
+                ->middleware('project.can:github-stream.sync')
+                ->name('workspace.kanban-task.github.config');
+            Route::delete('/kanban-task/documents/{document}', [KanbanTaskController::class, 'destroyDocument'])->name('workspace.kanban-task.documents.destroy');
+            Route::put('/kanban-task/{task}', [KanbanTaskController::class, 'update'])->name('workspace.kanban-task.update');
+            Route::patch('/kanban-task/{task}/status', [KanbanTaskController::class, 'updateStatus'])->name('workspace.kanban-task.status');
+            Route::patch('/kanban-task/{task}/subtask', [KanbanTaskController::class, 'toggleSubtask'])->name('workspace.kanban-task.subtask');
+            Route::delete('/kanban-task/{task}', [KanbanTaskController::class, 'destroy'])->name('workspace.kanban-task.destroy');
 
-    // ++++++ MASTER - MODULE (API-DATA)
-    Route::post('/master/api-data/module', [ModuleController::class, 'store'])->name('master.module.store');
-    Route::put('/master/api-data/module/{module}', [ModuleController::class, 'update'])->name('master.module.update');
-    Route::delete('/master/api-data/module/{module}', [ModuleController::class, 'destroy'])->name('master.module.destroy');
-    //++++++ END OF MASTER - MODULE (API-DATA)
+            // Calendar & Timeline
+            Route::patch('/calendar-timeline/schedule', [CalendarTimelineController::class, 'updateSchedule'])->name('workspace.calendar-timeline.schedule');
 
-    // ++++++ MASTER - USERS (API-DATA)
-    Route::post('/master/api-data/users', [UsersController::class, 'store'])->name('master.users.store');
-    Route::put('/master/api-data/users/{user}', [UsersController::class, 'update'])->name('master.users.update');
-    Route::delete('/master/api-data/users/{user}', [UsersController::class, 'destroy'])->name('master.users.destroy');
-    //++++++ END OF MASTER - USERS (API-DATA)
+            // Teams
+            Route::post('/teams/role-permissions', [TeamsController::class, 'syncRolePermissions'])->name('workspace.teams.role-permissions.sync');
+            Route::post('/teams', [TeamsController::class, 'store'])->name('workspace.teams.store');
+            Route::put('/teams/{member}', [TeamsController::class, 'update'])->name('workspace.teams.update');
+            Route::delete('/teams/{member}', [TeamsController::class, 'destroy'])->name('workspace.teams.destroy');
 
-    // ++++++ MASTER - SLA TIER (API-DATA)
-    Route::post('/master/api-data/sla-tier', [SlaTierController::class, 'store'])->name('master.sla-tier.store');
-    Route::put('/master/api-data/sla-tier/{id}', [SlaTierController::class, 'update'])->name('master.sla-tier.update');
-    Route::delete('/master/api-data/sla-tier/{id}', [SlaTierController::class, 'destroy'])->name('master.sla-tier.destroy');
-    //++++++ END OF MASTER - SLA TIER (API-DATA)
+            // SLA Tracker
+            Route::post('/sla', [SlaController::class, 'store'])->name('workspace.sla.store');
+            Route::put('/sla/{policy}', [SlaController::class, 'update'])->name('workspace.sla.update');
+            Route::delete('/sla/{policy}', [SlaController::class, 'destroy'])->name('workspace.sla.destroy');
 
-    // ++++++ SETTING - UI VIEW TEMPLATING (DINAMIS PER APP)
-    Route::post('/setting/api-data/ui-templating', [UiTemplatingController::class, 'save'])->name('setting.ui-templating.save');
-    Route::post('/setting/api-data/ui-templating/reset', [UiTemplatingController::class, 'reset'])->name('setting.ui-templating.reset');
-    //++++++ END OF SETTING - UI VIEW TEMPLATING
+            // Board Whiteboard
+            Route::post('/board', [BoardController::class, 'store'])->name('workspace.board.store');
+            Route::put('/board/{board}', [BoardController::class, 'update'])->name('workspace.board.update');
+            Route::delete('/board/{board}', [BoardController::class, 'destroy'])->name('workspace.board.destroy');
 
-    // ++++++ SETTING - ACCOUNT INFORMATION (DINAMIS)
-    Route::put('/setting/api-data/account', [AccountController::class, 'update'])->name('setting.account.update');
-    Route::post('/setting/api-data/account/avatar', [AccountController::class, 'uploadAvatar'])->name('setting.account.avatar.upload');
-    Route::delete('/setting/api-data/account/avatar', [AccountController::class, 'removeAvatar'])->name('setting.account.avatar.remove');
-    Route::put('/setting/api-data/account-security/password', [AccountSecurityController::class, 'updatePassword'])->name('setting.account-security.password');
-    //++++++ END OF SETTING - ACCOUNT INFORMATION
+            // Messages & Setting
+            Route::post('/messages', [MessagesController::class, 'store'])->name('workspace.messages.store');
+            Route::delete('/messages/{message}', [MessagesController::class, 'destroy'])->name('workspace.messages.destroy');
+            Route::put('/setting', [WorkspaceSettingController::class, 'update'])->name('workspace.setting.update');
+        });
+    });
 
-    // ++++++ MASTER - HR & ORGANISASI (API-DATA)
-    Route::post('/master/api-data/cabang', [CabangController::class, 'store'])->name('master.cabang.store');
-    Route::put('/master/api-data/cabang/{kode_cabang}', [CabangController::class, 'update'])->name('master.cabang.update');
-    Route::delete('/master/api-data/cabang/{kode_cabang}', [CabangController::class, 'destroy'])->name('master.cabang.destroy');
+    // =========================================================================
+    // APP GROUP 2: MONITORING (/monitoring/*)
+    // =========================================================================
+    Route::prefix('monitoring')->group(function () {
+        // [ENTRY POINT] App Launcher khusus Monitoring (OR-logic via AppLandingResolver)
+        Route::get('/', [AppLauncherController::class, 'appEntry'])
+            ->defaults('appKey', 'monitoring')
+            ->name('monitoring.entry');
 
-    Route::post('/master/api-data/departemen', [DepartemenController::class, 'store'])->name('master.departemen.store');
-    Route::put('/master/api-data/departemen/{kode_dept}', [DepartemenController::class, 'update'])->name('master.departemen.update');
-    Route::delete('/master/api-data/departemen/{kode_dept}', [DepartemenController::class, 'destroy'])->name('master.departemen.destroy');
+        // ---------------------------------------------------------------------
+        // SECTION FE (View Halaman, Partial Async & Export)
+        // ---------------------------------------------------------------------
+        Route::get('/dashboard', [MonitoringDashboardController::class, 'index'])->can('monitoring.dashboard.view')->name('monitoring.dashboard');
+        Route::get('/dashboard/async', [MonitoringDashboardController::class, 'indexAsync'])->can('monitoring.dashboard.view')->name('monitoring.dashboard.async');
 
-    Route::post('/master/api-data/jabatan', [JabatanController::class, 'store'])->name('master.jabatan.store');
-    Route::put('/master/api-data/jabatan/{kode_jabatan}', [JabatanController::class, 'update'])->name('master.jabatan.update');
-    Route::delete('/master/api-data/jabatan/{kode_jabatan}', [JabatanController::class, 'destroy'])->name('master.jabatan.destroy');
+        // Network Module (Dashboard, Servers, Traffic, Domains)
+        Route::get('/network', fn () => redirect()->route('monitoring.network.dashboard'))->name('monitoring.network');
+        Route::get('/network/dashboard', [NetworkDashboardController::class, 'index'])->can('monitoring.dashboard.view')->name('monitoring.network.dashboard');
+        Route::get('/network/dashboard/async', [NetworkDashboardController::class, 'indexAsync'])->can('monitoring.dashboard.view')->name('monitoring.network.dashboard.async');
+        Route::get('/network/servers', [ServersController::class, 'index'])->can('monitoring.servers.view')->name('monitoring.servers');
+        Route::get('/network/servers/async', [ServersController::class, 'indexAsync'])->can('monitoring.servers.view')->name('monitoring.servers.async');
+        Route::get('/network/traffic', [TrafficController::class, 'index'])->can('monitoring.traffic.view')->name('monitoring.traffic');
+        Route::get('/network/traffic/async', [TrafficController::class, 'indexAsync'])->can('monitoring.traffic.view')->name('monitoring.traffic.async');
+        Route::get('/network/domains', [DomainsController::class, 'index'])->can('monitoring.domains.view')->name('monitoring.domains');
+        Route::get('/network/domains/async', [DomainsController::class, 'indexAsync'])->can('monitoring.domains.view')->name('monitoring.domains.async');
 
-    Route::post('/master/api-data/karyawan', [KaryawanController::class, 'store'])->name('master.karyawan.store');
-    Route::put('/master/api-data/karyawan/{nik}', [KaryawanController::class, 'update'])->name('master.karyawan.update');
-    Route::delete('/master/api-data/karyawan/{nik}', [KaryawanController::class, 'destroy'])->name('master.karyawan.destroy');
-    Route::post('/master/api-data/karyawan/{nik}/link-user', [KaryawanController::class, 'linkUser'])->name('master.karyawan.link-user');
-    Route::delete('/master/api-data/karyawan/{nik}/unlink-user', [KaryawanController::class, 'unlinkUser'])->name('master.karyawan.unlink-user');
-    Route::put('/master/api-data/karyawan/{nik}/cabang', [KaryawanController::class, 'syncCabang'])->name('master.karyawan.sync-cabang');
-    //++++++ END OF MASTER - HR & ORGANISASI (API-DATA)
+        // Legacy redirects ke /monitoring/network/*
+        Route::get('/servers', fn () => redirect()->route('monitoring.servers'));
+        Route::get('/traffic', fn () => redirect()->route('monitoring.traffic'));
+        Route::get('/domains', fn () => redirect()->route('monitoring.domains'));
 
-    // ++++++ CARDSTOCK (FE - PAGE & ASYNC)
-    Route::get('/cardstock/scanner', [CardstockScannerController::class, 'index'])
-        ->can('cardstock.scanner.view')
-        ->name('cardstock.scanner');
-    Route::get('/cardstock/scanner/operator-logs', [CardstockScannerController::class, 'operatorLogs'])
-        ->can('cardstock.scanner.view')
-        ->name('cardstock.scanner.operator-logs');
-    Route::get('/cardstock/dashboard', [CardstockDashboardController::class, 'index'])
-        ->can('cardstock.dashboard.view')
-        ->name('cardstock.dashboard');
-    Route::get('/cardstock/dashboard/async', [CardstockDashboardController::class, 'indexAsync'])
-        ->can('cardstock.dashboard.view')
-        ->name('cardstock.dashboard.async');
-    Route::get('/cardstock/dashboard/export', [CardstockDashboardController::class, 'export'])
-        ->can('cardstock.dashboard.export')
-        ->name('cardstock.dashboard.export');
-    Route::get('/cardstock/scans', [CardstockScansController::class, 'index'])
-        ->can('cardstock.scans.view')
-        ->name('cardstock.scans');
-    Route::get('/cardstock/scans/async', [CardstockScansController::class, 'indexAsync'])
-        ->can('cardstock.scans.view')
-        ->name('cardstock.scans.async');
-    Route::get('/cardstock/mutations', [CardstockMutationsController::class, 'index'])
-        ->can('cardstock.mutations.view')
-        ->name('cardstock.mutations');
+        // Database Monitoring
+        Route::get('/database', [DatabaseController::class, 'index'])->can('monitoring.database.view')->name('monitoring.database');
+        Route::get('/database/dashboard', [DatabaseController::class, 'index'])->defaults('section', 'dashboard')->can('monitoring.database.view')->name('monitoring.database.dashboard');
+        Route::get('/database/connections', [DatabaseController::class, 'index'])->defaults('section', 'connections')->can('monitoring.database.view')->name('monitoring.database.connections');
+        Route::get('/database/sources', [DatabaseController::class, 'index'])->defaults('section', 'sources')->can('monitoring.database.view')->name('monitoring.database.sources');
+        Route::get('/database/sp-templates', [DatabaseController::class, 'index'])->defaults('section', 'sp-templates')->can('monitoring.database.view')->name('monitoring.database.sp-templates');
+        Route::get('/database/async', [DatabaseController::class, 'indexAsync'])->can('monitoring.database.view')->name('monitoring.database.async');
+        Route::get('/database/export', [DatabaseController::class, 'export'])->can('monitoring.database.view')->name('monitoring.database.export');
 
-    // Master Cardstock: Items (Blank Start), Categories & Rules, Opening Balances
-    Route::get('/master/cardstock/items', [CardstockItemsController::class, 'index'])
-        ->can('master.cardstock-items.view')
-        ->name('cardstock.items');
-    Route::get('/master/cardstock/items/async', [CardstockItemsController::class, 'indexAsync'])
-        ->can('master.cardstock-items.view')
-        ->name('cardstock.items.async');
-    Route::get('/cardstock/items/quick-lookup', [CardstockItemsController::class, 'quickLookup'])
-        ->name('cardstock.items.quick-lookup');
-    Route::get('/cardstock/items/by-barcode', [CardstockItemsController::class, 'lookupByBarcode'])
-        ->name('cardstock.items.by-barcode');
+        // Logs (Log Model, Log Services, Log Login)
+        Route::get('/logs/models', [MonitoringLogController::class, 'models'])->can('monitoring.logs.models.view')->name('monitoring.logs.models');
+        Route::get('/logs/models/async', [MonitoringLogController::class, 'modelsAsync'])->can('monitoring.logs.models.view')->name('monitoring.logs.models.async');
+        Route::get('/logs/services', [MonitoringLogController::class, 'services'])->can('monitoring.logs.services.view')->name('monitoring.logs.services');
+        Route::get('/logs/services/async', [MonitoringLogController::class, 'servicesAsync'])->can('monitoring.logs.services.view')->name('monitoring.logs.services.async');
+        Route::get('/logs/logins', [MonitoringLogController::class, 'logins'])->can('monitoring.logs.logins.view')->name('monitoring.logs.logins');
+        Route::get('/logs/logins/async', [MonitoringLogController::class, 'loginsAsync'])->can('monitoring.logs.logins.view')->name('monitoring.logs.logins.async');
 
-    Route::get('/master/cardstock/categories', [CardstockCategoriesController::class, 'index'])
-        ->can('master.cardstock-categories.view')
-        ->name('cardstock.categories');
-    Route::get('/master/cardstock/categories/async', [CardstockCategoriesController::class, 'indexAsync'])
-        ->can('master.cardstock-categories.view')
-        ->name('cardstock.categories.async');
+        // ---------------------------------------------------------------------
+        // SECTION BE (Service Mutasi Data api-data)
+        // ---------------------------------------------------------------------
+        Route::prefix('api-data')->group(function () {
+            Route::post('/sync-workspace', [MonitoringDashboardController::class, 'syncWorkspace'])->name('monitoring.sync-workspace');
 
-    Route::get('/master/cardstock/opening-balances', [CardstockOpeningBalanceController::class, 'index'])
-        ->can('master.cardstock-opening-balance.view')
-        ->name('cardstock.opening-balances');
-    Route::get('/master/cardstock/opening-balances/async', [CardstockOpeningBalanceController::class, 'indexAsync'])
-        ->can('master.cardstock-opening-balance.view')
-        ->name('cardstock.opening-balances.async');
-    //++++++ END OF CARDSTOCK (FE)
+            // Domains
+            Route::post('/domains', [DomainsController::class, 'store'])->name('monitoring.domains.store');
+            Route::get('/domains/{id}/delete-impact', [DomainsController::class, 'deleteImpact'])->name('monitoring.domains.delete-impact');
+            Route::put('/domains/{id}', [DomainsController::class, 'update'])->name('monitoring.domains.update');
+            Route::delete('/domains/{id}', [DomainsController::class, 'destroy'])->name('monitoring.domains.destroy');
+            Route::post('/domains/{id}/ping', [DomainsController::class, 'ping'])->name('monitoring.domains.ping');
+            Route::post('/domains/{id}/whois', [DomainsController::class, 'whois'])->name('monitoring.domains.whois');
+            Route::post('/domains/scan-ssl', [DomainsController::class, 'scanSsl'])->name('monitoring.domains.scan-ssl');
 
-    // ++++++ CARDSTOCK (BE - API-DATA)
-    Route::post('/master/api-data/cardstock/items', [CardstockItemsController::class, 'store'])->name('cardstock.items.store');
-    Route::put('/master/api-data/cardstock/items/{id}', [CardstockItemsController::class, 'update'])->name('cardstock.items.update');
-    Route::patch('/master/api-data/cardstock/items/{id}/toggle-active', [CardstockItemsController::class, 'toggleActive'])->name('cardstock.items.toggle-active');
+            // Servers
+            Route::post('/servers', [ServersController::class, 'store'])->name('monitoring.servers.store');
+            Route::put('/servers/{id}', [ServersController::class, 'update'])->name('monitoring.servers.update');
+            Route::delete('/servers/{id}', [ServersController::class, 'destroy'])->name('monitoring.servers.destroy');
 
-    Route::post('/master/api-data/cardstock/categories', [CardstockCategoriesController::class, 'store'])->name('cardstock.categories.store');
-    Route::put('/master/api-data/cardstock/categories/{id}', [CardstockCategoriesController::class, 'update'])->name('cardstock.categories.update');
-    Route::patch('/master/api-data/cardstock/categories/{id}/toggle-active', [CardstockCategoriesController::class, 'toggleActive'])->name('cardstock.categories.toggle-active');
+            // Database
+            Route::post('/database', [DatabaseController::class, 'store'])->name('monitoring.database.store');
+            Route::put('/database/{id}', [DatabaseController::class, 'update'])->name('monitoring.database.update');
+            Route::delete('/database/{id}', [DatabaseController::class, 'destroy'])->name('monitoring.database.destroy');
+            Route::post('/database/sources', [DatabaseController::class, 'addDatabase'])->name('monitoring.database.sources.store');
+            Route::put('/database/sources/{id}', [DatabaseController::class, 'updateDatabase'])->name('monitoring.database.sources.update');
+            Route::post('/database/sources/sync/{id?}', [DatabaseController::class, 'syncDatabase'])->name('monitoring.database.sources.sync');
+            Route::delete('/database/sources/{id}', [DatabaseController::class, 'destroyDatabase'])->name('monitoring.database.sources.destroy');
+            Route::post('/database/servers', [DatabaseController::class, 'storeServer'])->name('monitoring.database.servers.store');
+            Route::put('/database/servers/{id}', [DatabaseController::class, 'updateServer'])->name('monitoring.database.servers.update');
+            Route::delete('/database/servers/{id}', [DatabaseController::class, 'destroyServer'])->name('monitoring.database.servers.destroy');
+            Route::post('/database/sp-templates', [DatabaseController::class, 'storeSpTemplate'])->name('monitoring.database.sp-templates.store');
+            Route::put('/database/sp-templates/{id}', [DatabaseController::class, 'updateSpTemplate'])->name('monitoring.database.sp-templates.update');
+            Route::delete('/database/sp-templates/{id}', [DatabaseController::class, 'destroySpTemplate'])->name('monitoring.database.sp-templates.destroy');
+            Route::post('/database/types', [DatabaseController::class, 'storeType'])->name('monitoring.database.types.store');
+            Route::put('/database/types/{id}', [DatabaseController::class, 'updateType'])->name('monitoring.database.types.update');
+            Route::delete('/database/types/{id}', [DatabaseController::class, 'destroyType'])->name('monitoring.database.types.destroy');
 
-    Route::post('/master/api-data/cardstock/opening-balances', [CardstockOpeningBalanceController::class, 'store'])->name('cardstock.opening-balances.store');
-    Route::post('/master/api-data/cardstock/opening-balances/roll-forward', [CardstockOpeningBalanceController::class, 'rollForward'])->name('cardstock.opening-balances.roll-forward');
+            // Traffic API
+            Route::post('/traffic', [TrafficController::class, 'store'])->name('monitoring.traffic.store');
+            Route::put('/traffic/{id}', [TrafficController::class, 'update'])->name('monitoring.traffic.update');
+            Route::delete('/traffic/{id}', [TrafficController::class, 'destroy'])->name('monitoring.traffic.destroy');
+            Route::post('/traffic/{id}/test-request', [TrafficController::class, 'testRequest'])->name('monitoring.traffic.test-request');
+        });
+    });
 
-    // Counting Terminal Scanner & Manage Data Scan (BE - API-DATA)
-    Route::post('/cardstock/api-data/counting/quick-commit', [CardstockScannerController::class, 'quickCommit'])->name('cardstock.counting.quick-commit');
-    Route::put('/cardstock/api-data/scans/items/{detailId}', [CardstockScansController::class, 'updateItem'])->name('cardstock.scans.items.update');
-    Route::post('/cardstock/api-data/scans/items/{detailId}/void', [CardstockScansController::class, 'voidItem'])->name('cardstock.scans.items.void');
-    Route::post('/cardstock/api-data/scans/items/{detailId}/restore', [CardstockScansController::class, 'restoreVoidItem'])->name('cardstock.scans.items.restore');
-    //++++++ END OF CARDSTOCK (BE - API-DATA)
+    // =========================================================================
+    // APP GROUP 3: MASTER DATA, HR, RBAC & MASTER CARDSTOCK (/master/*)
+    // =========================================================================
+    Route::prefix('master')->group(function () {
+        // [ENTRY POINT] App Launcher khusus Master (OR-logic via AppLandingResolver)
+        Route::get('/', [AppLauncherController::class, 'appEntry'])
+            ->defaults('appKey', 'master')
+            ->name('master.entry');
+
+        // ---------------------------------------------------------------------
+        // SECTION FE (View Halaman & Partial Async)
+        // ---------------------------------------------------------------------
+        Route::get('/dashboard', [MasterDashboardController::class, 'index'])->can('master.dashboard.view')->name('master.dashboard');
+        Route::get('/dashboard/async', [MasterDashboardController::class, 'indexAsync'])->name('master.dashboard.async');
+
+        // RBAC Global
+        Route::get('/role', [RoleController::class, 'index'])->can('master.role.view')->name('master.role');
+        Route::get('/role/{id}/createrolepermission', [RoleController::class, 'createRolePermission'])->can('master.role.permission')->name('master.role.createrolepermission');
+        Route::get('/role/async', [RoleController::class, 'indexAsync'])->name('master.role.async');
+
+        Route::get('/app', [AppController::class, 'index'])->can('master.app.view')->name('master.app');
+        Route::get('/app/async', [AppController::class, 'indexAsync'])->name('master.app.async');
+
+        Route::get('/permission', [PermissionController::class, 'index'])->can('master.permission.view')->name('master.permission');
+        Route::get('/permission/async', [PermissionController::class, 'indexAsync'])->name('master.permission.async');
+
+        Route::get('/module', [ModuleController::class, 'index'])->can('master.module.view')->name('master.module');
+        Route::get('/module/async', [ModuleController::class, 'indexAsync'])->name('master.module.async');
+
+        Route::get('/users', [UsersController::class, 'index'])->can('master.users.view')->name('master.users');
+        Route::get('/users/async', [UsersController::class, 'indexAsync'])->name('master.users.async');
+
+        Route::get('/active-authorization', [ActiveAuthorizationController::class, 'index'])->can('master.active-authorization.view')->name('master.active-authorization');
+        Route::get('/active-authorization/async', [ActiveAuthorizationController::class, 'indexAsync'])->name('master.active-authorization.async');
+
+        // Project RBAC (Workspace)
+        Route::get('/project-role', [ProjectRoleController::class, 'index'])->can('master.project-role.view')->name('master.project-role');
+        Route::get('/project-role/async', [ProjectRoleController::class, 'indexAsync'])->can('master.project-role.view')->name('master.project-role.async');
+        Route::get('/project-role/{id}/createrolepermission', [ProjectRoleController::class, 'createRolePermission'])->can('master.project-role.permission')->name('master.project-role.createrolepermission');
+
+        Route::get('/project-module', [ProjectModuleController::class, 'index'])->can('master.project-module.view')->name('master.project-module');
+        Route::get('/project-module/async', [ProjectModuleController::class, 'indexAsync'])->can('master.project-module.view')->name('master.project-module.async');
+
+        Route::get('/project-permission', [ProjectPermissionController::class, 'index'])->can('master.project-permission.view')->name('master.project-permission');
+        Route::get('/project-permission/async', [ProjectPermissionController::class, 'indexAsync'])->can('master.project-permission.view')->name('master.project-permission.async');
+
+        Route::get('/project-active-authorization', [ProjectActiveAuthorizationController::class, 'index'])->can('master.project-active-authorization.view')->name('master.project-active-authorization');
+        Route::get('/project-active-authorization/async', [ProjectActiveAuthorizationController::class, 'indexAsync'])->can('master.project-active-authorization.view')->name('master.project-active-authorization.async');
+
+        // SLA Tier
+        Route::get('/sla-tier', [SlaTierController::class, 'index'])->can('master.sla-tier.view')->name('master.sla-tier');
+        Route::get('/sla-tier/async', [SlaTierController::class, 'indexAsync'])->can('master.sla-tier.view')->name('master.sla-tier.async');
+
+        // Master HR & Organisasi
+        Route::get('/cabang', [CabangController::class, 'index'])->can('master.cabang.view')->name('master.cabang');
+        Route::get('/cabang/async', [CabangController::class, 'indexAsync'])->can('master.cabang.view')->name('master.cabang.async');
+
+        Route::get('/departemen', [DepartemenController::class, 'index'])->can('master.departemen.view')->name('master.departemen');
+        Route::get('/departemen/async', [DepartemenController::class, 'indexAsync'])->can('master.departemen.view')->name('master.departemen.async');
+
+        Route::get('/jabatan', [JabatanController::class, 'index'])->can('master.jabatan.view')->name('master.jabatan');
+        Route::get('/jabatan/async', [JabatanController::class, 'indexAsync'])->can('master.jabatan.view')->name('master.jabatan.async');
+
+        Route::get('/karyawan', [KaryawanController::class, 'index'])->can('master.karyawan.view')->name('master.karyawan');
+        Route::get('/karyawan/async', [KaryawanController::class, 'indexAsync'])->can('master.karyawan.view')->name('master.karyawan.async');
+
+        // Master Cardstock (Items, Categories & Rules, Opening Balances)
+        Route::prefix('cardstock')->group(function () {
+            Route::get('/items', [CardstockItemsController::class, 'index'])->can('master.cardstock-items.view')->name('cardstock.items');
+            Route::get('/items/async', [CardstockItemsController::class, 'indexAsync'])->can('master.cardstock-items.view')->name('cardstock.items.async');
+
+            Route::get('/categories', [CardstockCategoriesController::class, 'index'])->can('master.cardstock-categories.view')->name('cardstock.categories');
+            Route::get('/categories/async', [CardstockCategoriesController::class, 'indexAsync'])->can('master.cardstock-categories.view')->name('cardstock.categories.async');
+
+            Route::get('/opening-balances', [CardstockOpeningBalanceController::class, 'index'])->can('master.cardstock-opening-balance.view')->name('cardstock.opening-balances');
+            Route::get('/opening-balances/async', [CardstockOpeningBalanceController::class, 'indexAsync'])->can('master.cardstock-opening-balance.view')->name('cardstock.opening-balances.async');
+        });
+
+        // ---------------------------------------------------------------------
+        // SECTION BE (Service Mutasi Data api-data)
+        // ---------------------------------------------------------------------
+        Route::prefix('api-data')->group(function () {
+            // RBAC Global
+            Route::post('/role', [RoleController::class, 'store'])->name('master.role.store');
+            Route::put('/role/{role}', [RoleController::class, 'update'])->name('master.role.update');
+            Route::delete('/role/{role}', [RoleController::class, 'destroy'])->name('master.role.destroy');
+            Route::post('/role/{id}/storerolepermission', [RoleController::class, 'storeRolePermission'])->name('master.role.storerolepermission');
+            Route::post('/role/{id}/storegrouprolepermission', [RoleController::class, 'storeGroupRolePermission'])->name('master.role.storegrouprolepermission');
+
+            Route::post('/app', [AppController::class, 'store'])->name('master.app.store');
+            Route::put('/app/{app}', [AppController::class, 'update'])->name('master.app.update');
+            Route::delete('/app/{app}', [AppController::class, 'destroy'])->name('master.app.destroy');
+
+            Route::post('/permission', [PermissionController::class, 'store'])->name('master.permission.store');
+            Route::put('/permission/{permission}', [PermissionController::class, 'update'])->name('master.permission.update');
+            Route::delete('/permission/{permission}', [PermissionController::class, 'destroy'])->name('master.permission.destroy');
+
+            Route::post('/module', [ModuleController::class, 'store'])->name('master.module.store');
+            Route::put('/module/{module}', [ModuleController::class, 'update'])->name('master.module.update');
+            Route::delete('/module/{module}', [ModuleController::class, 'destroy'])->name('master.module.destroy');
+
+            Route::post('/users', [UsersController::class, 'store'])->name('master.users.store');
+            Route::put('/users/{user}', [UsersController::class, 'update'])->name('master.users.update');
+            Route::delete('/users/{user}', [UsersController::class, 'destroy'])->name('master.users.destroy');
+
+            // Project RBAC (Workspace)
+            Route::post('/project-role', [ProjectRoleController::class, 'store'])->name('master.project-role.store');
+            Route::put('/project-role/{id}', [ProjectRoleController::class, 'update'])->name('master.project-role.update');
+            Route::delete('/project-role/{id}', [ProjectRoleController::class, 'destroy'])->name('master.project-role.destroy');
+            Route::post('/project-role/{id}/createrolepermission', [ProjectRoleController::class, 'syncPermissions'])->name('master.project-role.sync-permission');
+
+            Route::post('/project-module', [ProjectModuleController::class, 'store'])->name('master.project-module.store');
+            Route::put('/project-module/{id}', [ProjectModuleController::class, 'update'])->name('master.project-module.update');
+            Route::delete('/project-module/{id}', [ProjectModuleController::class, 'destroy'])->name('master.project-module.destroy');
+
+            Route::post('/project-permission', [ProjectPermissionController::class, 'store'])->name('master.project-permission.store');
+            Route::put('/project-permission/{id}', [ProjectPermissionController::class, 'update'])->name('master.project-permission.update');
+            Route::delete('/project-permission/{id}', [ProjectPermissionController::class, 'destroy'])->name('master.project-permission.destroy');
+
+            // SLA Tier
+            Route::post('/sla-tier', [SlaTierController::class, 'store'])->name('master.sla-tier.store');
+            Route::put('/sla-tier/{id}', [SlaTierController::class, 'update'])->name('master.sla-tier.update');
+            Route::delete('/sla-tier/{id}', [SlaTierController::class, 'destroy'])->name('master.sla-tier.destroy');
+
+            // Master HR & Organisasi
+            Route::post('/cabang', [CabangController::class, 'store'])->name('master.cabang.store');
+            Route::put('/cabang/{kode_cabang}', [CabangController::class, 'update'])->name('master.cabang.update');
+            Route::delete('/cabang/{kode_cabang}', [CabangController::class, 'destroy'])->name('master.cabang.destroy');
+
+            Route::post('/departemen', [DepartemenController::class, 'store'])->name('master.departemen.store');
+            Route::put('/departemen/{kode_dept}', [DepartemenController::class, 'update'])->name('master.departemen.update');
+            Route::delete('/departemen/{kode_dept}', [DepartemenController::class, 'destroy'])->name('master.departemen.destroy');
+
+            Route::post('/jabatan', [JabatanController::class, 'store'])->name('master.jabatan.store');
+            Route::put('/jabatan/{kode_jabatan}', [JabatanController::class, 'update'])->name('master.jabatan.update');
+            Route::delete('/jabatan/{kode_jabatan}', [JabatanController::class, 'destroy'])->name('master.jabatan.destroy');
+
+            Route::post('/karyawan', [KaryawanController::class, 'store'])->name('master.karyawan.store');
+            Route::put('/karyawan/{nik}', [KaryawanController::class, 'update'])->name('master.karyawan.update');
+            Route::delete('/karyawan/{nik}', [KaryawanController::class, 'destroy'])->name('master.karyawan.destroy');
+            Route::post('/karyawan/{nik}/link-user', [KaryawanController::class, 'linkUser'])->name('master.karyawan.link-user');
+            Route::delete('/karyawan/{nik}/unlink-user', [KaryawanController::class, 'unlinkUser'])->name('master.karyawan.unlink-user');
+            Route::put('/karyawan/{nik}/cabang', [KaryawanController::class, 'syncCabang'])->name('master.karyawan.sync-cabang');
+
+            // Master Cardstock
+            Route::prefix('cardstock')->group(function () {
+                Route::post('/items', [CardstockItemsController::class, 'store'])->name('cardstock.items.store');
+                Route::put('/items/{id}', [CardstockItemsController::class, 'update'])->name('cardstock.items.update');
+                Route::delete('/items/{id}', [CardstockItemsController::class, 'destroy'])->name('cardstock.items.destroy');
+
+                Route::post('/categories', [CardstockCategoriesController::class, 'store'])->name('cardstock.categories.store');
+                Route::put('/categories/{id}', [CardstockCategoriesController::class, 'update'])->name('cardstock.categories.update');
+                Route::delete('/categories/{id}', [CardstockCategoriesController::class, 'destroy'])->name('cardstock.categories.destroy');
+
+                Route::post('/opening-balances', [CardstockOpeningBalanceController::class, 'store'])->name('cardstock.opening-balances.store');
+                Route::post('/opening-balances/roll-forward', [CardstockOpeningBalanceController::class, 'rollForward'])->name('cardstock.opening-balances.roll-forward');
+                Route::delete('/opening-balances/{id}', [CardstockOpeningBalanceController::class, 'destroy'])->name('cardstock.opening-balances.destroy');
+            });
+        });
+    });
+
+    // =========================================================================
+    // APP GROUP 4: CARDSTOCK (/cardstock/*)
+    // =========================================================================
+    Route::prefix('cardstock')->group(function () {
+        // [ENTRY POINT] App Launcher khusus Cardstock (OR-logic via AppLandingResolver)
+        Route::get('/', [AppLauncherController::class, 'appEntry'])
+            ->defaults('appKey', 'cardstock')
+            ->name('cardstock.entry');
+
+        // ---------------------------------------------------------------------
+        // SECTION FE (View Halaman, Partial Async, Lookup & Export)
+        // ---------------------------------------------------------------------
+        Route::get('/scanner', [CardstockScannerController::class, 'index'])->can('cardstock.scanner.view')->name('cardstock.scanner');
+        Route::get('/scanner/operator-logs', [CardstockScannerController::class, 'operatorLogs'])->can('cardstock.scanner.view')->name('cardstock.scanner.operator-logs');
+
+        Route::get('/dashboard', [CardstockDashboardController::class, 'index'])->can('cardstock.dashboard.view')->name('cardstock.dashboard');
+        Route::get('/dashboard/async', [CardstockDashboardController::class, 'indexAsync'])->can('cardstock.dashboard.view')->name('cardstock.dashboard.async');
+        Route::get('/dashboard/export', [CardstockDashboardController::class, 'export'])->can('cardstock.dashboard.export')->name('cardstock.dashboard.export');
+
+        Route::get('/scans', [CardstockScansController::class, 'index'])->can('cardstock.scans.view')->name('cardstock.scans');
+        Route::get('/scans/async', [CardstockScansController::class, 'indexAsync'])->can('cardstock.scans.view')->name('cardstock.scans.async');
+
+        Route::get('/mutations', [CardstockMutationsController::class, 'index'])->can('cardstock.mutations.view')->name('cardstock.mutations');
+        Route::get('/mutations/async', [CardstockMutationsController::class, 'indexAsync'])->can('cardstock.mutations.view')->name('cardstock.mutations.async');
+
+        // Lookup cepat SKU & Barcode untuk Scanner dan Saldo Awal
+        Route::get('/items/quick-lookup', [CardstockItemsController::class, 'quickLookup'])->name('cardstock.items.quick-lookup');
+        Route::get('/items/by-barcode', [CardstockItemsController::class, 'lookupByBarcode'])->name('cardstock.items.by-barcode');
+
+        // ---------------------------------------------------------------------
+        // SECTION BE (Service Mutasi Data api-data)
+        // ---------------------------------------------------------------------
+        Route::prefix('api-data')->group(function () {
+            Route::post('/counting/quick-commit', [CardstockScannerController::class, 'quickCommit'])->name('cardstock.counting.quick-commit');
+            Route::put('/scans/items/{detailId}', [CardstockScansController::class, 'updateItem'])->name('cardstock.scans.items.update');
+            Route::delete('/scans/items/{detailId}', [CardstockScansController::class, 'destroyItem'])->name('cardstock.scans.items.destroy');
+        });
+    });
+
+    // =========================================================================
+    // APP GROUP 5: SETTING (/setting/*)
+    // =========================================================================
+    Route::prefix('setting')->group(function () {
+        // [ENTRY POINT] App Launcher khusus Setting (OR-logic via AppLandingResolver)
+        Route::get('/', [AppLauncherController::class, 'appEntry'])
+            ->defaults('appKey', 'setting')
+            ->name('setting.entry');
+
+        // ---------------------------------------------------------------------
+        // SECTION FE (View Halaman & Partial Async)
+        // ---------------------------------------------------------------------
+        Route::get('/account', [AccountController::class, 'index'])->can('setting.account.view')->name('setting.account');
+        Route::get('/account/async', [AccountController::class, 'indexAsync'])->can('setting.account.view')->name('setting.account.async');
+
+        Route::get('/account-security', [AccountSecurityController::class, 'index'])->can('setting.account-security.view')->name('setting.account-security');
+        Route::get('/account-security/async', [AccountSecurityController::class, 'indexAsync'])->can('setting.account-security.view')->name('setting.account-security.async');
+
+        Route::get('/ui-templating', [UiTemplatingController::class, 'index'])->can('setting.ui-templating.view')->name('setting.ui-templating');
+        Route::get('/ui-templating/async', [UiTemplatingController::class, 'indexAsync'])->can('setting.ui-templating.view')->name('setting.ui-templating.async');
+
+        // ---------------------------------------------------------------------
+        // SECTION BE (Service Mutasi Data api-data)
+        // ---------------------------------------------------------------------
+        Route::prefix('api-data')->group(function () {
+            Route::post('/ui-templating', [UiTemplatingController::class, 'save'])->name('setting.ui-templating.save');
+            Route::post('/ui-templating/reset', [UiTemplatingController::class, 'reset'])->name('setting.ui-templating.reset');
+
+            Route::put('/account', [AccountController::class, 'update'])->name('setting.account.update');
+            Route::post('/account/avatar', [AccountController::class, 'uploadAvatar'])->name('setting.account.avatar.upload');
+            Route::delete('/account/avatar', [AccountController::class, 'removeAvatar'])->name('setting.account.avatar.remove');
+            Route::put('/account-security/password', [AccountSecurityController::class, 'updatePassword'])->name('setting.account-security.password');
+        });
+    });
 });
 
 require __DIR__ . '/auth.php';

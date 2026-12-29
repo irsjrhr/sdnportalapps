@@ -113,7 +113,7 @@ class KategoriKegiatanService extends BaseBusinessService
     }
 
     /**
-     * Memperbarui Kategori Kegiatan dan menyinkronkan matriks kombinasi valid tanpa hard delete.
+     * Memperbarui Kategori Kegiatan dan menyinkronkan matriks kombinasi valid (Hard Delete untuk aturan yang tidak dipilih).
      */
     public function update(): array
     {
@@ -146,9 +146,10 @@ class KategoriKegiatanService extends BaseBusinessService
             $existingMap = $existing->keyBy(fn ($r) => $r->tipe_transaksi . '|' . $r->lokasi_stok);
 
             foreach ($existingMap as $key => $rule) {
-                $shouldBeActive = in_array($key, $desiredKeys, true);
-                if ((bool) $rule->is_active !== $shouldBeActive) {
-                    $rule->update(['is_active' => $shouldBeActive]);
+                if (! in_array($key, $desiredKeys, true)) {
+                    $rule->delete();
+                } elseif (! $rule->is_active) {
+                    $rule->update(['is_active' => true]);
                 }
             }
 
@@ -169,9 +170,9 @@ class KategoriKegiatanService extends BaseBusinessService
     }
 
     /**
-     * Toggle status aktif/nonaktif Kategori Kegiatan (tanpa hard delete).
+     * Menghapus permanen (Hard Delete) Kategori Kegiatan beserta aturan kombinasinya.
      */
-    public function toggle_active(): array
+    public function destroy(): array
     {
         $id = (int) $this->getPayloadValue('kategori_id', 0);
         $cat = CardstockKategoriKegiatan::find($id);
@@ -179,12 +180,14 @@ class KategoriKegiatanService extends BaseBusinessService
             return ResponseContract::error_not_found('Kategori Kegiatan tidak ditemukan.');
         }
 
-        $next = ! (bool) $cat->is_active;
-        $cat->update(['is_active' => $next]);
+        $name = $cat->name;
 
-        return ResponseContract::success_ok(
-            $next ? "Kategori '{$cat->name}' diaktifkan kembali." : "Kategori '{$cat->name}' dinonaktifkan."
-        );
+        DB::connection('pqsql_db_sdnportalapps')->transaction(function () use ($cat) {
+            CardstockKategoriKegiatanRule::where('kategori_kegiatan_id', $cat->id)->get()->each->delete();
+            $cat->delete();
+        });
+
+        return ResponseContract::success_ok("Kategori '{$name}' berhasil dihapus permanen.");
     }
 
     /**

@@ -216,7 +216,7 @@ class MasterHrService extends BaseBusinessService
         if ($kodeCabang !== '') {
             $query->where(function ($q) use ($kodeCabang) {
                 $q->where('kode_cabang', $kodeCabang)
-                    ->orWhereHas('cabangs', fn ($sq) => $sq->where('cabang.kode_cabang', $kodeCabang));
+                    ->orWhereHas('cabangs', fn($sq) => $sq->where('cabang.kode_cabang', $kodeCabang));
             });
         }
         if ($kodeDept !== '') {
@@ -306,9 +306,9 @@ class MasterHrService extends BaseBusinessService
 
         if ($this->payloadHas('id_user')) {
             $aksesCabang = (array) $this->getPayloadValue('akses_cabang', []);
-        $this->syncCabangPivot($karyawan->nik, array_merge([$karyawan->kode_cabang], $aksesCabang));
+            $this->syncCabangPivot($karyawan->nik, array_merge([$karyawan->kode_cabang], $aksesCabang));
 
-        $userId = $this->getPayloadValue('id_user');
+            $userId = $this->getPayloadValue('id_user');
             $existingPivot = UserKaryawan::where('nik', $karyawan->nik)->first();
 
             if (! $userId) {
@@ -358,7 +358,7 @@ class MasterHrService extends BaseBusinessService
     private function syncCabangPivot(string $nik, array $kodeCabangs): void
     {
         $targetCodes = array_values(array_unique(array_filter(array_map(
-            fn ($c) => strtoupper(trim((string) $c)),
+            fn($c) => strtoupper(trim((string) $c)),
             $kodeCabangs
         ))));
 

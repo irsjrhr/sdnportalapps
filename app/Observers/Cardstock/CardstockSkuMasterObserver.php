@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Observers\Cardstock;
 
+use App\Models\Cardstock\CardstockCountingDetail;
+use App\Models\Cardstock\CardstockOpeningBalance;
 use App\Observers\BaseAuditObserver;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Validation\ValidationException;
@@ -17,8 +19,18 @@ class CardstockSkuMasterObserver extends BaseAuditObserver
 
     public function validateDeleteSoft(Model $model): void
     {
-        throw ValidationException::withMessages([
-            'sku' => ['Master SKU tidak boleh dihapus permanen. Nonaktifkan SKU melalui status is_active = false.'],
-        ]);
+        $skuId = (int) $model->getKey();
+
+        if (CardstockCountingDetail::where('sku_id', $skuId)->exists()) {
+            throw ValidationException::withMessages([
+                'sku' => ['Master SKU tidak dapat dihapus karena masih digunakan pada riwayat transaksi scan.'],
+            ]);
+        }
+
+        if (CardstockOpeningBalance::where('sku_id', $skuId)->exists()) {
+            throw ValidationException::withMessages([
+                'sku' => ['Master SKU tidak dapat dihapus karena masih memiliki data Saldo Awal Bulan.'],
+            ]);
+        }
     }
 }

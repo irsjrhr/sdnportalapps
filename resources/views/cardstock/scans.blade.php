@@ -23,7 +23,7 @@
                 <span class="badge bg-primary text-white rounded-pill fs-8">Per-Cabang &amp; Per-Item</span>
                 <span class="badge bg-success-subtle text-success border border-success-subtle fs-9">LIVE DB</span>
             </div>
-            <span class="text-muted fs-7">Data item hasil scan dikelompokkan per cabang dengan filter cabang, kalender, &amp; kontrol koreksi/void</span>
+            <span class="text-muted fs-7">Data item hasil scan dikelompokkan per cabang dengan filter cabang, kalender, &amp; koreksi/hapus permanen</span>
         </div>
     </div>
 
@@ -132,8 +132,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
     const asyncUrl = @json(route('cardstock.scans.async'));
     const updateUrl = (id) => @json(url('/cardstock/api-data/scans/items')) + '/' + id;
-    const voidUrl = (id) => @json(url('/cardstock/api-data/scans/items')) + '/' + id + '/void';
-    const restoreUrl = (id) => @json(url('/cardstock/api-data/scans/items')) + '/' + id + '/restore';
+    const deleteUrl = (id) => @json(url('/cardstock/api-data/scans/items')) + '/' + id;
 
     const form = document.getElementById('scansFilterForm');
     const inputDateFrom = document.getElementById('filterDateFrom');
@@ -283,54 +282,30 @@ document.addEventListener('DOMContentLoaded', function () {
             return;
         }
 
-        const voidBtn = e.target.closest('.btn-void-scan');
-        if (voidBtn) {
-            const id = Number(voidBtn.getAttribute('data-id'));
-            const sku = voidBtn.getAttribute('data-sku') || '';
+        const deleteBtn = e.target.closest('.btn-delete-scan');
+        if (deleteBtn) {
+            const id = Number(deleteBtn.getAttribute('data-id'));
+            const sku = deleteBtn.getAttribute('data-sku') || '';
             const res = await Swal.fire({
                 icon: 'warning',
-                title: `Batalkan (Void) Item ${sku}?`,
+                title: `Hapus Permanen Item ${sku}?`,
+                text: 'Data baris scan akan dihapus permanen dari database (tanpa soft delete) dan tercatat pada audit log.',
                 input: 'text',
-                inputLabel: 'Alasan pembatalan (void)',
-                inputValue: 'Dibatalkan (Void) oleh Admin',
+                inputLabel: 'Alasan penghapusan',
+                inputValue: 'Dihapus permanen oleh Admin',
                 showCancelButton: true,
                 confirmButtonColor: '#e11d48',
-                confirmButtonText: 'Ya, Void Item',
+                confirmButtonText: 'Ya, Hapus Permanen',
                 cancelButtonText: 'Batal',
             });
             if (!res.isConfirmed) return;
 
-            const { ok, json } = await apiMutate(voidUrl(id), 'POST', { reason: res.value || 'Dibatalkan oleh Admin' });
+            const { ok, json } = await apiMutate(deleteUrl(id), 'DELETE', { reason: res.value || 'Dihapus permanen oleh Admin' });
             if (ok) {
-                if (typeof window.showAppToast === 'function') window.showAppToast(json.message || 'Item berhasil di-void.', 'warning');
+                if (typeof window.showAppToast === 'function') window.showAppToast(json.message || 'Item berhasil dihapus permanen.', 'success');
                 loadScansAsync();
             } else {
-                Swal.fire({ icon: 'error', title: 'Gagal', text: json.message || 'Gagal melakukan void item.' });
-            }
-            return;
-        }
-
-        const restoreBtn = e.target.closest('.btn-restore-scan');
-        if (restoreBtn) {
-            const id = Number(restoreBtn.getAttribute('data-id'));
-            const sku = restoreBtn.getAttribute('data-sku') || '';
-            const res = await Swal.fire({
-                icon: 'question',
-                title: `Aktifkan Kembali Item ${sku}?`,
-                text: 'Item akan dikembalikan menjadi Active dan masuk kembali ke perhitungan Dashboard.',
-                showCancelButton: true,
-                confirmButtonColor: '#10b981',
-                confirmButtonText: 'Ya, Aktifkan',
-                cancelButtonText: 'Batal',
-            });
-            if (!res.isConfirmed) return;
-
-            const { ok, json } = await apiMutate(restoreUrl(id), 'POST', {});
-            if (ok) {
-                if (typeof window.showAppToast === 'function') window.showAppToast(json.message || 'Item diaktifkan kembali.', 'success');
-                loadScansAsync();
-            } else {
-                Swal.fire({ icon: 'error', title: 'Gagal', text: json.message || 'Gagal mengaktifkan item.' });
+                Swal.fire({ icon: 'error', title: 'Gagal', text: json.message || 'Gagal menghapus item.' });
             }
         }
     });

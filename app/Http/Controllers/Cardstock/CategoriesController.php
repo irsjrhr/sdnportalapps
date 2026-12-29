@@ -84,14 +84,14 @@ class CategoriesController extends Controller
     }
 
     /**
-     * Toggle status aktif/nonaktif Kategori Kegiatan (tanpa hard delete).
+     * Menghapus permanen (Hard Delete) Kategori Kegiatan beserta aturan kombinasinya.
      *
-     * @route PATCH /master/api-data/cardstock/categories/{id}/toggle-active (cardstock.categories.toggle-active)
+     * @route DELETE /master/api-data/cardstock/categories/{id} (cardstock.categories.destroy)
      */
-    public function toggleActive(Request $request, int $id): RedirectResponse|JsonResponse
+    public function destroy(Request $request, int $id): RedirectResponse|JsonResponse
     {
-        $res = KategoriKegiatanFacade::execute('toggle_active', ['kategori_id' => $id]);
+        $res = KategoriKegiatanFacade::execute('destroy', ['kategori_id' => $id]);
 
-        return $this->crudResponse($request, $res, 'cardstock.categories', 'Gagal mengubah status Kategori Kegiatan.');
+        return $this->crudResponse($request, $res, 'cardstock.categories', 'Gagal menghapus Kategori Kegiatan.');
     }
 }

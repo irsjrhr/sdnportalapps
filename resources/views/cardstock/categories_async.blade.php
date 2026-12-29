@@ -17,7 +17,7 @@
                 </thead>
                 <tbody>
                     @forelse ($categories as $cat)
-                        <tr class="{{ !$cat->is_active ? 'soft-deleted-row' : '' }}">
+                        <tr>
                             <td class="ps-4 font-mono fw-bold text-primary">{{ $cat->code }}</td>
                             <td><strong class="text-dark">{{ $cat->name }}</strong></td>
                             <td>
@@ -47,12 +47,11 @@
                                 @endcan
                                 @can('master.cardstock-categories.delete')
                                     <button type="button"
-                                            class="btn btn-sm {{ $cat->is_active ? 'btn-light border text-danger' : 'btn-outline-success' }} btn-toggle-cat"
+                                            class="btn btn-sm btn-light border text-danger btn-delete-cat"
                                             data-id="{{ $cat->id }}"
                                             data-name="{{ $cat->name }}"
-                                            data-active="{{ $cat->is_active ? 1 : 0 }}"
-                                            title="{{ $cat->is_active ? 'Nonaktifkan' : 'Aktifkan' }}">
-                                        <i class="fa-solid {{ $cat->is_active ? 'fa-ban' : 'fa-rotate-left' }}"></i>
+                                            title="Hapus Permanen Kategori">
+                                        <i class="fa-solid fa-trash"></i>
                                     </button>
                                 @endcan
                             </td>

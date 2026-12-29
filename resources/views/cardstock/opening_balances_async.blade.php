@@ -16,7 +16,8 @@
                         <th class="text-end">Opening Qty (18,4)</th>
                         <th>Snapshot Konversi</th>
                         <th>Sumber</th>
-                        <th class="pe-4">Catatan</th>
+                        <th>Catatan</th>
+                        <th class="pe-4 text-end">Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -42,11 +43,22 @@
                             <td>
                                 <span class="badge bg-info-subtle text-info fs-9">{{ $row->source_type }}</span>
                             </td>
-                            <td class="pe-4 fs-9 text-muted">{{ $row->notes ?? '—' }}</td>
+                            <td class="fs-9 text-muted">{{ $row->notes ?? '—' }}</td>
+                            <td class="pe-4 text-end text-nowrap">
+                                @canany(['master.cardstock-opening-balance.delete', 'master.cardstock-opening-balance.update'])
+                                    <button type="button"
+                                            class="btn btn-sm btn-light border text-danger btn-delete-ob"
+                                            data-id="{{ $row->id }}"
+                                            data-label="{{ $row->sku?->sku_code ?? 'SKU' }} ({{ $row->uom_code_snapshot }})"
+                                            title="Hapus Permanen Saldo Awal">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </button>
+                                @endcanany
+                            </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="9" class="text-center py-5 text-muted fs-8">
+                            <td colspan="10" class="text-center py-5 text-muted fs-8">
                                 Belum ada data Saldo Awal Bulan untuk filter ini.
                             </td>
                         </tr>

@@ -120,14 +120,14 @@ class ItemsController extends Controller
     }
 
     /**
-     * Mengubah status is_active Master SKU (tanpa hard delete).
+     * Menghapus permanen (Hard Delete) Master SKU beserta barcode & UoM terkait.
      *
-     * @route PATCH /master/api-data/cardstock/items/{id}/toggle-active (cardstock.items.toggle-active)
+     * @route DELETE /master/api-data/cardstock/items/{id} (cardstock.items.destroy)
      */
-    public function toggleActive(Request $request, int $id): RedirectResponse|JsonResponse
+    public function destroy(Request $request, int $id): RedirectResponse|JsonResponse
     {
-        $res = SkuMasterFacade::execute('toggle_active', ['sku_id' => $id]);
+        $res = SkuMasterFacade::execute('destroy', ['sku_id' => $id]);
 
-        return $this->crudResponse($request, $res, 'cardstock.items', 'Gagal mengubah status Master SKU.');
+        return $this->crudResponse($request, $res, 'cardstock.items', 'Gagal menghapus Master SKU.');
     }
 }

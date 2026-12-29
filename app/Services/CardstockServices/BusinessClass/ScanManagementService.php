@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\DB;
 /**
  * Business Service untuk Manage Data Scan (/cardstock/scans — Grouped Per Cabang).
  * Menyediakan pencarian submit-only, filter cabang sesuai scope (anti-IDOR), kalender rentang tanggal,
- * koreksi qty/UoM dengan optimistic locking (version), serta void/unvoid baris (tanpa SoftDeletes).
+ * koreksi qty/UoM dengan optimistic locking (version), serta hard delete baris (tanpa SoftDeletes).
  */
 class ScanManagementService extends BaseBusinessService
 {
@@ -74,7 +74,6 @@ class ScanManagementService extends BaseBusinessService
         $tipe = strtoupper(trim((string) $this->getPayloadValue('tipe', '')));
         $dateFrom = trim((string) $this->getPayloadValue('date_from', ''));
         $dateTo = trim((string) $this->getPayloadValue('date_to', ''));
-        $voidMode = strtolower(trim((string) $this->getPayloadValue('void_mode', '')));
 
         $targetCabangs = $accessibleCodes;
         if ($kodeCabang !== '') {
@@ -83,12 +82,10 @@ class ScanManagementService extends BaseBusinessService
 
         if (empty($targetCabangs)) {
             return ResponseContract::success_ok('Data scan dimuat.', [
-                'counts' => ['all' => 0, 'active' => 0, 'voided' => 0],
                 'groups' => [],
             ]);
         }
 
-        // Base query (sebelum filter void_mode) untuk menghitung badge counter All / Active / Void
         $baseQuery = CardstockCountingDetail::query()
             ->whereHas('header', function ($hq) use ($targetCabangs, $kategoriId, $lokasi, $tipe, $dateFrom, $dateTo) {
                 $hq->whereIn('kode_cabang', $targetCabangs);
@@ -128,16 +125,6 @@ class ScanManagementService extends BaseBusinessService
             });
         }
 
-        $countAll = (clone $baseQuery)->count();
-        $countActive = (clone $baseQuery)->where('is_voided', false)->count();
-        $countVoided = (clone $baseQuery)->where('is_voided', true)->count();
-
-        if ($voidMode === 'active') {
-            $baseQuery->where('is_voided', false);
-        } elseif ($voidMode === 'voided') {
-            $baseQuery->where('is_voided', true);
-        }
-
         $details = $baseQuery
             ->with([
                 'header.cabang:kode_cabang,nama_cabang,timezone',
@@ -158,7 +145,6 @@ class ScanManagementService extends BaseBusinessService
             $tz = $cab?->timezone ?? CardstockScopeService::DEFAULT_TIMEZONE;
 
             $rows = [];
-            $activeCount = 0;
             $inCount = 0;
             $outCount = 0;
 
@@ -166,15 +152,11 @@ class ScanManagementService extends BaseBusinessService
                 $h = $d->header;
                 $isOut = ($h?->tipe_transaksi === 'KELUAR');
                 $qty = (float) ($isOut ? $d->qty_keluar : $d->qty_masuk);
-                $isVoided = (bool) $d->is_voided;
 
-                if (! $isVoided) {
-                    $activeCount++;
-                    if ($isOut) {
-                        $outCount++;
-                    } else {
-                        $inCount++;
-                    }
+                if ($isOut) {
+                    $outCount++;
+                } else {
+                    $inCount++;
                 }
 
                 $rows[] = [
@@ -198,8 +180,6 @@ class ScanManagementService extends BaseBusinessService
                     ])->values()->all() ?? [],
                     'operator_name' => $h?->picker?->name ?? '-',
                     'scan_date_label' => ($d->created_at?->setTimezone($tz)->translatedFormat('d M Y · H:i')) ?? '-',
-                    'is_voided' => $isVoided,
-                    'void_reason' => $d->void_reason,
                 ];
             }
 
@@ -207,7 +187,6 @@ class ScanManagementService extends BaseBusinessService
                 'branch_code' => $cabCode,
                 'branch_name' => $cab?->nama_cabang ?? $cabCode,
                 'branch_address' => $tz . ' · Cabang Operasional',
-                'active_count' => $activeCount,
                 'in_count' => $inCount,
                 'out_count' => $outCount,
                 'rows' => $rows,
@@ -215,11 +194,6 @@ class ScanManagementService extends BaseBusinessService
         }
 
         return ResponseContract::success_ok('Data scan berhasil dimuat.', [
-            'counts' => [
-                'all' => $countAll,
-                'active' => $countActive,
-                'voided' => $countVoided,
-            ],
             'groups' => $groups,
         ]);
     }
@@ -252,10 +226,6 @@ class ScanManagementService extends BaseBusinessService
 
         if (! $this->scopeService->canAccessCabang($user, $detail->header->kode_cabang)) {
             return $this->errorStatus(403, 'Anda tidak memiliki akses cabang untuk mengubah item ini.', 'FORBIDDEN');
-        }
-
-        if ($detail->is_voided) {
-            return $this->errorStatus(422, 'Item yang sudah di-void tidak dapat diedit; aktifkan kembali terlebih dahulu.');
         }
 
         if ($expectedVersion !== null && (int) $expectedVersion !== (int) $detail->version) {
@@ -305,9 +275,10 @@ class ScanManagementService extends BaseBusinessService
     }
 
     /**
-     * Menandai baris item scan sebagai VOID (is_voided = true, tanpa SoftDeletes).
+     * Menghapus permanen (Hard Delete) baris item scan tanpa SoftDeletes.
+     * Audit trail historis tetap dipertahankan di cardstock_counting_audit_trails & log_models.
      */
-    public function voidItem(): array
+    public function deleteItem(): array
     {
         $user = $this->resolveUser();
         if (! $user) {
@@ -315,7 +286,7 @@ class ScanManagementService extends BaseBusinessService
         }
 
         $detailId = (int) $this->getPayloadValue('detail_id', 0);
-        $reason = trim((string) $this->getPayloadValue('reason', 'Dibatalkan (Void) oleh Admin pada Manage Data Scan'));
+        $reason = trim((string) $this->getPayloadValue('reason', 'Dihapus permanen oleh Admin pada Manage Data Scan'));
 
         $detail = CardstockCountingDetail::query()->with(['header', 'sku'])->where('id', $detailId)->first();
         if (! $detail || ! $detail->header) {
@@ -323,85 +294,34 @@ class ScanManagementService extends BaseBusinessService
         }
 
         if (! $this->scopeService->canAccessCabang($user, $detail->header->kode_cabang)) {
-            return $this->errorStatus(403, 'Anda tidak memiliki akses cabang untuk menghapus/void item ini.', 'FORBIDDEN');
-        }
-
-        if ($detail->is_voided) {
-            return $this->errorStatus(422, 'Item scan sudah dalam status Void.');
+            return $this->errorStatus(403, 'Anda tidak memiliki akses cabang untuk menghapus item ini.', 'FORBIDDEN');
         }
 
         DB::connection('pqsql_db_sdnportalapps')->transaction(function () use ($detail, $reason, $user) {
             $isMasuk = ($detail->header->tipe_transaksi === 'MASUK');
             $oldQty = (float) ($isMasuk ? $detail->qty_masuk : $detail->qty_keluar);
+            $snapshot = sprintf('%s (%s %s)', $detail->sku?->sku_code ?? '#', $this->formatDisplayQty($oldQty), $detail->uom_code_snapshot);
 
-            $detail->update([
-                'is_voided' => true,
-                'void_reason' => $reason !== '' ? $reason : 'Dibatalkan (Void) oleh Admin',
-                'version' => $detail->version + 1,
-                'updated_by' => $user->id,
-            ]);
-
-            $this->recordAudit(
-                $detail->header_id,
-                $detail->id,
-                'ITEM_VOIDED',
-                'is_voided',
-                sprintf('%s (%s %s)', $detail->sku?->sku_code ?? '#', $this->formatDisplayQty($oldQty), $detail->uom_code_snapshot),
-                'VOIDED',
-                $reason,
-                $user->id
-            );
-        });
-
-        return ResponseContract::success_ok('Item scan berhasil dibatalkan (Void).');
-    }
-
-    /**
-     * Mengaktifkan kembali baris item scan yang sebelumnya di-Void (is_voided = false).
-     */
-    public function restoreVoidItem(): array
-    {
-        $user = $this->resolveUser();
-        if (! $user) {
-            return ResponseContract::unauthorized('Sesi pengguna tidak ditemukan.');
-        }
-
-        $detailId = (int) $this->getPayloadValue('detail_id', 0);
-
-        $detail = CardstockCountingDetail::query()->with(['header', 'sku'])->where('id', $detailId)->first();
-        if (! $detail || ! $detail->header) {
-            return ResponseContract::not_found('Item scan tidak ditemukan.');
-        }
-
-        if (! $this->scopeService->canAccessCabang($user, $detail->header->kode_cabang)) {
-            return $this->errorStatus(403, 'Anda tidak memiliki akses cabang untuk memulihkan item ini.', 'FORBIDDEN');
-        }
-
-        if (! $detail->is_voided) {
-            return $this->errorStatus(422, 'Item scan sudah dalam kondisi aktif.');
-        }
-
-        DB::connection('pqsql_db_sdnportalapps')->transaction(function () use ($detail, $user) {
-            $detail->update([
-                'is_voided' => false,
-                'void_reason' => null,
-                'version' => $detail->version + 1,
-                'updated_by' => $user->id,
-            ]);
+            // Lepaskan FK detail_id pada audit trail eksisting agar hard delete lolos constraint ON DELETE RESTRICT
+            CardstockCountingAuditTrail::query()
+                ->where('detail_id', $detail->id)
+                ->update(['detail_id' => null]);
 
             $this->recordAudit(
                 $detail->header_id,
-                $detail->id,
-                'ITEM_UNVOIDED',
-                'is_voided',
-                'VOIDED',
-                'ACTIVE',
-                'Dipulihkan kembali oleh Admin pada Manage Data Scan',
+                null,
+                'ITEM_DELETED',
+                'detail_id',
+                $snapshot,
+                'DELETED',
+                $reason !== '' ? $reason : 'Dihapus permanen oleh Admin',
                 $user->id
             );
+
+            $detail->delete();
         });
 
-        return ResponseContract::success_ok('Item scan berhasil diaktifkan kembali.');
+        return ResponseContract::success_ok('Item scan berhasil dihapus permanen.');
     }
 
     private function resolveUser(): ?User

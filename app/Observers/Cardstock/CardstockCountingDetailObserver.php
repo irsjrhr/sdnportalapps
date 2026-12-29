@@ -22,9 +22,7 @@ class CardstockCountingDetailObserver extends BaseAuditObserver
 
     public function validateDeleteSoft(Model $model): void
     {
-        throw ValidationException::withMessages([
-            'counting_detail' => ['Baris detail counting tidak boleh dihapus permanen. Gunakan is_voided = true saat status DRAFT.'],
-        ]);
+        // Cardstock menggunakan Hard Delete tanpa SoftDeletes; penghapusan tercatat di log_models & audit trail.
     }
 
     protected function validateQuantities(Model $model): void

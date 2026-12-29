@@ -557,7 +557,7 @@ class AppLandingResolver
             return route($meta['entry_route']);
         }
 
-        return route('entry.index');
+        return route('applauncher.index');
     }
 
     /**
@@ -598,7 +598,7 @@ class AppLandingResolver
     /**
      * Mengembalikan daftar section beserta modul yang BOLEH diakses user pada App tertentu.
      *
-     * Digunakan oleh `EntryController::appEntry()` untuk merender halaman App Entry Point
+     * Digunakan oleh `AppLauncherController::appEntry()` untuk merender halaman App Entry Point
      * (`/master`, `/workspace`, `/cardstock`, `/monitoring`, `/setting`).
      * - Role `super admin` otomatis meloloskan seluruh modul.
      * - User non-super-admin dicek per modul melalui `$user->can($permission)` (Spatie Gate).
@@ -683,7 +683,7 @@ class AppLandingResolver
             return route($fallbackRoute);
         }
 
-        return route('entry.index');
+        return route('applauncher.index');
     }
 
     /**

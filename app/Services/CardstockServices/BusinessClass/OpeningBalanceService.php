@@ -221,7 +221,6 @@ class OpeningBalanceService extends BaseBusinessService
             ])
             ->join('cardstock_counting_headers', 'cardstock_counting_headers.id', '=', 'cardstock_counting_details.header_id')
             ->where('cardstock_counting_headers.kode_cabang', $kodeCabang)
-            ->where('cardstock_counting_headers.status', CardstockCountingHeader::STATUS_VALIDATED)
             ->where('cardstock_counting_headers.tgl_counting', '>=', $prevStart)
             ->where('cardstock_counting_headers.tgl_counting', '<', $prevEndExclusive)
             ->where('cardstock_counting_details.is_voided', false)
@@ -258,7 +257,7 @@ class OpeningBalanceService extends BaseBusinessService
         }
 
         if (empty($bucket)) {
-            return ResponseContract::error_validation("Tidak ada data saldo awal maupun mutasi VALIDATED pada bulan {$prevStart} untuk cabang {$kodeCabang}.");
+            return ResponseContract::error_validation("Tidak ada data saldo awal maupun mutasi scan pada bulan {$prevStart} untuk cabang {$kodeCabang}.");
         }
 
         $uomIds = array_values(array_unique(array_column($bucket, 'uom_id')));
@@ -311,6 +310,33 @@ class OpeningBalanceService extends BaseBusinessService
         });
 
         return ResponseContract::success_ok("Roll-forward berhasil memproses {$processed} baris saldo awal untuk periode " . substr($targetPeriod, 0, 7) . '.');
+    }
+
+    /**
+     * Menghapus permanen (Hard Delete) satu baris Saldo Awal Bulan.
+     */
+    public function destroy(): array
+    {
+        /** @var User|null $user */
+        $user = Auth::user();
+        if (! $user) {
+            return ResponseContract::error_unauthorized('Sesi pengguna tidak ditemukan.');
+        }
+
+        $id = (int) $this->getPayloadValue('opening_balance_id', 0);
+        $row = CardstockOpeningBalance::with('sku')->find($id);
+        if (! $row) {
+            return ResponseContract::error_not_found('Data Saldo Awal Bulan tidak ditemukan.');
+        }
+
+        if (! $this->scopeService->canAccessCabang($user, (string) $row->kode_cabang)) {
+            return ResponseContract::error_forbidden("Anda tidak memiliki akses ke cabang '{$row->kode_cabang}'.");
+        }
+
+        $label = ($row->sku?->sku_code ?? 'SKU') . ' (' . $row->uom_code_snapshot . ')';
+        $row->delete();
+
+        return ResponseContract::success_ok("Saldo awal {$label} berhasil dihapus permanen.");
     }
 
     private function normalizePeriodMonth(string $input): string

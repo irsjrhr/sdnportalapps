@@ -512,17 +512,16 @@
                 window.openSkuModal(JSON.parse(raw), true);
             });
 
-            $(document).on('click', '.btn-toggle-sku', async function () {
+            $(document).on('click', '.btn-delete-sku', async function () {
                 const id = $(this).data('id');
                 const code = $(this).data('code');
-                const active = $(this).data('active') === 1 || $(this).data('active') === '1';
                 const ok = await window.appConfirm(
-                    active ? `Nonaktifkan SKU ${code}? (Tidak ada hard delete)` : `Aktifkan kembali SKU ${code}?`,
-                    { title: active ? 'Nonaktifkan SKU' : 'Aktifkan SKU', icon: 'warning' }
+                    `Hapus permanen SKU ${code} beserta barcode & UoM terkait? Tindakan ini tidak dapat dibatalkan.`,
+                    { title: 'Hapus Permanen SKU', icon: 'warning', confirmText: 'Ya, Hapus Permanen' }
                 );
                 if (!ok) return;
 
-                AppApi.post(`${skuBaseApiUrl}/${id}/toggle-active`, { _method: 'PATCH' }, {
+                AppApi.post(`${skuBaseApiUrl}/${id}`, { _method: 'DELETE' }, {
                     onSuccess: function () {
                         loadSkuAsync();
                     }

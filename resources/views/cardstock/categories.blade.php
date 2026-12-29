@@ -190,17 +190,16 @@
                 if (raw) openCategoryModal(JSON.parse(raw));
             });
 
-            $(document).on('click', '.btn-toggle-cat', async function () {
+            $(document).on('click', '.btn-delete-cat', async function () {
                 const id = $(this).data('id');
                 const name = $(this).data('name');
-                const active = $(this).data('active') === 1 || $(this).data('active') === '1';
                 const ok = await window.appConfirm(
-                    active ? `Nonaktifkan kategori "${name}"?` : `Aktifkan kembali kategori "${name}"?`,
-                    { title: active ? 'Nonaktifkan Kategori' : 'Aktifkan Kategori', icon: 'warning' }
+                    `Hapus permanen kategori "${name}" beserta aturan kombinasinya? Tindakan ini tidak dapat dibatalkan.`,
+                    { title: 'Hapus Permanen Kategori', icon: 'warning', confirmText: 'Ya, Hapus Permanen' }
                 );
                 if (!ok) return;
 
-                AppApi.post(`${catBaseApiUrl}/${id}/toggle-active`, { _method: 'PATCH' }, {
+                AppApi.post(`${catBaseApiUrl}/${id}`, { _method: 'DELETE' }, {
                     onSuccess: function () { loadCatAsync(); }
                 });
             });

@@ -115,8 +115,8 @@
 
     $railMenu = [
         [
-            'title' => 'Entry',
-            'url' => route('entry.index'),
+            'title' => 'App Launcher',
+            'url' => route('applauncher.index'),
             'icon' => 'fa-solid fa-grip fs-5',
             'key' => 'entry',
             'active' => $currentModule === 'entry',
@@ -178,17 +178,17 @@
         case 'entry':
             $sidebarMenu = [
                 'header' => [
-                    'title' => 'Entry',
-                    'subtitle' => 'Entry Hub',
+                    'title' => 'App Launcher',
+                    'subtitle' => 'Portal Hub',
                 ],
                 'sections' => [
                     [
-                        'section_title' => 'ENTRY HUB',
+                        'section_title' => 'APP LAUNCHER',
                         'add_button' => false,
                         'items' => [
                             [
-                                'title' => 'Entry Home',
-                                'url' => route('entry.index'),
+                                'title' => 'App Launcher',
+                                'url' => route('applauncher.index'),
                                 'icon' => 'fa-solid fa-grip',
                                 'active' => in_array($currentPage, ['entry-home', 'entry']),
                             ],
@@ -1046,9 +1046,9 @@
 <aside class="sidebar-rail d-flex flex-column align-items-center justify-content-between py-3" id="sidebarRail">
     <div class="rail-top d-flex flex-column align-items-center gap-3 w-100">
         <!-- Brand Logo Icon Top -->
-        <a href="{{ route('entry.index') }}"
+        <a href="{{ route('applauncher.index') }}"
             class="rail-brand-icon d-flex align-items-center justify-content-center rounded-3 shadow-sm mb-1 text-decoration-none overflow-hidden"
-            title="Entry Hub">
+            title="App Launcher">
             <img src="{{ asset('assets/img/sdn.png') }}" alt="SDN Logo" class="w-100 h-100 object-fit-contain p-1"
                 onerror="this.onerror=null; this.src='https://cdn-icons-png.flaticon.com/512/906/906338.png';">
         </a>
@@ -1102,8 +1102,8 @@
                         <h6 class="dropdown-header fs-8 text-uppercase">Switch Module</h6>
                     </li>
                     <li><a class="dropdown-item fs-7 {{ $currentModule === 'entry' ? 'active fw-semibold' : '' }}"
-                            href="{{ route('entry.index') }}"><i class="fa-solid fa-grip me-2 text-primary"></i>
-                            Entry</a></li>
+                            href="{{ route('applauncher.index') }}"><i class="fa-solid fa-grip me-2 text-primary"></i>
+                            App Launcher</a></li>
                     @if ($canAppPerm($appPermissionsMap['workspace']))
                         <li><a class="dropdown-item fs-7 fw-semibold {{ $currentModule === 'workspace' ? 'active' : '' }}"
                                 href="{{ $landingUrls['workspace'] }}"><i

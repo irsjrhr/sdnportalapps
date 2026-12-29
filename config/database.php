@@ -31,12 +31,13 @@ return [
 
     'connections' => [
 
+
         'sqlsrv_db_sdnportalapps' => [
             'driver' => 'sqlsrv',
             'url' => env('SQLSRV_DB_URL'),
             'host' => env('SQLSRV_DB_HOST', 'localhost'),
             'port' => env('SQLSRV_DB_PORT', '1433'),
-            'database' => env('SDNPORTALAPPS_DB_DATABASE', 'db_sdnportalapps'),
+            'database' => env('SQLSRV_SDNPORTALAPPS_DB_DATABASE', 'db_sdnportalapps'),
             'username' => env('SQLSRV_DB_USERNAME', 'sa'),
             'password' => env('SQLSRV_DB_PASSWORD', ''),
             'charset' => env('SQLSRV_DB_CHARSET', 'utf8'),
@@ -51,7 +52,7 @@ return [
             'url' => env('PGSQL_DB_URL'),
             'host' => env('PGSQL_DB_HOST', '127.0.0.1'),
             'port' => env('PGSQL_DB_PORT', '5432'),
-            'database' => env('PGSQL_SDNPORTALAPPS_DB_DATABASE', env('SDNPORTALAPPS_DB_DATABASE', 'db_sdnportalapps')),
+            'database' => env('PGSQL_SDNPORTALAPPS_DB_DATABASE', 'db_sdnportalapps'),
             'username' => env('PGSQL_DB_USERNAME', 'postgres'),
             'password' => env('PGSQL_DB_PASSWORD', ''),
             'charset' => env('PGSQL_DB_CHARSET', 'utf8'),
@@ -127,5 +128,4 @@ return [
         ],
 
     ],
-
 ];

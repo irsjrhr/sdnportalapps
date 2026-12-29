@@ -27,7 +27,7 @@
                 </thead>
                 <tbody>
                     @forelse ($items as $item)
-                        <tr class="{{ !$item->is_active ? 'soft-deleted-row' : '' }}">
+                        <tr>
                             <td class="ps-4">
                                 <span class="badge bg-primary-subtle text-primary font-mono d-inline-block mb-1">{{ $item->sku_code }}</span>
                                 <strong class="text-dark d-block">{{ $item->sku_name }}</strong>
@@ -69,12 +69,11 @@
                                 @endcan
                                 @can('master.cardstock-items.delete')
                                     <button type="button"
-                                            class="btn btn-sm {{ $item->is_active ? 'btn-light border text-danger' : 'btn-outline-success' }} btn-toggle-sku"
+                                            class="btn btn-sm btn-light border text-danger btn-delete-sku"
                                             data-id="{{ $item->id }}"
                                             data-code="{{ $item->sku_code }}"
-                                            data-active="{{ $item->is_active ? 1 : 0 }}"
-                                            title="{{ $item->is_active ? 'Nonaktifkan SKU' : 'Aktifkan SKU' }}">
-                                        <i class="fa-solid {{ $item->is_active ? 'fa-ban' : 'fa-rotate-left' }}"></i>
+                                            title="Hapus Permanen SKU">
+                                        <i class="fa-solid fa-trash"></i>
                                     </button>
                                 @endcan
                             </td>

@@ -185,6 +185,7 @@
         const obAsyncUrl = "{{ route('cardstock.opening-balances.async') }}";
         const obStoreUrl = "{{ route('cardstock.opening-balances.store') }}";
         const obRollForwardUrl = "{{ route('cardstock.opening-balances.roll-forward') }}";
+        const obBaseApiUrl = "{{ url('/master/api-data/cardstock/opening-balances') }}";
         const skuQuickLookupUrl = "{{ route('cardstock.items.quick-lookup') }}";
         let cachedSkus = {};
 
@@ -291,6 +292,20 @@
                         $('#filterObPeriod').val($('#rfTargetPeriod').val());
                         loadObAsync();
                     }
+                });
+            });
+
+            $(document).on('click', '.btn-delete-ob', async function () {
+                const id = $(this).data('id');
+                const label = $(this).data('label');
+                const ok = await window.appConfirm(
+                    `Hapus permanen Saldo Awal Bulan untuk ${label}? Tindakan ini tidak dapat dibatalkan.`,
+                    { title: 'Hapus Permanen Saldo Awal', icon: 'warning', confirmText: 'Ya, Hapus Permanen' }
+                );
+                if (!ok) return;
+
+                AppApi.post(`${obBaseApiUrl}/${id}`, { _method: 'DELETE' }, {
+                    onSuccess: function () { loadObAsync(); }
                 });
             });
         });

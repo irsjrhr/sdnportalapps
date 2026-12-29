@@ -1,33 +1,34 @@
 <?php
 
-namespace App\Http\Controllers\Entry;
+namespace App\Http\Controllers\AppLauncher;
 
 use App\Http\Controllers\Controller;
 use App\Support\Navigation\AppLandingResolver;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /**
- * Controller Entry Hub & App Entry Points (0-Query View Orchestrator).
+ * Controller App Launcher & App Entry Points (0-Query View Orchestrator).
  *
  * Menangani dua pintu masuk utama portal:
- * 1. Entry Hub (/entry): halaman awal netral (bebas autorisasi modul) yang menampilkan
+ * 1. App Launcher (/applauncher): halaman awal netral (bebas autorisasi modul) yang menampilkan
  *    ringkasan seluruh App yang boleh diakses user.
  * 2. App Entry Point (/master, /workspace, /cardstock, /monitoring, /setting): halaman
  *    launcher khusus per App yang hanya menampilkan section & kartu modul sesuai
  *    permission `.view` milik user (mengembalikan 403 bila 0 modul diizinkan).
  */
-class EntryController extends Controller
+class AppLauncherController extends Controller
 {
     // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-    // SECTION: VIEW / CLIENT FE (Entry Hub — Bebas Autorisasi Modul)
+    // SECTION: VIEW / CLIENT FE (App Launcher — Bebas Autorisasi Modul)
     // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
     /**
-     * Menampilkan halaman Entry Hub yang dapat diakses oleh seluruh pengguna terautentikasi
+     * Menampilkan halaman App Launcher yang dapat diakses oleh seluruh pengguna terautentikasi
      * tanpa terikat autorisasi role atau permission modul apa pun.
      *
-     * @route GET /entry (entry.index)
+     * @route GET /applauncher (applauncher.index)
      */
     public function index(Request $request): View
     {
@@ -134,7 +135,7 @@ class EntryController extends Controller
             ],
         ];
 
-        // Saring daftar App untuk kartu Entry Hub:
+        // Saring daftar App untuk kartu App Launcher:
         // - `links` hanya menampilkan quick-link modul yang diizinkan.
         // - `primary_url` diarahkan ke App Entry Point kanonis (/master, /cardstock, dst.)
         //   agar user tanpa izin dashboard App tidak pernah terkena 403 saat membuka App.
@@ -169,13 +170,16 @@ class EntryController extends Controller
     /**
      * Menampilkan halaman Entry Point khusus per App (/master, /workspace, /cardstock,
      * /monitoring, /setting) yang merender daftar section & kartu modul sesuai permission
-     * `.view` milik user (Opsi A — App Entry Launcher).
+     * `.view` milik user (App Entry Launcher).
      *
      * Alur penjagaan:
      * 1. Validasi `$appKey` terhadap katalog resmi `AppLandingResolver::appMeta()` (404 jika tidak dikenal).
      * 2. Saring section & modul via `AppLandingResolver::accessibleSectionsFor()` (section kosong otomatis dibuang).
      * 3. Jika user tidak memiliki izin pada satu pun modul di App tersebut, hentikan dengan 403
      *    berlabel `[Autorisasi Aplikasi]` agar konsisten dengan halaman error global.
+     * 4. Jika user hanya memiliki tepat 1 modul terotorisasi pada App tersebut, langsung
+     *    redirect ke URL modul tersebut tanpa transit di halaman kartu launcher.
+     * 5. Jika user memiliki >= 2 modul, render view shared `entry.app_entry`.
      *
      * @route GET /master (master.entry)
      * @route GET /workspace (workspace.entry)
@@ -183,7 +187,7 @@ class EntryController extends Controller
      * @route GET /monitoring (monitoring.entry)
      * @route GET /setting (setting.entry)
      */
-    public function appEntry(Request $request, string $appKey): View
+    public function appEntry(Request $request, string $appKey): View|RedirectResponse
     {
         // 1. Pastikan key App terdaftar di Single Source of Truth AppLandingResolver
         $appMeta = AppLandingResolver::appMeta($appKey);
@@ -200,13 +204,20 @@ class EntryController extends Controller
             abort(403, "[Autorisasi Aplikasi] Anda tidak memiliki hak akses pada aplikasi '{$appMeta['title']}'.");
         }
 
-        // 4. Hitung total modul terotorisasi & label role aktif untuk banner hero App Entry
+        // 4. Hitung total modul terotorisasi; jika hanya 1 modul, langsung arahkan ke modul tersebut
         $totalModules = collect($sections)->sum(fn(array $sec) => count($sec['modules'] ?? []));
+        if ($totalModules === 1) {
+            $onlyModuleUrl = $sections[0]['modules'][0]['url'] ?? null;
+            if (is_string($onlyModuleUrl) && $onlyModuleUrl !== '') {
+                return redirect()->to($onlyModuleUrl);
+            }
+        }
+
+        // 5. Render view shared `entry.app_entry` untuk user yang memiliki >= 2 modul
         $roleNames = $user && method_exists($user, 'getRoleNames')
             ? $user->getRoleNames()->implode(', ')
             : '-';
 
-        // 5. Render view shared `entry.app_entry` dengan konteks sidebar sesuai App yang dibuka
         return view('entry.app_entry', [
             'currentModule' => $appKey,
             'currentPage' => $appKey . '-entry',

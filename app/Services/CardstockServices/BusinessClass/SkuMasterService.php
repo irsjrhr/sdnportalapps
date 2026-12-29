@@ -166,7 +166,7 @@ class SkuMasterService extends BaseBusinessService
     }
 
     /**
-     * Memperbarui SKU Master beserta barcode & UoM dinamis tanpa hard delete.
+     * Memperbarui SKU Master beserta barcode & UoM dinamis (Hard Delete untuk item yang dihapus).
      */
     public function update(): array
     {
@@ -200,12 +200,13 @@ class SkuMasterService extends BaseBusinessService
                 'variant_label' => $variantLabel !== '' ? $variantLabel : null,
             ]);
 
-            // Sinkronkan barcodes tanpa hard delete (nonaktifkan yang tidak lagi di daftar)
+            // Sinkronkan barcodes (Hard Delete barcode yang dihapus dari daftar)
             $existingBarcodes = CardstockSkuBarcode::where('sku_id', $sku->id)->get()->keyBy('barcode');
             foreach ($existingBarcodes as $code => $model) {
-                $shouldBeActive = in_array($code, $barcodes, true);
-                if ((bool) $model->is_active !== $shouldBeActive) {
-                    $model->update(['is_active' => $shouldBeActive]);
+                if (! in_array($code, $barcodes, true)) {
+                    $model->delete();
+                } elseif (! $model->is_active) {
+                    $model->update(['is_active' => true]);
                 }
             }
             foreach ($barcodes as $code) {
@@ -218,13 +219,13 @@ class SkuMasterService extends BaseBusinessService
                 }
             }
 
-            // Sinkronkan UoM dinamis tanpa hard delete
+            // Sinkronkan UoM dinamis (Hard Delete level yang dihapus jika tidak dipakai transaksi)
             $existingUoms = CardstockSkuUom::where('sku_id', $sku->id)->get()->keyBy('uom_level');
             $incomingLevels = array_column($uoms, 'uom_level');
 
             foreach ($existingUoms as $lvl => $model) {
-                if (! in_array((int) $lvl, $incomingLevels, true) && $model->is_active) {
-                    $model->update(['is_active' => false]);
+                if (! in_array((int) $lvl, $incomingLevels, true)) {
+                    $model->delete();
                 }
             }
 
@@ -254,9 +255,9 @@ class SkuMasterService extends BaseBusinessService
     }
 
     /**
-     * Mengubah status is_active SKU Master (tanpa hard delete).
+     * Menghapus permanen (Hard Delete) SKU Master beserta barcode & UoM terkait.
      */
-    public function toggle_active(): array
+    public function destroy(): array
     {
         $skuId = (int) $this->getPayloadValue('sku_id', 0);
         $sku = CardstockSkuMaster::find($skuId);
@@ -264,12 +265,15 @@ class SkuMasterService extends BaseBusinessService
             return ResponseContract::error_not_found('Master SKU tidak ditemukan.');
         }
 
-        $next = ! (bool) $sku->is_active;
-        $sku->update(['is_active' => $next]);
+        $skuCode = $sku->sku_code;
 
-        return ResponseContract::success_ok(
-            $next ? "SKU '{$sku->sku_code}' diaktifkan kembali." : "SKU '{$sku->sku_code}' dinonaktifkan."
-        );
+        DB::connection('pqsql_db_sdnportalapps')->transaction(function () use ($sku) {
+            CardstockSkuBarcode::where('sku_id', $sku->id)->get()->each->delete();
+            CardstockSkuUom::where('sku_id', $sku->id)->get()->each->delete();
+            $sku->delete();
+        });
+
+        return ResponseContract::success_ok("SKU '{$skuCode}' berhasil dihapus permanen.");
     }
 
     /**
