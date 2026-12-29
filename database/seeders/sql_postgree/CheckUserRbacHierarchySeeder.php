@@ -7,10 +7,10 @@ use Illuminate\Database\Seeder;
 
 class CheckUserRbacHierarchySeeder extends Seeder
 {
-    protected string $connection = 'pqsql_db_sdnportalapps';
+    protected string $connection = 'db_core';
 
     public function run(): void
     {
-        PostgresScriptRunner::run('01_core_rbac_logging/db_sdnportalapps_check_user_rbac_hierarchy.sql', $this->connection);
+        PostgresScriptRunner::run('01_db_core/rbac/db_sdnportalapps_check_user_rbac_hierarchy.sql', $this->connection);
     }
 }

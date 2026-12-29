@@ -6,11 +6,11 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    protected $connection = 'pqsql_db_sdnportalapps';
+    protected $connection = 'db_core';
 
     public function up(): void
     {
-        PostgresScriptRunner::run('09_master_hr/db_sdnportalapps_master_hr_ddl.sql', $this->connection);
+        PostgresScriptRunner::run('01_db_core/master_hr/db_sdnportalapps_master_hr_ddl.sql', $this->connection);
     }
 
     public function down(): void

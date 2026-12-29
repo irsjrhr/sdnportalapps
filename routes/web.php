@@ -10,6 +10,7 @@ use App\Http\Controllers\Cardstock\ScannerController as CardstockScannerControll
 use App\Http\Controllers\Cardstock\ScansController as CardstockScansController;
 use App\Http\Controllers\Master\ActiveAuthorizationController;
 use App\Http\Controllers\Master\AppController;
+use App\Http\Controllers\Master\BranchRegionController;
 use App\Http\Controllers\Master\CabangController;
 use App\Http\Controllers\Master\DashboardController as MasterDashboardController;
 use App\Http\Controllers\Master\DepartemenController;
@@ -23,7 +24,10 @@ use App\Http\Controllers\Master\ProjectPermissionController;
 use App\Http\Controllers\Master\ProjectRoleController;
 use App\Http\Controllers\Master\RoleController;
 use App\Http\Controllers\Master\SlaTierController;
+use App\Http\Controllers\Master\StatusKaryawanController;
+use App\Http\Controllers\Master\StatusKawinController;
 use App\Http\Controllers\Master\UsersController;
+use App\Http\Controllers\Monitoring\ArchitectureController as MonitoringArchitectureController;
 use App\Http\Controllers\Monitoring\DashboardController as MonitoringDashboardController;
 use App\Http\Controllers\Monitoring\DatabaseController;
 use App\Http\Controllers\Monitoring\DomainsController;
@@ -316,6 +320,10 @@ Route::middleware('auth')->group(function () {
         Route::get('/dashboard', [MonitoringDashboardController::class, 'index'])->can('monitoring.dashboard.view')->name('monitoring.dashboard');
         Route::get('/dashboard/async', [MonitoringDashboardController::class, 'indexAsync'])->can('monitoring.dashboard.view')->name('monitoring.dashboard.async');
 
+        // Architecture & Database Mapping Documentation (Live Discovery)
+        Route::get('/architecture', [MonitoringArchitectureController::class, 'index'])->can('monitoring.dashboard.view')->name('monitoring.architecture');
+        Route::get('/architecture/async', [MonitoringArchitectureController::class, 'indexAsync'])->can('monitoring.dashboard.view')->name('monitoring.architecture.async');
+
         // Network Module (Dashboard, Servers, Traffic, Domains)
         Route::get('/network', fn () => redirect()->route('monitoring.network.dashboard'))->name('monitoring.network');
         Route::get('/network/dashboard', [NetworkDashboardController::class, 'index'])->can('monitoring.dashboard.view')->name('monitoring.network.dashboard');
@@ -461,6 +469,15 @@ Route::middleware('auth')->group(function () {
         Route::get('/karyawan', [KaryawanController::class, 'index'])->can('master.karyawan.view')->name('master.karyawan');
         Route::get('/karyawan/async', [KaryawanController::class, 'indexAsync'])->can('master.karyawan.view')->name('master.karyawan.async');
 
+        Route::get('/status-karyawan', [StatusKaryawanController::class, 'index'])->can('master.status-karyawan.view')->name('master.status-karyawan');
+        Route::get('/status-karyawan/async', [StatusKaryawanController::class, 'indexAsync'])->can('master.status-karyawan.view')->name('master.status-karyawan.async');
+
+        Route::get('/branch-region', [BranchRegionController::class, 'index'])->can('master.branch-region.view')->name('master.branch-region');
+        Route::get('/branch-region/async', [BranchRegionController::class, 'indexAsync'])->can('master.branch-region.view')->name('master.branch-region.async');
+
+        Route::get('/status-kawin', [StatusKawinController::class, 'index'])->can('master.status-kawin.view')->name('master.status-kawin');
+        Route::get('/status-kawin/async', [StatusKawinController::class, 'indexAsync'])->can('master.status-kawin.view')->name('master.status-kawin.async');
+
         // Master Cardstock (Items, Categories & Rules, Opening Balances)
         Route::prefix('cardstock')->group(function () {
             Route::get('/items', [CardstockItemsController::class, 'index'])->can('master.cardstock-items.view')->name('cardstock.items');
@@ -538,6 +555,18 @@ Route::middleware('auth')->group(function () {
             Route::post('/karyawan/{nik}/link-user', [KaryawanController::class, 'linkUser'])->name('master.karyawan.link-user');
             Route::delete('/karyawan/{nik}/unlink-user', [KaryawanController::class, 'unlinkUser'])->name('master.karyawan.unlink-user');
             Route::put('/karyawan/{nik}/cabang', [KaryawanController::class, 'syncCabang'])->name('master.karyawan.sync-cabang');
+
+            Route::post('/status-karyawan', [StatusKaryawanController::class, 'store'])->name('master.status-karyawan.store');
+            Route::put('/status-karyawan/{kode_status_karyawan}', [StatusKaryawanController::class, 'update'])->name('master.status-karyawan.update');
+            Route::delete('/status-karyawan/{kode_status_karyawan}', [StatusKaryawanController::class, 'destroy'])->name('master.status-karyawan.destroy');
+
+            Route::post('/branch-region', [BranchRegionController::class, 'store'])->name('master.branch-region.store');
+            Route::put('/branch-region/{territory_code}', [BranchRegionController::class, 'update'])->name('master.branch-region.update');
+            Route::delete('/branch-region/{territory_code}', [BranchRegionController::class, 'destroy'])->name('master.branch-region.destroy');
+
+            Route::post('/status-kawin', [StatusKawinController::class, 'store'])->name('master.status-kawin.store');
+            Route::put('/status-kawin/{kode_status_kawin}', [StatusKawinController::class, 'update'])->name('master.status-kawin.update');
+            Route::delete('/status-kawin/{kode_status_kawin}', [StatusKawinController::class, 'destroy'])->name('master.status-kawin.destroy');
 
             // Master Cardstock
             Route::prefix('cardstock')->group(function () {

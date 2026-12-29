@@ -76,8 +76,8 @@ class SlaController extends Controller
     {
         try {
             $validated = $request->validate([
-                'project_id' => 'required|integer|exists:pqsql_db_sdnportalapps.workspace_projects,id',
-                'sla_tier_id' => 'required|integer|exists:pqsql_db_sdnportalapps.workspace_sla_tiers,id',
+                'project_id' => 'required|integer|exists:db_workspace.workspace_projects,id',
+                'sla_tier_id' => 'required|integer|exists:db_workspace.workspace_sla_tiers,id',
                 'target_hours' => 'required|integer|min:1|max:8760',
                 'at_risk_threshold_hours' => 'required|integer|min:1|max:720',
                 'target_compliance_pct' => 'required|numeric|min:1|max:100',
@@ -101,8 +101,8 @@ class SlaController extends Controller
     {
         try {
             $validated = $request->validate([
-                'project_id' => 'required|integer|exists:pqsql_db_sdnportalapps.workspace_projects,id',
-                'sla_tier_id' => 'required|integer|exists:pqsql_db_sdnportalapps.workspace_sla_tiers,id',
+                'project_id' => 'required|integer|exists:db_workspace.workspace_projects,id',
+                'sla_tier_id' => 'required|integer|exists:db_workspace.workspace_sla_tiers,id',
                 'target_hours' => 'required|integer|min:1|max:8760',
                 'at_risk_threshold_hours' => 'required|integer|min:1|max:720',
                 'target_compliance_pct' => 'required|numeric|min:1|max:100',

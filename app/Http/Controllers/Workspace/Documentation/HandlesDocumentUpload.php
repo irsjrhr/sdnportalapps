@@ -16,7 +16,7 @@ trait HandlesDocumentUpload
     {
         $isUpdate = $existing !== null;
         $rules = [
-            'project_id' => 'nullable|integer|exists:pqsql_db_sdnportalapps.workspace_projects,id',
+            'project_id' => 'nullable|integer|exists:db_workspace.workspace_projects,id',
             'title' => 'required|string|max:200',
             'latest_version' => 'nullable|string|max:30',
             'notes' => 'nullable|string|max:1000',

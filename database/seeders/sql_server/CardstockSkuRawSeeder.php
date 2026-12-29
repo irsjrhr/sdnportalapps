@@ -11,17 +11,17 @@ class CardstockSkuRawSeeder extends Seeder
     {
         SqlServerScriptRunner::run(
             '10_cardstock/db_sdnportalapps_cardstock_sku_master_seed.sql',
-            'sqlsrv_db_sdnportalapps'
+            'db_cardstock'
         );
 
         SqlServerScriptRunner::run(
             '10_cardstock/db_sdnportalapps_cardstock_sku_uoms_seed.sql',
-            'sqlsrv_db_sdnportalapps'
+            'db_cardstock'
         );
 
         SqlServerScriptRunner::run(
             '10_cardstock/db_sdnportalapps_cardstock_sku_barcodes_seed.sql',
-            'sqlsrv_db_sdnportalapps'
+            'db_cardstock'
         );
     }
 }

@@ -7,7 +7,7 @@ use Illuminate\Database\Seeder;
 
 class HrisProjectSeeder extends Seeder
 {
-    protected string $connection = 'sqlsrv_db_sdnportalapps';
+    protected string $connection = 'db_workspace';
 
     public function run(): void
     {

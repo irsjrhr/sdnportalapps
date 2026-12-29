@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Departemen extends Model
 {
-    protected $connection = 'pqsql_db_sdnportalapps';
+    protected $connection = 'db_core';
 
     protected $table = 'departemen';
 

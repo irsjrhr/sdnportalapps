@@ -6,6 +6,6 @@ use Spatie\Permission\Models\Role as SpatieRole;
 
 class Role extends SpatieRole
 {
-    protected $connection = 'pqsql_db_sdnportalapps';
+    protected $connection = 'db_core';
     protected $table = 'roles';
 }

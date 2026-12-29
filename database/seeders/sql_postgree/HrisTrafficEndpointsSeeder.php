@@ -7,10 +7,10 @@ use Illuminate\Database\Seeder;
 
 class HrisTrafficEndpointsSeeder extends Seeder
 {
-    protected string $connection = 'pqsql_db_sdnportalapps';
+    protected string $connection = 'db_monitoring';
 
     public function run(): void
     {
-        PostgresScriptRunner::run('07_monitoring/seed_hris_traffic_endpoints.sql', $this->connection);
+        PostgresScriptRunner::run('03_db_monitoring/seed_hris_traffic_endpoints.sql', $this->connection);
     }
 }

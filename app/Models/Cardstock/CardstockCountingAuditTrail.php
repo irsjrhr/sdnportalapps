@@ -10,7 +10,7 @@ class CardstockCountingAuditTrail extends Model
 {
     public $timestamps = false;
 
-    protected $connection = 'pqsql_db_sdnportalapps';
+    protected $connection = 'db_cardstock';
 
     protected $table = 'cardstock_counting_audit_trails';
 

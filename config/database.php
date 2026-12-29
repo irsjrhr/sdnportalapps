@@ -16,7 +16,7 @@ return [
     |
     */
 
-    'default' => env('DB_CONNECTION', 'pqsql_db_sdnportalapps'),
+    'default' => env('DB_CONNECTION', 'db_core'),
 
     /*
     |--------------------------------------------------------------------------
@@ -32,29 +32,83 @@ return [
     'connections' => [
 
 
-        'sqlsrv_db_sdnportalapps' => [
-            'driver' => 'sqlsrv',
-            'url' => env('SQLSRV_DB_URL'),
-            'host' => env('SQLSRV_DB_HOST', 'localhost'),
-            'port' => env('SQLSRV_DB_PORT', '1433'),
-            'database' => env('SQLSRV_SDNPORTALAPPS_DB_DATABASE', 'db_sdnportalapps'),
-            'username' => env('SQLSRV_DB_USERNAME', 'sa'),
-            'password' => env('SQLSRV_DB_PASSWORD', ''),
-            'charset' => env('SQLSRV_DB_CHARSET', 'utf8'),
-            'prefix' => '',
-            'prefix_indexes' => true,
-            'encrypt' => env('SQLSRV_DB_ENCRYPT', 'yes'),
-            'trust_server_certificate' => env('SQLSRV_DB_TRUST_SERVER_CERTIFICATE', 'true'),
-        ],
+        // =====================================================================
+        // DOMAIN CONNECTIONS (Modular Monolith — Database-per-Bounded-Context)
+        // =====================================================================
 
-        'pqsql_db_sdnportalapps' => [
-            'driver' => 'pgsql',
+        // 1. Core Domain: Auth, Spatie RBAC, Master HR & Organisasi, Settings
+        'db_core' => [
+            'driver' => env('DB_CORE_DRIVER', 'pgsql'),
             'url' => env('PGSQL_DB_URL'),
             'host' => env('PGSQL_DB_HOST', '127.0.0.1'),
             'port' => env('PGSQL_DB_PORT', '5432'),
-            'database' => env('PGSQL_SDNPORTALAPPS_DB_DATABASE', 'db_sdnportalapps'),
+            'database' => env('PGSQL_CORE_DB_DATABASE', 'db_sdnportalapps'),
             'username' => env('PGSQL_DB_USERNAME', 'postgres'),
             'password' => env('PGSQL_DB_PASSWORD', ''),
+            'charset' => env('PGSQL_DB_CHARSET', 'utf8'),
+            'prefix' => '',
+            'prefix_indexes' => true,
+            'search_path' => env('PGSQL_DB_SCHEMA', 'public'),
+            'sslmode' => env('PGSQL_DB_SSLMODE', 'prefer'),
+        ],
+
+        // 2. Cardstock Domain: Master SKU/UoM/Barcode, Kategori, Saldo Awal, Scanner & Mutasi
+        'db_cardstock' => [
+            'driver' => env('DB_CARDSTOCK_DRIVER', 'pgsql'),
+            'url' => env('PGSQL_DB_URL'),
+            'host' => env('PGSQL_CARDSTOCK_DB_HOST', env('PGSQL_DB_HOST', '127.0.0.1')),
+            'port' => env('PGSQL_CARDSTOCK_DB_PORT', env('PGSQL_DB_PORT', '5432')),
+            'database' => env('PGSQL_CARDSTOCK_DB_DATABASE', 'db_sdn_cardstock'),
+            'username' => env('PGSQL_CARDSTOCK_DB_USERNAME', env('PGSQL_DB_USERNAME', 'postgres')),
+            'password' => env('PGSQL_CARDSTOCK_DB_PASSWORD', env('PGSQL_DB_PASSWORD', '')),
+            'charset' => env('PGSQL_DB_CHARSET', 'utf8'),
+            'prefix' => '',
+            'prefix_indexes' => true,
+            'search_path' => env('PGSQL_DB_SCHEMA', 'public'),
+            'sslmode' => env('PGSQL_DB_SSLMODE', 'prefer'),
+        ],
+
+        // 3. Workspace Domain: Projects, Tasks, Documentation CMS, Teams, SLA, Whiteboard, Project RBAC
+        'db_workspace' => [
+            'driver' => env('DB_WORKSPACE_DRIVER', 'pgsql'),
+            'url' => env('PGSQL_DB_URL'),
+            'host' => env('PGSQL_WORKSPACE_DB_HOST', env('PGSQL_DB_HOST', '127.0.0.1')),
+            'port' => env('PGSQL_WORKSPACE_DB_PORT', env('PGSQL_DB_PORT', '5432')),
+            'database' => env('PGSQL_WORKSPACE_DB_DATABASE', 'db_sdn_workspace'),
+            'username' => env('PGSQL_WORKSPACE_DB_USERNAME', env('PGSQL_DB_USERNAME', 'postgres')),
+            'password' => env('PGSQL_WORKSPACE_DB_PASSWORD', env('PGSQL_DB_PASSWORD', '')),
+            'charset' => env('PGSQL_DB_CHARSET', 'utf8'),
+            'prefix' => '',
+            'prefix_indexes' => true,
+            'search_path' => env('PGSQL_DB_SCHEMA', 'public'),
+            'sslmode' => env('PGSQL_DB_SSLMODE', 'prefer'),
+        ],
+
+        // 4. Monitoring Domain: Domains, Servers, Traffic API, Database Explorer
+        'db_monitoring' => [
+            'driver' => env('DB_MONITORING_DRIVER', 'pgsql'),
+            'url' => env('PGSQL_DB_URL'),
+            'host' => env('PGSQL_MONITORING_DB_HOST', env('PGSQL_DB_HOST', '127.0.0.1')),
+            'port' => env('PGSQL_MONITORING_DB_PORT', env('PGSQL_DB_PORT', '5432')),
+            'database' => env('PGSQL_MONITORING_DB_DATABASE', 'db_sdn_monitoring'),
+            'username' => env('PGSQL_MONITORING_DB_USERNAME', env('PGSQL_DB_USERNAME', 'postgres')),
+            'password' => env('PGSQL_MONITORING_DB_PASSWORD', env('PGSQL_DB_PASSWORD', '')),
+            'charset' => env('PGSQL_DB_CHARSET', 'utf8'),
+            'prefix' => '',
+            'prefix_indexes' => true,
+            'search_path' => env('PGSQL_DB_SCHEMA', 'public'),
+            'sslmode' => env('PGSQL_DB_SSLMODE', 'prefer'),
+        ],
+
+        // 5. Logging Domain: System Audit & Activity Logs (log_models, log_services, log_logins)
+        'db_logging' => [
+            'driver' => env('DB_LOGGING_DRIVER', 'pgsql'),
+            'url' => env('PGSQL_DB_URL'),
+            'host' => env('PGSQL_LOGGING_DB_HOST', env('PGSQL_DB_HOST', '127.0.0.1')),
+            'port' => env('PGSQL_LOGGING_DB_PORT', env('PGSQL_DB_PORT', '5432')),
+            'database' => env('PGSQL_LOGGING_DB_DATABASE', 'db_sdn_logging'),
+            'username' => env('PGSQL_LOGGING_DB_USERNAME', env('PGSQL_DB_USERNAME', 'postgres')),
+            'password' => env('PGSQL_LOGGING_DB_PASSWORD', env('PGSQL_DB_PASSWORD', '')),
             'charset' => env('PGSQL_DB_CHARSET', 'utf8'),
             'prefix' => '',
             'prefix_indexes' => true,

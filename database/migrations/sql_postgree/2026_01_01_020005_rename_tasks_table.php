@@ -5,11 +5,11 @@ use Illuminate\Database\Migrations\Migration;
 
 return new class extends Migration
 {
-    protected $connection = 'pqsql_db_sdnportalapps';
+    protected $connection = 'db_workspace';
 
     public function up(): void
     {
-        PostgresScriptRunner::run('02_workspace_projects/db_sdnportalapps_rename_tasks_table.sql', $this->connection);
+        PostgresScriptRunner::run('02_db_workspace/projects/db_sdnportalapps_rename_tasks_table.sql', $this->connection);
     }
 
     public function down(): void

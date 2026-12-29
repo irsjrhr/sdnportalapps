@@ -20,11 +20,21 @@ Setiap modul memiliki folder controller, model, observer, service, dan view ters
 
 ## 3. Database & Larangan Migrasi Sepihak
 - **DILARANG** menjalankan `php artisan migrate`, `migrate:fresh`, `db:seed`, atau operasi perubahan skema database secara otomatis tanpa instruksi eksplisit dari user.
-- Koneksi aktif default aplikasi saat ini diarahkan ke PostgreSQL **`pqsql_db_sdnportalapps`** (`driver: pgsql`, `PGSQL_DB_*`, `PGSQL_SDNPORTALAPPS_DB_DATABASE`, database `db_sdnportalapps`), sedangkan koneksi SQL Server **`sqlsrv_db_sdnportalapps`** (`driver: sqlsrv`, `SQLSRV_DB_*`, `SQLSRV_SDNPORTALAPPS_DB_DATABASE`, database `db_sdnportalapps`) tetap tersedia dan terisolasi untuk skrip/migration/seeder `sql_server`.
+- **Arsitektur Multi-Database per Bounded Context (5 Koneksi Domain di `config/database.php`)**:
+  - `db_core` (**default**, `PGSQL_CORE_DB_DATABASE=db_sdnportalapps`): Auth, Spatie RBAC, Master HR & Organisasi, Settings, `migrations` (17 tabel Core).
+  - `db_cardstock` (`PGSQL_CARDSTOCK_DB_DATABASE=db_sdn_cardstock`): App Cardstock & Master Cardstock (10 tabel + ekstensi `pg_trgm`).
+  - `db_workspace` (`PGSQL_WORKSPACE_DB_DATABASE=db_sdn_workspace`): App Workspace, Documentation CMS, Teams, SLA, Whiteboard, & Project RBAC (21 tabel).
+  - `db_monitoring` (`PGSQL_MONITORING_DB_DATABASE=db_sdn_monitoring`): App Monitoring (`monitoring_*`, 8 tabel).
+  - `db_logging` (`PGSQL_LOGGING_DB_DATABASE=db_sdn_logging`): System Audit & Activity Logs (`log_models`, `log_services`, `log_logins`, 3 tabel).
+  - **Aturan FK & Query Lintas Domain**: FK fisik hanya dipertahankan di dalam 1 domain (*intra-aggregate*), sedangkan referensi lintas domain (mis. `Cardstock`/`Workspace` → `users`/`cabang`) menggunakan **Logical FK** (tanpa constraint FK fisik, dijaga di Observer/Service, dan query lintas DB wajib memakai eager loading `with()` atau 2-step lookup — dilarang `JOIN`/`whereHas` lintas koneksi).
 - **Struktur Skrip SQL, Migration & Seeder (Wajib Dual Engine: SQL Server + PostgreSQL)**:
-  - Setiap pembuatan skrip SQL baru (DDL maupun Seed) **WAJIB** dibuatkan **kedua versi sekaligus** (tidak boleh hanya satu engine saja):
-    - **SQL Server (`sqlsrv`)**: `database/sql/sql_server/<kategori>/...` + Migration (`database/migrations/sql_server/`) dan/atau Seeder (`database/seeders/sql_server/`, didaftarkan di `SqlServerDatabaseSeeder`), seluruhnya di-pin ke koneksi `'sqlsrv_db_sdnportalapps'` melalui `App\Support\Database\SqlServerScriptRunner`.
-    - **PostgreSQL (`pgsql`)**: `database/sql/sql_postgree/<kategori>/...` + Migration (`database/migrations/sql_postgree/`) dan/atau Seeder (`database/seeders/sql_postgree/`, didaftarkan di `SqlPostgreeDatabaseSeeder`), seluruhnya di-pin ke koneksi `'pqsql_db_sdnportalapps'` melalui `App\Support\Database\PostgresScriptRunner`.
+  - Setiap pembuatan skrip SQL baru (DDL maupun Seed) **WAJIB** dibuatkan **kedua versi sekaligus** (`database/sql/sql_server/` & `database/sql/sql_postgree/`) beserta Migration & Seeder yang dipetakan ke koneksi domain masing-masing (`db_core`, `db_cardstock`, `db_workspace`, `db_monitoring`, `db_logging`) melalui `SqlServerScriptRunner` dan `PostgresScriptRunner`.
+  - **Segregasi Folder `database/sql/sql_postgree/` (Per Domain Database)**:
+    - `01_db_core/{rbac,settings,master_hr}/` (koneksi `db_core` → `db_sdnportalapps`)
+    - `02_db_workspace/{projects,project_authorization,documentation_cms,cms_templates_seed,master_sla}/` (koneksi `db_workspace` → `db_sdn_workspace`)
+    - `03_db_monitoring/` (koneksi `db_monitoring` → `db_sdn_monitoring`)
+    - `04_db_cardstock/` (koneksi `db_cardstock` → `db_sdn_cardstock`)
+    - `05_db_logging/` (koneksi `db_logging` → `db_sdn_logging`)
 
 ## 4. Template UI, Async Table & Frontend
 - Halaman login dan pemulihan password wajib menggunakan template **Enterprise 2-Column Split Curtain** bertema **SDN Portal Apps** (`resources/views/auth/{login,forgot-password,otp,reset-password}.blade.php` + `public/assets/js/auth.js` + `public/assets/css/styles.css`), dengan 4 slide showcase di `login.blade.php` (App Launcher & Master HR/RBAC, Workspace & Documentation CMS, Cardstock Terminal, serta Infrastructure Monitoring & Audit Logs) dan default redirect ke `/applauncher` (`applauncher.index`).

@@ -7,7 +7,7 @@ use Illuminate\Database\Seeder;
 
 class MonitoringSeeder extends Seeder
 {
-    protected string $connection = 'sqlsrv_db_sdnportalapps';
+    protected string $connection = 'db_monitoring';
 
     public function run(): void
     {

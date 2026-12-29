@@ -240,7 +240,7 @@ class ScanManagementService extends BaseBusinessService
             return $this->errorStatus(422, 'Satuan UoM tidak valid untuk SKU ini.');
         }
 
-        DB::connection('pqsql_db_sdnportalapps')->transaction(function () use ($detail, $uom, $qtyNum, $reason, $user) {
+        DB::connection('db_cardstock')->transaction(function () use ($detail, $uom, $qtyNum, $reason, $user) {
             $isMasuk = ($detail->header->tipe_transaksi === 'MASUK');
             $oldQty = (float) ($isMasuk ? $detail->qty_masuk : $detail->qty_keluar);
             $oldUom = $detail->uom_code_snapshot;
@@ -297,7 +297,7 @@ class ScanManagementService extends BaseBusinessService
             return $this->errorStatus(403, 'Anda tidak memiliki akses cabang untuk menghapus item ini.', 'FORBIDDEN');
         }
 
-        DB::connection('pqsql_db_sdnportalapps')->transaction(function () use ($detail, $reason, $user) {
+        DB::connection('db_cardstock')->transaction(function () use ($detail, $reason, $user) {
             $isMasuk = ($detail->header->tipe_transaksi === 'MASUK');
             $oldQty = (float) ($isMasuk ? $detail->qty_masuk : $detail->qty_keluar);
             $snapshot = sprintf('%s (%s %s)', $detail->sku?->sku_code ?? '#', $this->formatDisplayQty($oldQty), $detail->uom_code_snapshot);

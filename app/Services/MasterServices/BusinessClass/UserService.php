@@ -36,7 +36,7 @@ class UserService extends BaseBusinessService
 
         $with = ['roles'];
         try {
-            if (Schema::connection('pqsql_db_sdnportalapps')->hasTable('users_karyawan')) {
+            if (Schema::connection('db_core')->hasTable('users_karyawan')) {
                 $with = array_merge($with, [
                     'userKaryawan.karyawan.cabang:kode_cabang,nama_cabang,alamat_cabang,lat,long,radius_cabang',
                     'userKaryawan.karyawan.cabangs:kode_cabang,nama_cabang,alamat_cabang,lat,long,radius_cabang',

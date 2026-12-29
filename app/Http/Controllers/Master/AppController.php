@@ -50,8 +50,8 @@ class AppController extends Controller
     public function store(Request $request): RedirectResponse|JsonResponse
     {
         $validated = $request->validate([
-            'name' => 'required|string|max:100|unique:pqsql_db_sdnportalapps.app,name',
-            'slug' => 'nullable|string|max:100|unique:pqsql_db_sdnportalapps.app,slug',
+            'name' => 'required|string|max:100|unique:db_core.app,name',
+            'slug' => 'nullable|string|max:100|unique:db_core.app,slug',
             'description' => 'nullable|string|max:255',
             'is_active' => 'nullable|boolean',
         ]);
@@ -69,8 +69,8 @@ class AppController extends Controller
     public function update(Request $request, App $app): RedirectResponse|JsonResponse
     {
         $validated = $request->validate([
-            'name' => 'required|string|max:100|unique:pqsql_db_sdnportalapps.app,name,'.$app->id,
-            'slug' => 'nullable|string|max:100|unique:pqsql_db_sdnportalapps.app,slug,'.$app->id,
+            'name' => 'required|string|max:100|unique:db_core.app,name,'.$app->id,
+            'slug' => 'nullable|string|max:100|unique:db_core.app,slug,'.$app->id,
             'description' => 'nullable|string|max:255',
             'is_active' => 'nullable|boolean',
         ]);

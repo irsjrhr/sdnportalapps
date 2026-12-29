@@ -5,7 +5,7 @@ use Illuminate\Database\Migrations\Migration;
 
 return new class extends Migration
 {
-    protected $connection = 'sqlsrv_db_sdnportalapps';
+    protected $connection = 'db_workspace';
 
     public function up(): void
     {

@@ -7,10 +7,10 @@ use Illuminate\Database\Seeder;
 
 class SlaSeeder extends Seeder
 {
-    protected string $connection = 'pqsql_db_sdnportalapps';
+    protected string $connection = 'db_workspace';
 
     public function run(): void
     {
-        PostgresScriptRunner::run('06_master_sla/db_sdnportalapps_sla_seed.sql', $this->connection);
+        PostgresScriptRunner::run('02_db_workspace/master_sla/db_sdnportalapps_sla_seed.sql', $this->connection);
     }
 }

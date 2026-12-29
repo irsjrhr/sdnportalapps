@@ -7,10 +7,10 @@ use Illuminate\Database\Seeder;
 
 class PrdMiddlewareTemplateSeeder extends Seeder
 {
-    protected string $connection = 'pqsql_db_sdnportalapps';
+    protected string $connection = 'db_workspace';
 
     public function run(): void
     {
-        PostgresScriptRunner::run('05_cms_templates_seed/db_sdnportalapps_prd_middleware_template_seed.sql', $this->connection);
+        PostgresScriptRunner::run('02_db_workspace/cms_templates_seed/db_sdnportalapps_prd_middleware_template_seed.sql', $this->connection);
     }
 }

@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class UserKaryawan extends Model
 {
-    protected $connection = 'pqsql_db_sdnportalapps';
+    protected $connection = 'db_core';
 
     protected $table = 'users_karyawan';
 

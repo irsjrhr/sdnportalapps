@@ -10,18 +10,18 @@ class CardstockSkuRawSeeder extends Seeder
     public function run(): void
     {
         PostgresScriptRunner::run(
-            '10_cardstock/db_sdnportalapps_cardstock_sku_master_seed.sql',
-            'pqsql_db_sdnportalapps'
+            '04_db_cardstock/db_sdnportalapps_cardstock_sku_master_seed.sql',
+            'db_cardstock'
         );
 
         PostgresScriptRunner::run(
-            '10_cardstock/db_sdnportalapps_cardstock_sku_uoms_seed.sql',
-            'pqsql_db_sdnportalapps'
+            '04_db_cardstock/db_sdnportalapps_cardstock_sku_uoms_seed.sql',
+            'db_cardstock'
         );
 
         PostgresScriptRunner::run(
-            '10_cardstock/db_sdnportalapps_cardstock_sku_barcodes_seed.sql',
-            'pqsql_db_sdnportalapps'
+            '04_db_cardstock/db_sdnportalapps_cardstock_sku_barcodes_seed.sql',
+            'db_cardstock'
         );
     }
 }

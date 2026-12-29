@@ -88,7 +88,7 @@ class KategoriKegiatanService extends BaseBusinessService
             return ResponseContract::error_validation("Kode kategori '{$code}' sudah terdaftar.");
         }
 
-        $category = DB::connection('pqsql_db_sdnportalapps')->transaction(function () use ($code, $name, $combos) {
+        $category = DB::connection('db_cardstock')->transaction(function () use ($code, $name, $combos) {
             $cat = CardstockKategoriKegiatan::create([
                 'code' => $code,
                 'name' => $name,
@@ -135,7 +135,7 @@ class KategoriKegiatanService extends BaseBusinessService
             return ResponseContract::error_validation("Kode kategori '{$code}' sudah digunakan.");
         }
 
-        DB::connection('pqsql_db_sdnportalapps')->transaction(function () use ($cat, $code, $name, $combos) {
+        DB::connection('db_cardstock')->transaction(function () use ($cat, $code, $name, $combos) {
             $cat->update([
                 'code' => $code,
                 'name' => $name,
@@ -182,7 +182,7 @@ class KategoriKegiatanService extends BaseBusinessService
 
         $name = $cat->name;
 
-        DB::connection('pqsql_db_sdnportalapps')->transaction(function () use ($cat) {
+        DB::connection('db_cardstock')->transaction(function () use ($cat) {
             CardstockKategoriKegiatanRule::where('kategori_kegiatan_id', $cat->id)->get()->each->delete();
             $cat->delete();
         });

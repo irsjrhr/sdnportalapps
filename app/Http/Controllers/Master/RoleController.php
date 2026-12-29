@@ -51,7 +51,7 @@ class RoleController extends Controller
     public function store(Request $request): RedirectResponse|JsonResponse
     {
         $validated = $request->validate([
-            'name' => 'required|string|max:255|unique:pqsql_db_sdnportalapps.roles,name',
+            'name' => 'required|string|max:255|unique:db_core.roles,name',
             'guard_name' => 'nullable|string|max:50',
         ]);
 
@@ -67,7 +67,7 @@ class RoleController extends Controller
     public function update(Request $request, Role $role): RedirectResponse|JsonResponse
     {
         $validated = $request->validate([
-            'name' => 'required|string|max:255|unique:pqsql_db_sdnportalapps.roles,name,'.$role->id,
+            'name' => 'required|string|max:255|unique:db_core.roles,name,'.$role->id,
         ]);
 
         $validated['role_id'] = $role->id;

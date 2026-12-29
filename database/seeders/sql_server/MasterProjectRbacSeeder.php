@@ -7,7 +7,7 @@ use Illuminate\Database\Seeder;
 
 class MasterProjectRbacSeeder extends Seeder
 {
-    protected string $connection = 'sqlsrv_db_sdnportalapps';
+    protected string $connection = 'db_core';
 
     public function run(): void
     {

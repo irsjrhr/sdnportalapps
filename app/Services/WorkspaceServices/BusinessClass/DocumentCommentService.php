@@ -26,7 +26,7 @@ class DocumentCommentService extends BaseBusinessService
     {
         if (self::$hasCommentsTable === null) {
             try {
-                self::$hasCommentsTable = Schema::connection('pqsql_db_sdnportalapps')
+                self::$hasCommentsTable = Schema::connection('db_workspace')
                     ->hasTable('workspace_document_comments');
             } catch (\Throwable) {
                 self::$hasCommentsTable = false;
@@ -245,7 +245,7 @@ class DocumentCommentService extends BaseBusinessService
         $targetType = $comment->target_type;
         $targetId = (int) $comment->target_id;
 
-        DB::connection('pqsql_db_sdnportalapps')->transaction(function () use ($comment) {
+        DB::connection('db_workspace')->transaction(function () use ($comment) {
             foreach ($comment->replies()->get() as $reply) {
                 $reply->delete();
             }

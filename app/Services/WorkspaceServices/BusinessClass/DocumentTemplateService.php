@@ -178,7 +178,7 @@ class DocumentTemplateService extends BaseBusinessService
                 $contentBody = '<h1>' . e((string) $this->getPayloadValue('title')) . '</h1><p>Tulis kerangka template di sini...</p>';
             }
 
-            $template = DB::connection('pqsql_db_sdnportalapps')->transaction(function () use (
+            $template = DB::connection('db_workspace')->transaction(function () use (
                 $codeInput, $contentBody, $docTypes, $isDefault, $sortOrder, $userId
             ) {
                 $tpl = WorkspaceCmsTemplate::create([
@@ -286,7 +286,7 @@ class DocumentTemplateService extends BaseBusinessService
                 $updateData['content_body'] = DocumentService::sanitizeCmsHtml((string) $contentBodyInput);
             }
 
-            DB::connection('pqsql_db_sdnportalapps')->transaction(function () use (
+            DB::connection('db_workspace')->transaction(function () use (
                 $template, $updateData, $docTypes, $isDefault, $sortOrder
             ) {
                 $template->update($updateData);
@@ -368,7 +368,7 @@ class DocumentTemplateService extends BaseBusinessService
             $userId = $this->getPayloadValue('user_id') ?: auth()->id();
             $docTypes = $source->documentTypes->pluck('slug')->all();
 
-            $copy = DB::connection('pqsql_db_sdnportalapps')->transaction(function () use ($source, $newCode, $userId, $docTypes) {
+            $copy = DB::connection('db_workspace')->transaction(function () use ($source, $newCode, $userId, $docTypes) {
                 $tpl = WorkspaceCmsTemplate::create([
                     'template_code' => $newCode,
                     'title' => $source->title . ' (Copy)',

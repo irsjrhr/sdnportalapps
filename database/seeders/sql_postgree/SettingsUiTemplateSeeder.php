@@ -7,10 +7,10 @@ use Illuminate\Database\Seeder;
 
 class SettingsUiTemplateSeeder extends Seeder
 {
-    protected string $connection = 'pqsql_db_sdnportalapps';
+    protected string $connection = 'db_core';
 
     public function run(): void
     {
-        PostgresScriptRunner::run('08_settings/db_sdnportalapps_settings_seed.sql', $this->connection);
+        PostgresScriptRunner::run('01_db_core/settings/db_sdnportalapps_settings_seed.sql', $this->connection);
     }
 }

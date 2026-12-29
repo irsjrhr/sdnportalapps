@@ -7,7 +7,7 @@ use Illuminate\Database\Seeder;
 
 class CardstockSeeder extends Seeder
 {
-    protected string $connection = 'sqlsrv_db_sdnportalapps';
+    protected string $connection = 'db_cardstock';
 
     public function run(): void
     {

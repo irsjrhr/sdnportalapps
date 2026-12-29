@@ -126,7 +126,7 @@ class AuthService extends BaseBusinessService
     private function recordLoginLog(?int $userId, string $identifier, string $provider, string $event, string $status, string $ip, string $message): void
     {
         try {
-            if (! Schema::connection('pqsql_db_sdnportalapps')->hasTable('log_logins')) {
+            if (! Schema::connection('db_logging')->hasTable('log_logins')) {
                 return;
             }
 

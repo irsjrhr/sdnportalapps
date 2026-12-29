@@ -141,6 +141,28 @@
                                 <label class="form-label fs-7 fw-bold">Tanggal Lahir</label>
                                 <input type="date" class="form-control form-control-sm fs-7" name="tanggal_lahir" id="fTanggalLahir">
                             </div>
+                            <div class="col-12 col-md-4">
+                                <label class="form-label fs-7 fw-bold">No. BPJS</label>
+                                <input type="text" class="form-control form-control-sm fs-7" name="no_bpjs" id="fNoBpjs" maxlength="30" placeholder="No. BPJS Kesehatan/TK">
+                            </div>
+                            <div class="col-12 col-md-4">
+                                <label class="form-label fs-7 fw-bold">Status Kawin</label>
+                                <select class="form-select form-select-sm fs-7" name="kode_status_kawin" id="fKodeStatusKawin">
+                                    <option value="">-- Pilih Status Kawin --</option>
+                                    @foreach ($statusKawins ?? [] as $skw)
+                                        <option value="{{ $skw->kode_status_kawin }}">{{ $skw->kode_status_kawin }} — {{ $skw->status_kawin }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div class="col-12 col-md-4">
+                                <label class="form-label fs-7 fw-bold">Pendidikan Terakhir</label>
+                                <select class="form-select form-select-sm fs-7" name="pendidikan_terakhir" id="fPendidikanTerakhir">
+                                    <option value="">-- Pilih Pendidikan --</option>
+                                    @foreach (['SD', 'SMP', 'SMA/SMK', 'D1', 'D2', 'D3', 'D4/S1', 'S2', 'S3'] as $pend)
+                                        <option value="{{ $pend }}">{{ $pend }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -153,7 +175,7 @@
                             <h6 class="fw-bold mb-0 text-dark">2. Penempatan Organisasi &amp; Status Kerja</h6>
                         </div>
                         <div class="row g-3">
-                            <div class="col-12 col-md-6">
+                            <div class="col-12 col-md-4">
                                 <label class="form-label fs-7 fw-bold">Departemen <span class="text-danger">*</span></label>
                                 <select class="form-select form-select-sm fs-7" name="kode_dept" id="fKodeDept" required>
                                     <option value="">-- Pilih Departemen --</option>
@@ -162,7 +184,7 @@
                                     @endforeach
                                 </select>
                             </div>
-                            <div class="col-12 col-md-6">
+                            <div class="col-12 col-md-4">
                                 <label class="form-label fs-7 fw-bold">Jabatan <span class="text-danger">*</span></label>
                                 <select class="form-select form-select-sm fs-7" name="kode_jabatan" id="fKodeJabatan" required>
                                     <option value="">-- Pilih Jabatan --</option>
@@ -172,13 +194,20 @@
                                 </select>
                             </div>
                             <div class="col-12 col-md-4">
-                                <label class="form-label fs-7 fw-bold">Status Karyawan</label>
+                                <label class="form-label fs-7 fw-bold">Region (<code>mst_branch_region</code>)</label>
+                                <select class="form-select form-select-sm fs-7" name="kode_region" id="fKodeRegion">
+                                    <option value="">-- Pilih Region --</option>
+                                    @foreach ($branchRegions ?? [] as $reg)
+                                        <option value="{{ $reg->territory_code }}">{{ $reg->territory_code }} — {{ $reg->region }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div class="col-12 col-md-4">
+                                <label class="form-label fs-7 fw-bold">Status Karyawan (<code>mst_status_karyawan</code>)</label>
                                 <select class="form-select form-select-sm fs-7" name="status_karyawan" id="fStatusKaryawan">
-                                    <option value="T">Tetap (T)</option>
-                                    <option value="K">Kontrak (K)</option>
-                                    <option value="M">Magang (M)</option>
-                                    <option value="H">Harian (H)</option>
-                                    <option value="O">Outsourcing (O)</option>
+                                    @foreach ($statusKaryawans ?? [] as $sk)
+                                        <option value="{{ $sk->kode_status_karyawan }}">{{ $sk->status_karyawan }} ({{ $sk->kode_status_karyawan }})</option>
+                                    @endforeach
                                 </select>
                             </div>
                             <div class="col-12 col-md-4">
@@ -192,6 +221,45 @@
                                     <option value="0">Non-Aktif</option>
                                 </select>
                             </div>
+                            <div class="col-12 col-md-4">
+                                <label class="form-label fs-7 fw-bold">NIK Atasan</label>
+                                <select class="form-select form-select-sm fs-7" name="nik_atasan" id="fNikAtasan">
+                                    <option value="">-- Tidak Ada / Pilih Atasan --</option>
+                                    @foreach ($atasans ?? [] as $at)
+                                        <option value="{{ $at->nik }}">{{ $at->nik }} — {{ $at->nama_karyawan }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div class="col-6 col-md-2">
+                                <label class="form-label fs-7 fw-bold">Kode Jadwal</label>
+                                <input type="text" class="form-control form-control-sm fs-7" name="kode_jadwal" id="fKodeJadwal" maxlength="10" placeholder="Opsional">
+                            </div>
+                            <div class="col-6 col-md-2">
+                                <label class="form-label fs-7 fw-bold">PIN Mesin</label>
+                                <input type="text" class="form-control form-control-sm fs-7" name="pin" id="fPin" maxlength="20" placeholder="Opsional">
+                            </div>
+                            <div class="col-6 col-md-2">
+                                <label class="form-label fs-7 fw-bold">Lock Location</label>
+                                <select class="form-select form-select-sm fs-7" name="lock_location" id="fLockLocation">
+                                    <option value="1">Ya (1)</option>
+                                    <option value="0">Tidak (0)</option>
+                                </select>
+                            </div>
+                            <div class="col-6 col-md-2">
+                                <label class="form-label fs-7 fw-bold">Lock Jam Kerja</label>
+                                <select class="form-select form-select-sm fs-7" name="lock_jam_kerja" id="fLockJamKerja">
+                                    <option value="1">Ya (1)</option>
+                                    <option value="0">Tidak (0)</option>
+                                </select>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <label class="form-label fs-7 fw-bold">Tanggal Non-Aktif</label>
+                                <input type="date" class="form-control form-control-sm fs-7" name="tanggal_nonaktif" id="fTanggalNonaktif">
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <label class="form-label fs-7 fw-bold">Tanggal Off Gaji</label>
+                                <input type="date" class="form-control form-control-sm fs-7" name="tanggal_off_gaji" id="fTanggalOffGaji">
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -204,32 +272,44 @@
                                 <span class="badge bg-primary-subtle text-primary rounded-circle p-2"><i class="fa-solid fa-building-user"></i></span>
                                 <h6 class="fw-bold mb-0 text-dark">3. Kantor Cabang &amp; Akses Multi-Cabang <span class="text-danger">*</span></h6>
                             </div>
-                            <span class="badge bg-light text-muted border fs-8">Centang akses cabang &amp; pilih 1 Cabang Utama</span>
+                            <span class="badge bg-light text-muted border fs-8" id="fCabangVisibleCount">{{ count($cabangs ?? []) }} cabang</span>
                         </div>
-                        <div class="row g-2" id="fCabangAccessGroup">
-                            @foreach ($cabangs ?? [] as $c)
-                                <div class="col-12 col-md-4">
-                                    <div class="p-2 rounded-3 border bg-light h-100 d-flex flex-column justify-content-between gap-2 f-akses-cabang-card"
-                                         data-kode="{{ $c->kode_cabang }}">
-                                        <div class="d-flex align-items-start justify-content-between gap-2">
-                                            <label class="d-flex align-items-center gap-2 cursor-pointer mb-0 flex-grow-1" for="fAksesCabang_{{ $c->kode_cabang }}">
-                                                <input class="form-check-input m-0 f-akses-cabang-cb" type="checkbox" name="akses_cabang[]"
-                                                       id="fAksesCabang_{{ $c->kode_cabang }}" value="{{ $c->kode_cabang }}">
-                                                <span class="fs-7 fw-semibold text-dark">{{ $c->nama_cabang }}</span>
-                                            </label>
-                                            <span class="badge bg-white text-dark border font-monospace fs-8">{{ $c->kode_cabang }}</span>
-                                        </div>
-                                        <div class="d-flex align-items-center justify-content-between pt-1 border-top">
-                                            <label class="d-flex align-items-center gap-1 cursor-pointer mb-0 fs-8 text-muted f-primary-cabang-label" for="fKodeCabang_{{ $c->kode_cabang }}">
-                                                <input class="form-check-input m-0 f-kode-cabang-radio" type="radio" name="kode_cabang"
-                                                       id="fKodeCabang_{{ $c->kode_cabang }}" value="{{ $c->kode_cabang }}" required>
-                                                <span>Jadikan Cabang Utama</span>
-                                            </label>
-                                            <span class="badge bg-primary text-white d-none f-primary-cabang-badge" style="font-size: 10px;">Utama</span>
+                        <div class="input-group input-group-sm mb-2">
+                            <span class="input-group-text bg-white text-muted"><i class="fa-solid fa-magnifying-glass"></i></span>
+                            <input type="text" class="form-control fs-7" id="fCabangSearchInput" placeholder="Cari kode atau nama cabang (filter DOM)...">
+                            <button type="button" class="btn btn-outline-secondary d-none" id="btnClearFCabangSearch" title="Hapus pencarian">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </div>
+                        <div class="border rounded-3 p-2 bg-white" style="max-height: 280px; overflow-y: auto; overflow-x: hidden;">
+                            <div class="row g-2" id="fCabangAccessGroup">
+                                @foreach ($cabangs ?? [] as $c)
+                                    <div class="col-12 col-md-4 f-cabang-col" data-search="{{ strtolower($c->kode_cabang . ' ' . $c->nama_cabang) }}">
+                                        <div class="p-2 rounded-3 border bg-light h-100 d-flex flex-column justify-content-between gap-2 f-akses-cabang-card"
+                                             data-kode="{{ $c->kode_cabang }}">
+                                            <div class="d-flex align-items-start justify-content-between gap-2">
+                                                <label class="d-flex align-items-center gap-2 cursor-pointer mb-0 flex-grow-1" for="fAksesCabang_{{ $c->kode_cabang }}">
+                                                    <input class="form-check-input m-0 f-akses-cabang-cb" type="checkbox" name="akses_cabang[]"
+                                                           id="fAksesCabang_{{ $c->kode_cabang }}" value="{{ $c->kode_cabang }}">
+                                                    <span class="fs-7 fw-semibold text-dark">{{ $c->nama_cabang }}</span>
+                                                </label>
+                                                <span class="badge bg-white text-dark border font-monospace fs-8">{{ $c->kode_cabang }}</span>
+                                            </div>
+                                            <div class="d-flex align-items-center justify-content-between pt-1 border-top">
+                                                <label class="d-flex align-items-center gap-1 cursor-pointer mb-0 fs-8 text-muted f-primary-cabang-label" for="fKodeCabang_{{ $c->kode_cabang }}">
+                                                    <input class="form-check-input m-0 f-kode-cabang-radio" type="radio" name="kode_cabang"
+                                                           id="fKodeCabang_{{ $c->kode_cabang }}" value="{{ $c->kode_cabang }}" required>
+                                                    <span>Jadikan Cabang Utama</span>
+                                                </label>
+                                                <span class="badge bg-primary text-white d-none f-primary-cabang-badge" style="font-size: 10px;">Utama</span>
+                                            </div>
                                         </div>
                                     </div>
-                                </div>
-                            @endforeach
+                                @endforeach
+                            </div>
+                            <div id="fCabangSearchEmpty" class="text-center py-4 text-muted fs-8 d-none">
+                                <i class="fa-solid fa-magnifying-glass me-1"></i> Tidak ada cabang yang cocok dengan pencarian.
+                            </div>
                         </div>
                         <small class="text-muted fs-8 d-block mt-2">Memilih <strong>Jadikan Cabang Utama</strong> otomatis mencentang akses multi-cabang untuk cabang tersebut.</small>
                     </div>
@@ -315,13 +395,19 @@
                                     </div>
                                 </div>
 
-                                <div class="d-flex flex-column gap-2 overflow-auto pe-1" id="scCabangList" style="max-height: 330px;">
+                                <div class="input-group input-group-sm mb-2">
+                                    <span class="input-group-text bg-white text-muted"><i class="fa-solid fa-magnifying-glass"></i></span>
+                                    <input type="text" class="form-control fs-7" id="scCabangSearchInput" placeholder="Cari kode atau nama cabang...">
+                                </div>
+
+                                <div class="d-flex flex-column gap-2 overflow-auto pe-1" id="scCabangList" style="max-height: 300px;">
                                     @foreach ($cabangs ?? [] as $c)
                                         @php
                                             $hasCoords = is_numeric($c->lat) && is_numeric($c->long);
                                         @endphp
                                         <div class="p-2.5 rounded-3 border bg-light sc-cabang-item"
-                                             data-kode="{{ $c->kode_cabang }}">
+                                             data-kode="{{ $c->kode_cabang }}"
+                                             data-search="{{ strtolower($c->kode_cabang . ' ' . $c->nama_cabang) }}">
                                             <div class="d-flex align-items-start justify-content-between gap-2">
                                                 <label class="d-flex align-items-start gap-2 flex-grow-1 cursor-pointer mb-0" for="scAksesCabang_{{ $c->kode_cabang }}">
                                                     <input class="form-check-input mt-1 sc-cabang-cb" type="checkbox" name="akses_cabang[]"
@@ -688,21 +774,32 @@ document.addEventListener('DOMContentLoaded', function () {
         $('#karyawanModalSubtitle').text(`Perbarui data karyawan NIK ${d.nik}`);
         $('#btnFillDummyKaryawan').addClass('d-none');
         $('#fNik').val(d.nik).prop('readonly', true);
+        $('#fNoBpjs').val(d.bpjs || '');
         $('#fNoKtp').val(d.ktp || '');
         $('#fNamaKaryawan').val(d.nama);
         $('#fTempatLahir').val(d.tempatLahir || '');
         $('#fTanggalLahir').val(d.tglLahir || '');
+        $('#fKodeStatusKawin').val(d.statusKawin || '');
+        $('#fPendidikanTerakhir').val(d.pendidikan || '');
         $('.f-kode-cabang-radio').prop('checked', false);
         if (d.cabang) {
             $(`.f-kode-cabang-radio[value="${d.cabang}"]`).prop('checked', true);
         }
         $('#fKodeDept').val(d.dept);
         $('#fKodeJabatan').val(d.jabatan);
+        $('#fKodeRegion').val(d.region || '');
         $('#fNoHp').val(d.hp || '');
         $('#fJenisKelamin').val(d.jk || 'L');
         $('#fStatusKaryawan').val(d.status || 'T');
         $('#fTanggalMasuk').val(d.tglMasuk || '');
         $('#fStatusAktif').val(String(d.aktif ?? '1'));
+        $('#fNikAtasan').val(d.nikAtasan || '');
+        $('#fKodeJadwal').val(d.kodeJadwal || '');
+        $('#fPin').val(d.pin || '');
+        $('#fLockLocation').val(String(d.lockLocation ?? '1'));
+        $('#fLockJamKerja').val(String(d.lockJamKerja ?? '1'));
+        $('#fTanggalNonaktif').val(d.tglNonaktif || '');
+        $('#fTanggalOffGaji').val(d.tglOffGaji || '');
         $('#fAlamat').val(d.alamat || '');
         $('.f-akses-cabang-cb').prop('checked', false);
         const aksesList = Array.isArray(d.aksesCabang) ? d.aksesCabang : [];
@@ -1001,6 +1098,43 @@ document.addEventListener('DOMContentLoaded', function () {
             if (!ok) return;
             AppApi.delete(`${updateBaseUrl}/${encodeURIComponent(nik)}/unlink-user`).then(() => loadTable(1));
         });
+    });
+
+    // DOM Search untuk daftar cabang pada Modal Karyawan & Modal Set Multi-Cabang
+    function filterFormCabangDom() {
+        const q = ($('#fCabangSearchInput').val() || '').trim().toLowerCase();
+        $('#btnClearFCabangSearch').toggleClass('d-none', q === '');
+        let visible = 0;
+        $('#fCabangAccessGroup .f-cabang-col').each(function () {
+            const hay = String($(this).data('search') || '');
+            const match = q === '' || hay.includes(q);
+            $(this).toggleClass('d-none', !match);
+            if (match) visible++;
+        });
+        $('#fCabangVisibleCount').text(`${visible} cabang`);
+        $('#fCabangSearchEmpty').toggleClass('d-none', visible > 0);
+    }
+
+    $('#fCabangSearchInput').on('input', filterFormCabangDom);
+    $('#btnClearFCabangSearch').on('click', function () {
+        $('#fCabangSearchInput').val('');
+        filterFormCabangDom();
+    });
+    document.getElementById('karyawanModal')?.addEventListener('show.bs.modal', function () {
+        $('#fCabangSearchInput').val('');
+        filterFormCabangDom();
+    });
+
+    $('#scCabangSearchInput').on('input', function () {
+        const q = ($(this).val() || '').trim().toLowerCase();
+        $('#scCabangList .sc-cabang-item').each(function () {
+            const hay = String($(this).data('search') || '');
+            $(this).toggleClass('d-none', q !== '' && !hay.includes(q));
+        });
+    });
+    document.getElementById('setCabangKaryawanModal')?.addEventListener('show.bs.modal', function () {
+        $('#scCabangSearchInput').val('');
+        $('#scCabangList .sc-cabang-item').removeClass('d-none');
     });
 
     loadTable(1);

@@ -7,10 +7,10 @@ use Illuminate\Database\Seeder;
 
 class MasterHrSeeder extends Seeder
 {
-    protected string $connection = 'pqsql_db_sdnportalapps';
+    protected string $connection = 'db_core';
 
     public function run(): void
     {
-        PostgresScriptRunner::run('09_master_hr/db_sdnportalapps_master_hr_seed.sql', $this->connection);
+        PostgresScriptRunner::run('01_db_core/master_hr/db_sdnportalapps_master_hr_seed.sql', $this->connection);
     }
 }

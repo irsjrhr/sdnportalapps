@@ -28,7 +28,7 @@ class AccountService extends BaseBusinessService
 
         $karyawan = null;
         try {
-            if (Schema::connection('pqsql_db_sdnportalapps')->hasTable('users_karyawan')) {
+            if (Schema::connection('db_core')->hasTable('users_karyawan')) {
                 $user->load([
                     'userKaryawan.karyawan.cabang:kode_cabang,nama_cabang',
                     'userKaryawan.karyawan.departemen:kode_dept,nama_dept',
@@ -42,7 +42,7 @@ class AccountService extends BaseBusinessService
 
         $profile = null;
         try {
-            if (Schema::connection('pqsql_db_sdnportalapps')->hasTable('settings_user_profiles')) {
+            if (Schema::connection('db_core')->hasTable('settings_user_profiles')) {
                 $profile = SettingsUserProfile::where('user_id', $user->id)->first();
             }
         } catch (\Throwable $e) {
@@ -72,7 +72,7 @@ class AccountService extends BaseBusinessService
         ]);
 
         // Sinkronisasi no_hp & alamat ke tabel karyawan jika user terhubung via users_karyawan
-        if (Schema::connection('pqsql_db_sdnportalapps')->hasTable('users_karyawan')) {
+        if (Schema::connection('db_core')->hasTable('users_karyawan')) {
             $user->load('userKaryawan.karyawan');
             $karyawan = $user->userKaryawan?->karyawan;
             if ($karyawan) {
@@ -183,7 +183,7 @@ class AccountService extends BaseBusinessService
 
         $loginLogs = collect();
         try {
-            if (Schema::connection('pqsql_db_sdnportalapps')->hasTable('log_logins')) {
+            if (Schema::connection('db_logging')->hasTable('log_logins')) {
                 $loginLogs = LogLogin::where('user_id', $user->id)
                     ->orderByDesc('logged_at')
                     ->limit(8)

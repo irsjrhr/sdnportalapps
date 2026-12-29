@@ -11,22 +11,22 @@ class MasterHrRawSeeder extends Seeder
     {
         SqlServerScriptRunner::run(
             '09_master_hr/db_sdnportalapps_mst_branches_seed.sql',
-            'sqlsrv_db_sdnportalapps'
+            'db_core'
         );
 
         SqlServerScriptRunner::run(
             '09_master_hr/db_sdnportalapps_hr_departemen_seed.sql',
-            'sqlsrv_db_sdnportalapps'
+            'db_core'
         );
 
         SqlServerScriptRunner::run(
             '09_master_hr/db_sdnportalapps_hr_jabatan_seed.sql',
-            'sqlsrv_db_sdnportalapps'
+            'db_core'
         );
 
         SqlServerScriptRunner::run(
             '09_master_hr/db_sdnportalapps_hr_karyawan_seed.sql',
-            'sqlsrv_db_sdnportalapps'
+            'db_core'
         );
     }
 }

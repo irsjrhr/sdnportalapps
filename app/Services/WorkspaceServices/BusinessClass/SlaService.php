@@ -37,7 +37,7 @@ class SlaService extends BaseBusinessService
         $search = trim((string) $this->getPayloadValue('search', ''));
 
         $tiers = $this->getActiveTiers();
-        $hasTierTable = Schema::connection('pqsql_db_sdnportalapps')->hasTable('workspace_sla_tiers');
+        $hasTierTable = Schema::connection('db_workspace')->hasTable('workspace_sla_tiers');
 
         $policies = WorkspaceSlaPolicy::query()
             ->with($hasTierTable ? ['project', 'slaTier'] : ['project'])
@@ -295,7 +295,7 @@ class SlaService extends BaseBusinessService
      */
     private function getActiveTiers(): Collection
     {
-        if (Schema::connection('pqsql_db_sdnportalapps')->hasTable('workspace_sla_tiers')) {
+        if (Schema::connection('db_workspace')->hasTable('workspace_sla_tiers')) {
             $tiers = WorkspaceSlaTier::where('is_active', true)
                 ->orderBy('sort_order')
                 ->orderBy('id')

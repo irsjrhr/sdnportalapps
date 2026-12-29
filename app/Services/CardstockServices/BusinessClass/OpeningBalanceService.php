@@ -264,7 +264,7 @@ class OpeningBalanceService extends BaseBusinessService
         $uoms = CardstockSkuUom::whereIn('id', $uomIds)->get()->keyBy('id');
 
         $processed = 0;
-        DB::connection('pqsql_db_sdnportalapps')->transaction(function () use ($bucket, $uoms, $kodeCabang, $targetPeriod, $prevStart, $user, &$processed) {
+        DB::connection('db_cardstock')->transaction(function () use ($bucket, $uoms, $kodeCabang, $targetPeriod, $prevStart, $user, &$processed) {
             foreach ($bucket as $item) {
                 $uom = $uoms->get($item['uom_id']);
                 if (! $uom) {

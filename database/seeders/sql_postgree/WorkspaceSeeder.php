@@ -7,10 +7,10 @@ use Illuminate\Database\Seeder;
 
 class WorkspaceSeeder extends Seeder
 {
-    protected string $connection = 'pqsql_db_sdnportalapps';
+    protected string $connection = 'db_workspace';
 
     public function run(): void
     {
-        PostgresScriptRunner::run('02_workspace_projects/db_sdnportalapps_workspace_seed.sql', $this->connection);
+        PostgresScriptRunner::run('02_db_workspace/projects/db_sdnportalapps_workspace_seed.sql', $this->connection);
     }
 }

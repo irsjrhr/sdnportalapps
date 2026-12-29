@@ -36,7 +36,7 @@ class DocumentService extends BaseBusinessService
     public static function hasDocumentFileColumns(): bool
     {
         if (self::$hasFileColumns === null) {
-            self::$hasFileColumns = Schema::connection('pqsql_db_sdnportalapps')
+            self::$hasFileColumns = Schema::connection('db_workspace')
                 ->hasColumns('workspace_documents', ['filename', 'file_path', 'size_bytes', 'size_label']);
         }
 
@@ -49,7 +49,7 @@ class DocumentService extends BaseBusinessService
     public static function hasDocumentCmsColumns(): bool
     {
         if (self::$hasCmsColumns === null) {
-            self::$hasCmsColumns = Schema::connection('pqsql_db_sdnportalapps')
+            self::$hasCmsColumns = Schema::connection('db_workspace')
                 ->hasColumns('workspace_documents', ['content_mode', 'content_body']);
         }
 
@@ -62,7 +62,7 @@ class DocumentService extends BaseBusinessService
     public static function hasDocumentTemplateTable(): bool
     {
         if (self::$hasTemplateTable === null) {
-            self::$hasTemplateTable = Schema::connection('pqsql_db_sdnportalapps')
+            self::$hasTemplateTable = Schema::connection('db_workspace')
                 ->hasTable('workspace_documents_template');
         }
 
@@ -75,7 +75,7 @@ class DocumentService extends BaseBusinessService
     public static function hasMasterDocTypeTable(): bool
     {
         if (self::$hasMasterDocTypeTable === null) {
-            self::$hasMasterDocTypeTable = Schema::connection('pqsql_db_sdnportalapps')
+            self::$hasMasterDocTypeTable = Schema::connection('db_workspace')
                 ->hasTable('workspace_document_type');
         }
 
@@ -88,7 +88,7 @@ class DocumentService extends BaseBusinessService
     public static function hasCmsTemplateTables(): bool
     {
         if (self::$hasCmsTemplateTables === null) {
-            $schema = Schema::connection('pqsql_db_sdnportalapps');
+            $schema = Schema::connection('db_workspace');
             self::$hasCmsTemplateTables = self::hasMasterDocTypeTable()
                 && $schema->hasTable('workspace_cms_templates')
                 && $schema->hasTable('workspace_documenttype_has_template');
@@ -106,11 +106,11 @@ class DocumentService extends BaseBusinessService
             if (! self::hasMasterDocTypeTable()) {
                 self::$isDocTypeNumericFk = false;
             } else {
-                $colType = Schema::connection('pqsql_db_sdnportalapps')
+                $colType = Schema::connection('db_workspace')
                     ->getColumnType('workspace_documents', 'doc_type');
                 self::$isDocTypeNumericFk = in_array(
                     strtolower((string) $colType),
-                    ['bigint', 'integer', 'int', 'smallint', 'tinyint'],
+                    ['bigint', 'biginteger', 'int8', 'integer', 'int', 'int4', 'smallint', 'int2', 'tinyint'],
                     true
                 );
             }

@@ -10,9 +10,9 @@
 | :--- | :--- | :--- |
 | **App Launcher & App Entry Points** | `/applauncher`, `/master`, `/workspace`, `/cardstock`, `/monitoring`, `/setting` | Pintu masuk utama setelah login (`/applauncher`, bebas autorisasi modul, hanya `auth`) serta **App Entry Point** kanonis per App via `AppLauncherController::appEntry` & `AppLandingResolver::catalog()` (auto-redirect langsung bila user hanya punya 1 modul, render kartu launcher bila ≥ 2 modul, dan `403` bila 0 modul). |
 | **Workspace** | `/workspace/*` | Manajemen portofolio proyek & sprint: **Kanban Project** (5 tab async), **Kanban Task** (11 section tab: Board, List, Portofolio Dashboard, Sprint Analytics, Timeline, Documentation, Teams, Whiteboard, Setting, GitHub Stream, Overview), **Calendar & Timeline** (Gantt & Unified Scheduler), **Teams**, **Master SLA Tier**, **Whiteboard**, **Messages**, dan **Documentation Suite & Unified CMS Studio** (`BRD`, `FSD`, `PRD`, `ERD`, `Blueprints`, `Tracking Version`, `Document Templates`, `Comments`). |
-| **Master Enterprise** | `/master/*` | Pusat tata kelola **Global RBAC** (`App → Module → Permission`, `Role`, `Users`, `Active Authorization Matrix`), **Master Workspace** (`SLA Tier` & dropdown **Project RBAC**: `Project Role`, `Project Module`, `Project Permission`, `Project Auth Matrix`), **Master HR & Organisasi** (`Cabang` + Geo Map Leaflet, `Departemen`, `Jabatan`, `Karyawan` dengan aturan `1 User = 1 Karyawan` & `Multi-Cabang`), serta **Master Barcode** (`Items`, `Categories`). |
+| **Master Enterprise** | `/master/*` | Pusat tata kelola **Global RBAC** (`App → Module → Permission`, `Role`, `Users`, `Active Authorization Matrix`), **Master Workspace** (`SLA Tier` & dropdown **Project RBAC**: `Project Role`, `Project Module`, `Project Permission`, `Project Auth Matrix`), **Master HR & Organisasi** (`Cabang` + Geo Map Leaflet, `Departemen`, `Jabatan`, `Karyawan` 29 kolom + DOM search cabang & `1 User = 1 Karyawan` + `Multi-Cabang`, `Status Karyawan`, `Branch Region`, `Status Kawin`), serta **Master Cardstock** (`Items`, `Categories`, `Opening Balances`). |
 | **Cardstock** | `/cardstock/*` & `/master/cardstock/*` | Operasional gudang live DB: **Quantum Barcode & Camera Terminal (IN/OUT)** (1× konfirmasi langsung valid + Riwayat Scan Operator Read-Only Hari Ini), **Dashboard Inventory** (6 KPI Horizontal Overflow Slider + Grouped Per SKU `Kar/Pack/Pcs` + Export CSV anti formula-injection), **Manage Data Scan** (Grouped Per Cabang, Edit Qty/UoM optimistic lock `version`, **Hard Delete** permanen tercatat di `cardstock_counting_audit_trails`), **Log Mutasi Stok**, dan **Master Cardstock** (`Items & Multi-Barcode`, `Kategori Kegiatan & Rules`, `Saldo Awal Bulan` dengan Hard Delete penuh tanpa `SoftDeletes`), dengan scope akses cabang via `CardstockScopeService`. |
-| **Monitoring & Logs** | `/monitoring/*` | Pemantauan infrastruktur produksi terisolasi (tanpa FK ke Workspace): **Dashboard**, **Servers**, **API Traffic Tester** (Key-Value headers/payload + snapshot), **Database Explorer** (`Konfig Koneksi`, `Konfig Database`, `Konfig SP`, `SP Collector` multi-database + export `.xlsx` native), **Domains & SSL Scanner** (Live Ping & Cascade Delete), serta **System Audit Logs** (`Log Model`, `Log Services`, `Log Login` + grafik Chart.js). |
+| **Monitoring & Logs** | `/monitoring/*` | Pemantauan infrastruktur produksi terisolasi (`db_monitoring` & `db_logging`): **Dashboard**, **Architecture & DB Map** (`/monitoring/architecture`, auto-discovery live 5 koneksi domain, Models, Relasi Intra/Cross-DB, & Services Pipeline), **Servers**, **API Traffic Tester**, **Database Explorer** (`SP Collector` multi-DB + export `.xlsx`), **Domains & SSL Scanner**, serta **System Audit Logs** (`Log Model`, `Log Services`, `Log Login` + Chart.js). |
 | **Setting** | `/setting/*` | Pengaturan akun & tampilan dinamis: **Account Information** (`username` & `email` read-only, upload avatar ke disk `uploadapp` via `/media/avatar`), **Account Security** (ubah password & riwayat login dari `log_logins`), serta **UI View Templating** (warna latar, font, & warna font Secondary Sidebar per `App`). |
 
 ---
@@ -120,33 +120,33 @@ Contoh konfigurasi inti `.env`:
 APP_NAME='SDN Portal Apps'
 APP_URL=http://localhost
 
-# Koneksi default (PostgreSQL) atau sqlsrv_db_sdnportalapps (SQL Server)
-DB_CONNECTION=pqsql_db_sdnportalapps
+# Koneksi default (Modular Monolith — 5 Koneksi Domain PostgreSQL)
+DB_CONNECTION=db_core
 
 # PostgreSQL
 PGSQL_DB_HOST=127.0.0.1
 PGSQL_DB_PORT=5432
-PGSQL_SDNPORTALAPPS_DB_DATABASE=db_sdnportalapps
 PGSQL_DB_USERNAME=postgres
 PGSQL_DB_PASSWORD=
+PGSQL_DB_SCHEMA=public
 
-# SQL Server (opsional / dual-engine)
-SQLSRV_DB_HOST=localhost
-SQLSRV_DB_PORT=1433
-SQLSRV_SDNPORTALAPPS_DB_DATABASE=db_sdnportalapps
-SQLSRV_DB_USERNAME=sa
-SQLSRV_DB_PASSWORD=
+# 5 Database Domain Terpisah (Database-per-Bounded-Context)
+PGSQL_CORE_DB_DATABASE=db_sdnportalapps
+PGSQL_CARDSTOCK_DB_DATABASE=db_sdn_cardstock
+PGSQL_WORKSPACE_DB_DATABASE=db_sdn_workspace
+PGSQL_MONITORING_DB_DATABASE=db_sdn_monitoring
+PGSQL_LOGGING_DB_DATABASE=db_sdn_logging
 ```
 
 ### 4. Migrasi & Seeding Database (Dual-Engine)
 > Jalankan hanya pada environment yang sesuai dan hindari menjalankan migrasi otomatis ke produksi tanpa review.
 
-- **PostgreSQL (`pqsql_db_sdnportalapps`)**:
+- **PostgreSQL (5 Koneksi Domain — `database/sql/sql_postgree/{01_db_core,02_db_workspace,03_db_monitoring,04_db_cardstock,05_db_logging}/`)**:
   ```bash
-  php artisan migrate --path=database/migrations/sql_postgree --database=pqsql_db_sdnportalapps
+  php artisan migrate --path=database/migrations/sql_postgree
   php artisan db:seed --class=Database\\Seeders\\sql_postgree\\SqlPostgreeDatabaseSeeder
   ```
-- **SQL Server (`sqlsrv_db_sdnportalapps`)**:
+- **SQL Server (Dual-Engine)**:
   ```bash
   php artisan migrate --path=database/migrations/sql_server --database=sqlsrv_db_sdnportalapps
   php artisan db:seed --class=Database\\Seeders\\sql_server\\SqlServerDatabaseSeeder

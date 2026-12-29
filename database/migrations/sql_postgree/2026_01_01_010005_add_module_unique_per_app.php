@@ -5,11 +5,11 @@ use Illuminate\Database\Migrations\Migration;
 
 return new class extends Migration
 {
-    protected $connection = 'pqsql_db_sdnportalapps';
+    protected $connection = 'db_core';
 
     public function up(): void
     {
-        PostgresScriptRunner::run('01_core_rbac_logging/db_sdnportalapps_module_unique_per_app.sql', $this->connection);
+        PostgresScriptRunner::run('01_db_core/rbac/db_sdnportalapps_module_unique_per_app.sql', $this->connection);
     }
 
     public function down(): void

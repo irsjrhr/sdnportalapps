@@ -4,14 +4,17 @@ declare(strict_types=1);
 
 namespace App\Services\MasterServices\BusinessClass;
 
+use App\Models\Hr\BranchRegion;
 use App\Models\Hr\Cabang;
 use App\Models\Hr\Departemen;
 use App\Models\Hr\Jabatan;
 use App\Models\Hr\Karyawan;
 use App\Models\Hr\KaryawanCabang;
+use App\Models\Hr\StatusKaryawan;
+use App\Models\Hr\StatusKawin;
+use App\Models\Hr\UserKaryawan;
 use App\Models\Rbac\Role;
 use App\Models\Rbac\User;
-use App\Models\Hr\UserKaryawan;
 use App\Services\Core\Pattern\BaseBusinessService;
 use App\Services\Core\Pattern\ResponseContract;
 
@@ -202,6 +205,10 @@ class MasterHrService extends BaseBusinessService
             'cabangs:kode_cabang,nama_cabang,alamat_cabang',
             'departemen:kode_dept,nama_dept',
             'jabatan:kode_jabatan,nama_jabatan',
+            'statusKaryawanRel:kode_status_karyawan,status_karyawan',
+            'branchRegion:territory_code,region',
+            'statusKawinRel:kode_status_kawin,status_kawin',
+            'atasan:nik,nama_karyawan',
             'userKaryawan.user:id,name,username,email',
         ])->orderBy('nama_karyawan');
 
@@ -242,6 +249,10 @@ class MasterHrService extends BaseBusinessService
             'cabangs' => Cabang::orderBy('nama_cabang')->get(['kode_cabang', 'nama_cabang', 'alamat_cabang', 'lat', 'long', 'radius_cabang']),
             'departemens' => Departemen::orderBy('nama_dept')->get(['kode_dept', 'nama_dept']),
             'jabatans' => Jabatan::orderBy('nama_jabatan')->get(['kode_jabatan', 'nama_jabatan']),
+            'statusKaryawans' => StatusKaryawan::orderBy('kode_status_karyawan')->get(['kode_status_karyawan', 'status_karyawan']),
+            'branchRegions' => BranchRegion::where('is_active', true)->orderBy('territory_code')->get(['territory_code', 'region']),
+            'statusKawins' => StatusKawin::orderBy('kode_status_kawin')->get(['kode_status_kawin', 'status_kawin']),
+            'atasans' => Karyawan::where('status_aktif_karyawan', '1')->orderBy('nama_karyawan')->get(['nik', 'nama_karyawan']),
             'users' => User::whereDoesntHave('userKaryawan')->orderBy('name')->get(['id', 'name', 'username', 'email']),
             'roles' => Role::orderBy('name')->get(['id', 'name']),
         ]);
@@ -251,19 +262,30 @@ class MasterHrService extends BaseBusinessService
     {
         $karyawan = Karyawan::create([
             'nik' => trim((string) $this->getPayloadValue('nik')),
-            'no_ktp' => $this->getPayloadValue('no_ktp'),
+            'no_bpjs' => $this->getPayloadValue('no_bpjs') ?: null,
+            'no_ktp' => $this->getPayloadValue('no_ktp') ?: null,
             'nama_karyawan' => trim((string) $this->getPayloadValue('nama_karyawan')),
-            'tempat_lahir' => $this->getPayloadValue('tempat_lahir'),
+            'tempat_lahir' => $this->getPayloadValue('tempat_lahir') ?: null,
             'tanggal_lahir' => $this->getPayloadValue('tanggal_lahir') ?: null,
-            'alamat' => $this->getPayloadValue('alamat'),
-            'no_hp' => $this->getPayloadValue('no_hp'),
+            'alamat' => $this->getPayloadValue('alamat') ?: null,
+            'no_hp' => $this->getPayloadValue('no_hp') ?: null,
             'jenis_kelamin' => $this->getPayloadValue('jenis_kelamin', 'L'),
+            'kode_status_kawin' => $this->getPayloadValue('kode_status_kawin') ?: null,
+            'pendidikan_terakhir' => $this->getPayloadValue('pendidikan_terakhir') ?: null,
             'kode_cabang' => (string) $this->getPayloadValue('kode_cabang'),
             'kode_dept' => (string) $this->getPayloadValue('kode_dept'),
             'kode_jabatan' => (string) $this->getPayloadValue('kode_jabatan'),
+            'kode_region' => $this->getPayloadValue('kode_region') ?: null,
             'tanggal_masuk' => $this->getPayloadValue('tanggal_masuk') ?: null,
             'status_karyawan' => (string) $this->getPayloadValue('status_karyawan', 'T'),
+            'kode_jadwal' => $this->getPayloadValue('kode_jadwal') ?: null,
+            'pin' => $this->getPayloadValue('pin') ?: null,
+            'tanggal_nonaktif' => $this->getPayloadValue('tanggal_nonaktif') ?: null,
+            'tanggal_off_gaji' => $this->getPayloadValue('tanggal_off_gaji') ?: null,
+            'lock_location' => (string) $this->getPayloadValue('lock_location', '1'),
+            'lock_jam_kerja' => (string) $this->getPayloadValue('lock_jam_kerja', '1'),
             'status_aktif_karyawan' => (string) $this->getPayloadValue('status_aktif_karyawan', '1'),
+            'nik_atasan' => $this->getPayloadValue('nik_atasan') ?: null,
         ]);
 
         $aksesCabang = (array) $this->getPayloadValue('akses_cabang', []);
@@ -284,19 +306,30 @@ class MasterHrService extends BaseBusinessService
     {
         $karyawan = Karyawan::findOrFail((string) $this->getPayloadValue('nik'));
         $karyawan->update([
-            'no_ktp' => $this->getPayloadValue('no_ktp'),
+            'no_bpjs' => $this->getPayloadValue('no_bpjs') ?: null,
+            'no_ktp' => $this->getPayloadValue('no_ktp') ?: null,
             'nama_karyawan' => trim((string) $this->getPayloadValue('nama_karyawan')),
-            'tempat_lahir' => $this->getPayloadValue('tempat_lahir'),
+            'tempat_lahir' => $this->getPayloadValue('tempat_lahir') ?: null,
             'tanggal_lahir' => $this->getPayloadValue('tanggal_lahir') ?: null,
-            'alamat' => $this->getPayloadValue('alamat'),
-            'no_hp' => $this->getPayloadValue('no_hp'),
+            'alamat' => $this->getPayloadValue('alamat') ?: null,
+            'no_hp' => $this->getPayloadValue('no_hp') ?: null,
             'jenis_kelamin' => $this->getPayloadValue('jenis_kelamin', 'L'),
+            'kode_status_kawin' => $this->getPayloadValue('kode_status_kawin') ?: null,
+            'pendidikan_terakhir' => $this->getPayloadValue('pendidikan_terakhir') ?: null,
             'kode_cabang' => (string) $this->getPayloadValue('kode_cabang'),
             'kode_dept' => (string) $this->getPayloadValue('kode_dept'),
             'kode_jabatan' => (string) $this->getPayloadValue('kode_jabatan'),
+            'kode_region' => $this->getPayloadValue('kode_region') ?: null,
             'tanggal_masuk' => $this->getPayloadValue('tanggal_masuk') ?: null,
             'status_karyawan' => (string) $this->getPayloadValue('status_karyawan', 'T'),
+            'kode_jadwal' => $this->getPayloadValue('kode_jadwal') ?: null,
+            'pin' => $this->getPayloadValue('pin') ?: null,
+            'tanggal_nonaktif' => $this->getPayloadValue('tanggal_nonaktif') ?: null,
+            'tanggal_off_gaji' => $this->getPayloadValue('tanggal_off_gaji') ?: null,
+            'lock_location' => (string) $this->getPayloadValue('lock_location', '1'),
+            'lock_jam_kerja' => (string) $this->getPayloadValue('lock_jam_kerja', '1'),
             'status_aktif_karyawan' => (string) $this->getPayloadValue('status_aktif_karyawan', '1'),
+            'nik_atasan' => $this->getPayloadValue('nik_atasan') ?: null,
         ]);
 
         if ($this->payloadHas('akses_cabang')) {
@@ -467,6 +500,170 @@ class MasterHrService extends BaseBusinessService
         $pivot->delete();
 
         return ResponseContract::success_ok('Relasi user pada karyawan berhasil dilepas (akun User tetap tersimpan).');
+    }
+
+    // -------------------------------------------------------------------------
+    // MASTER STATUS KARYAWAN (mst_status_karyawan)
+    // -------------------------------------------------------------------------
+
+    public function get_status_karyawans(): array
+    {
+        $search = trim((string) $this->getPayloadValue('search', ''));
+        $perPage = $this->resolvePerPage();
+        $page = max(1, (int) $this->getPayloadValue('page', 1));
+
+        $query = StatusKaryawan::withCount('karyawans')->orderBy('kode_status_karyawan');
+        if ($search !== '') {
+            $like = '%' . strtolower($search) . '%';
+            $query->where(function ($q) use ($like) {
+                $q->whereRaw('LOWER(kode_status_karyawan) LIKE ?', [$like])
+                    ->orWhereRaw('LOWER(status_karyawan) LIKE ?', [$like]);
+            });
+        }
+
+        return ResponseContract::success_ok('Data status karyawan dimuat.', [
+            'statusKaryawans' => $query->paginate($perPage, ['*'], 'page', $page)->withQueryString(),
+        ]);
+    }
+
+    public function create_status_karyawan(): array
+    {
+        $row = StatusKaryawan::create([
+            'kode_status_karyawan' => strtoupper(trim((string) $this->getPayloadValue('kode_status_karyawan'))),
+            'status_karyawan' => trim((string) $this->getPayloadValue('status_karyawan')),
+        ]);
+
+        return ResponseContract::success_created('Status karyawan berhasil ditambahkan.', ['status_karyawan' => $row]);
+    }
+
+    public function update_status_karyawan(): array
+    {
+        $kode = strtoupper(trim((string) $this->getPayloadValue('kode_status_karyawan')));
+        $row = StatusKaryawan::where('kode_status_karyawan', $kode)->firstOrFail();
+        $row->update([
+            'status_karyawan' => trim((string) $this->getPayloadValue('status_karyawan')),
+        ]);
+
+        return ResponseContract::success_ok('Status karyawan berhasil diperbarui.', ['status_karyawan' => $row]);
+    }
+
+    public function delete_status_karyawan(): array
+    {
+        $kode = strtoupper(trim((string) $this->getPayloadValue('kode_status_karyawan')));
+        $row = StatusKaryawan::where('kode_status_karyawan', $kode)->firstOrFail();
+        $row->delete();
+
+        return ResponseContract::success_ok('Status karyawan berhasil dihapus.');
+    }
+
+    // -------------------------------------------------------------------------
+    // MASTER BRANCH REGION (mst_branch_region)
+    // -------------------------------------------------------------------------
+
+    public function get_branch_regions(): array
+    {
+        $search = trim((string) $this->getPayloadValue('search', ''));
+        $perPage = $this->resolvePerPage();
+        $page = max(1, (int) $this->getPayloadValue('page', 1));
+
+        $query = BranchRegion::withCount('karyawans')->orderBy('territory_code');
+        if ($search !== '') {
+            $like = '%' . strtolower($search) . '%';
+            $query->where(function ($q) use ($like) {
+                $q->whereRaw('LOWER(territory_code) LIKE ?', [$like])
+                    ->orWhereRaw('LOWER(region) LIKE ?', [$like]);
+            });
+        }
+
+        return ResponseContract::success_ok('Data branch region dimuat.', [
+            'branchRegions' => $query->paginate($perPage, ['*'], 'page', $page)->withQueryString(),
+        ]);
+    }
+
+    public function create_branch_region(): array
+    {
+        $row = BranchRegion::create([
+            'territory_code' => strtoupper(trim((string) $this->getPayloadValue('territory_code'))),
+            'region' => trim((string) $this->getPayloadValue('region')),
+            'is_active' => (bool) $this->getPayloadValue('is_active', true),
+        ]);
+
+        return ResponseContract::success_created('Branch region berhasil ditambahkan.', ['branch_region' => $row]);
+    }
+
+    public function update_branch_region(): array
+    {
+        $code = strtoupper(trim((string) $this->getPayloadValue('territory_code')));
+        $row = BranchRegion::findOrFail($code);
+        $row->update([
+            'region' => trim((string) $this->getPayloadValue('region')),
+            'is_active' => (bool) $this->getPayloadValue('is_active', true),
+        ]);
+
+        return ResponseContract::success_ok('Branch region berhasil diperbarui.', ['branch_region' => $row]);
+    }
+
+    public function delete_branch_region(): array
+    {
+        $code = strtoupper(trim((string) $this->getPayloadValue('territory_code')));
+        $row = BranchRegion::findOrFail($code);
+        $row->delete();
+
+        return ResponseContract::success_ok('Branch region berhasil dihapus.');
+    }
+
+    // -------------------------------------------------------------------------
+    // MASTER STATUS KAWIN (status_kawin)
+    // -------------------------------------------------------------------------
+
+    public function get_status_kawins(): array
+    {
+        $search = trim((string) $this->getPayloadValue('search', ''));
+        $perPage = $this->resolvePerPage();
+        $page = max(1, (int) $this->getPayloadValue('page', 1));
+
+        $query = StatusKawin::withCount('karyawans')->orderBy('kode_status_kawin');
+        if ($search !== '') {
+            $like = '%' . strtolower($search) . '%';
+            $query->where(function ($q) use ($like) {
+                $q->whereRaw('LOWER(kode_status_kawin) LIKE ?', [$like])
+                    ->orWhereRaw('LOWER(status_kawin) LIKE ?', [$like]);
+            });
+        }
+
+        return ResponseContract::success_ok('Data status kawin dimuat.', [
+            'statusKawins' => $query->paginate($perPage, ['*'], 'page', $page)->withQueryString(),
+        ]);
+    }
+
+    public function create_status_kawin(): array
+    {
+        $row = StatusKawin::create([
+            'kode_status_kawin' => strtoupper(trim((string) $this->getPayloadValue('kode_status_kawin'))),
+            'status_kawin' => trim((string) $this->getPayloadValue('status_kawin')),
+        ]);
+
+        return ResponseContract::success_created('Status kawin berhasil ditambahkan.', ['status_kawin' => $row]);
+    }
+
+    public function update_status_kawin(): array
+    {
+        $kode = strtoupper(trim((string) $this->getPayloadValue('kode_status_kawin')));
+        $row = StatusKawin::findOrFail($kode);
+        $row->update([
+            'status_kawin' => trim((string) $this->getPayloadValue('status_kawin')),
+        ]);
+
+        return ResponseContract::success_ok('Status kawin berhasil diperbarui.', ['status_kawin' => $row]);
+    }
+
+    public function delete_status_kawin(): array
+    {
+        $kode = strtoupper(trim((string) $this->getPayloadValue('kode_status_kawin')));
+        $row = StatusKawin::findOrFail($kode);
+        $row->delete();
+
+        return ResponseContract::success_ok('Status kawin berhasil dihapus.');
     }
 
     private function resolvePerPage(): int

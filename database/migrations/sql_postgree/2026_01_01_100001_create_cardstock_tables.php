@@ -5,11 +5,11 @@ use Illuminate\Database\Migrations\Migration;
 
 return new class extends Migration
 {
-    protected $connection = 'pqsql_db_sdnportalapps';
+    protected $connection = 'db_cardstock';
 
     public function up(): void
     {
-        PostgresScriptRunner::run('10_cardstock/db_sdnportalapps_cardstock_ddl.sql', $this->connection);
+        PostgresScriptRunner::run('04_db_cardstock/db_sdnportalapps_cardstock_ddl.sql', $this->connection);
     }
 
     public function down(): void

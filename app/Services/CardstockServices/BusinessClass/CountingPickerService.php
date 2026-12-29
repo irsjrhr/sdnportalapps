@@ -239,7 +239,7 @@ class CountingPickerService extends BaseBusinessService
         $todayLocal = $localNow->toDateString();
         $sessionCode = sprintf('CS-%s-%s-%s', $kodeCabang, $localNow->format('Ymd'), strtoupper(Str::random(4)));
 
-        $resultData = DB::connection('pqsql_db_sdnportalapps')->transaction(function () use ($sessionCode, $kodeCabang, $user, $utcNow, $todayLocal, $kategoriId, $tipe, $lokasi, $preparedLines) {
+        $resultData = DB::connection('db_cardstock')->transaction(function () use ($sessionCode, $kodeCabang, $user, $utcNow, $todayLocal, $kategoriId, $tipe, $lokasi, $preparedLines) {
             $header = CardstockCountingHeader::create([
                 'session_code' => $sessionCode,
                 'kode_cabang' => $kodeCabang,

@@ -132,7 +132,7 @@ class SkuMasterService extends BaseBusinessService
 
         $barcodes = $this->normalizeBarcodes($barcodesRaw);
 
-        $sku = DB::connection('pqsql_db_sdnportalapps')->transaction(function () use ($skuCode, $skuName, $variantLabel, $barcodes, $uoms) {
+        $sku = DB::connection('db_cardstock')->transaction(function () use ($skuCode, $skuName, $variantLabel, $barcodes, $uoms) {
             $sku = CardstockSkuMaster::create([
                 'sku_code' => $skuCode,
                 'sku_name' => $skuName,
@@ -193,7 +193,7 @@ class SkuMasterService extends BaseBusinessService
 
         $barcodes = $this->normalizeBarcodes($barcodesRaw);
 
-        DB::connection('pqsql_db_sdnportalapps')->transaction(function () use ($sku, $skuCode, $skuName, $variantLabel, $barcodes, $uoms) {
+        DB::connection('db_cardstock')->transaction(function () use ($sku, $skuCode, $skuName, $variantLabel, $barcodes, $uoms) {
             $sku->update([
                 'sku_code' => $skuCode,
                 'sku_name' => $skuName,
@@ -267,7 +267,7 @@ class SkuMasterService extends BaseBusinessService
 
         $skuCode = $sku->sku_code;
 
-        DB::connection('pqsql_db_sdnportalapps')->transaction(function () use ($sku) {
+        DB::connection('db_cardstock')->transaction(function () use ($sku) {
             CardstockSkuBarcode::where('sku_id', $sku->id)->get()->each->delete();
             CardstockSkuUom::where('sku_id', $sku->id)->get()->each->delete();
             $sku->delete();

@@ -162,7 +162,7 @@ class DashboardService extends BaseBusinessService
         ];
 
         try {
-            $conn = Schema::connection('pqsql_db_sdnportalapps');
+            $conn = Schema::connection('db_core');
             if ($conn->hasTable('karyawan') && $conn->hasTable('cabang')) {
                 $cabangsData = Cabang::withCount('karyawans')->orderByDesc('karyawans_count')->orderBy('nama_cabang')->get();
                 $deptsData = Departemen::withCount('karyawans')->orderByDesc('karyawans_count')->orderBy('nama_dept')->get();
@@ -218,7 +218,7 @@ class DashboardService extends BaseBusinessService
         ];
 
         try {
-            $conn = Schema::connection('pqsql_db_sdnportalapps');
+            $conn = Schema::connection('db_workspace');
             if ($conn->hasTable('workspace_project_roles') && $conn->hasTable('workspace_project_module')) {
                 $projModules = WorkspaceProjectModule::withCount('permissions')->orderByDesc('permissions_count')->orderBy('name')->get();
                 $projRoles = WorkspaceProjectRole::withCount('permissions')->orderByDesc('permissions_count')->orderBy('name')->get();

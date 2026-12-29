@@ -11,7 +11,7 @@ class MstBranchesSeeder extends Seeder
     {
         SqlServerScriptRunner::run(
             '09_master_hr/db_sdnportalapps_mst_branches_seed.sql',
-            'sqlsrv_db_sdnportalapps'
+            'db_core'
         );
     }
 }

@@ -19,7 +19,7 @@ class SlaTierService extends BaseBusinessService
      */
     public function get_data(): array
     {
-        if (! Schema::connection('pqsql_db_sdnportalapps')->hasTable('workspace_sla_tiers')) {
+        if (! Schema::connection('db_workspace')->hasTable('workspace_sla_tiers')) {
             return ResponseContract::bad_request('Tabel workspace_sla_tiers belum tersedia di database.');
         }
 

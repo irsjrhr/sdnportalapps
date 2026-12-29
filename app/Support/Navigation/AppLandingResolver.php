@@ -72,6 +72,27 @@ class AppLandingResolver
                                 'icon' => 'fa-solid fa-id-card-clip',
                                 'permission' => 'master.karyawan.view',
                             ],
+                            [
+                                'title' => 'Status Karyawan',
+                                'description' => 'Master referensi status kepegawaian (mst_status_karyawan).',
+                                'route' => 'master.status-karyawan',
+                                'icon' => 'fa-solid fa-user-tag',
+                                'permission' => 'master.status-karyawan.view',
+                            ],
+                            [
+                                'title' => 'Branch Region',
+                                'description' => 'Master wilayah / region cabang (mst_branch_region).',
+                                'route' => 'master.branch-region',
+                                'icon' => 'fa-solid fa-map-location-dot',
+                                'permission' => 'master.branch-region.view',
+                            ],
+                            [
+                                'title' => 'Status Kawin',
+                                'description' => 'Master referensi status perkawinan & PTKP (status_kawin).',
+                                'route' => 'master.status-kawin',
+                                'icon' => 'fa-solid fa-heart',
+                                'permission' => 'master.status-kawin.view',
+                            ],
                         ],
                     ],
                     [
@@ -487,6 +508,18 @@ class AppLandingResolver
                                 'route' => 'monitoring.logs.logins',
                                 'icon' => 'fa-solid fa-right-to-bracket',
                                 'permission' => 'monitoring.logs.logins.view',
+                            ],
+                        ],
+                    ],
+                    [
+                        'section_title' => 'System Architecture',
+                        'modules' => [
+                            [
+                                'title' => 'Architecture & DB Map',
+                                'description' => 'Dokumentasi live pemetaan 5 koneksi database domain, Eloquent Model, relasi Intra/Cross-DB, dan 3-Tier Services Pipeline.',
+                                'route' => 'monitoring.architecture',
+                                'icon' => 'fa-solid fa-diagram-project',
+                                'permission' => 'monitoring.dashboard.view',
                             ],
                         ],
                     ],

@@ -27,7 +27,7 @@ class MonitoringDashboardService extends BaseBusinessService
      */
     public function get_filters(): array
     {
-        if (! Schema::connection('pqsql_db_sdnportalapps')->hasTable('monitoring_domains')) {
+        if (! Schema::connection('db_monitoring')->hasTable('monitoring_domains')) {
             return ResponseContract::success_ok('Tabel monitoring_domains belum tersedia.', [
                 'domains' => collect(),
             ]);
@@ -45,7 +45,7 @@ class MonitoringDashboardService extends BaseBusinessService
      */
     public function get_data(): array
     {
-        $schema = Schema::connection('pqsql_db_sdnportalapps');
+        $schema = Schema::connection('db_monitoring');
         if (! $schema->hasTable('monitoring_domains')) {
             return ResponseContract::bad_request('Tabel monitoring_domains belum tersedia di database. Jalankan SQL DDL 07_monitoring terlebih dahulu.');
         }
@@ -208,11 +208,11 @@ class MonitoringDashboardService extends BaseBusinessService
      */
     public function sync_from_workspace(): array
     {
-        if (! Schema::connection('pqsql_db_sdnportalapps')->hasTable('monitoring_domains')) {
+        if (! Schema::connection('db_monitoring')->hasTable('monitoring_domains')) {
             return ResponseContract::bad_request('Tabel monitoring_domains belum tersedia di database.');
         }
 
-        if (! Schema::connection('pqsql_db_sdnportalapps')->hasTable('workspace_projects')) {
+        if (! Schema::connection('db_workspace')->hasTable('workspace_projects')) {
             return ResponseContract::bad_request('Tabel sumber workspace_projects tidak ditemukan.');
         }
 

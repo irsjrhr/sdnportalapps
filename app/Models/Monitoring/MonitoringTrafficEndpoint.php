@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class MonitoringTrafficEndpoint extends Model
 {
 
-    protected $connection = 'pqsql_db_sdnportalapps';
+    protected $connection = 'db_monitoring';
 
     protected $table = 'monitoring_traffic_endpoints';
 

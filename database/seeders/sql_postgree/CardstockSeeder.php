@@ -7,10 +7,10 @@ use Illuminate\Database\Seeder;
 
 class CardstockSeeder extends Seeder
 {
-    protected string $connection = 'pqsql_db_sdnportalapps';
+    protected string $connection = 'db_cardstock';
 
     public function run(): void
     {
-        PostgresScriptRunner::run('10_cardstock/db_sdnportalapps_cardstock_seed.sql', $this->connection);
+        PostgresScriptRunner::run('04_db_cardstock/db_sdnportalapps_cardstock_seed.sql', $this->connection);
     }
 }

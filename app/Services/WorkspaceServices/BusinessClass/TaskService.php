@@ -22,7 +22,7 @@ class TaskService extends BaseBusinessService
      */
     public function get_filters(): array
     {
-        $projectRoles = Schema::connection('pqsql_db_sdnportalapps')->hasTable('workspace_project_roles')
+        $projectRoles = Schema::connection('db_workspace')->hasTable('workspace_project_roles')
             ? WorkspaceProjectRole::where('is_active', true)->orderBy('name')->get(['id', 'code', 'name', 'badge_class'])
             : collect([
                 (object) ['name' => 'Project Lead'],
@@ -385,7 +385,7 @@ class TaskService extends BaseBusinessService
     private function hasExtendedTaskColumns(): bool
     {
         try {
-            return Schema::connection('pqsql_db_sdnportalapps')
+            return Schema::connection('db_workspace')
                 ->hasColumns('workspace_project_tasks', ['start_date', 'tags', 'subtasks_json']);
         } catch (\Throwable $e) {
             return false;

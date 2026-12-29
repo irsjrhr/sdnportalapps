@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class WorkspaceSlaPolicy extends Model
 {
 
-    protected $connection = 'pqsql_db_sdnportalapps';
+    protected $connection = 'db_workspace';
 
     protected $table = 'workspace_project_sla_tier';
 
