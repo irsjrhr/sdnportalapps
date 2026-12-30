@@ -96,6 +96,12 @@ $currentModule = 'workspace';
                 <i class="fa-solid fa-rotate-left"></i>
             </button>
         </form>
+        <a href="{{ route('workspace.kanban-task.export', ['project_id' => $selectedProject->id]) }}"
+            id="btnExportProjectXlsx"
+            class="btn btn-outline-success px-3 py-2 fw-semibold rounded-3 d-flex align-items-center gap-2 shadow-xs"
+            title="Export 1 Proyek ke Excel (.xlsx) — 3 Sheet (Summary, Tasks, Team & Documents)">
+            <i class="fa-solid fa-file-excel"></i> Export Excel
+        </a>
         @canPermissionInProject('kanban-board.create', $selectedProject?->id)
         <button class="btn btn-primary px-3 py-2 fw-semibold rounded-3 d-flex align-items-center gap-2 shadow-sm" data-bs-toggle="modal" data-bs-target="#addTaskModal">
             <i class="fa-solid fa-plus"></i> Add Task
@@ -104,10 +110,9 @@ $currentModule = 'workspace';
     </div>
     @else
     <div class="d-flex align-items-center gap-2">
-        <div class="input-group input-group-sm" style="width: 260px;">
-            <span class="input-group-text bg-white border-end-0 text-muted"><i class="fa-solid fa-magnifying-glass"></i></span>
-            <input type="text" class="form-control border-start-0 fs-7" id="searchKanbanProjectCards" placeholder="Cari nama atau kode proyek...">
-        </div>
+        <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-3 py-2 fs-8 fw-semibold" id="kanbanProjectCountBadge">
+            Menampilkan {{ $projects->count() }} dari {{ $projects->count() }} proyek
+        </span>
     </div>
     @endif
 </section>
@@ -232,7 +237,51 @@ $currentModule = 'workspace';
         <p class="text-muted fs-7 mb-0">Anda belum terdaftar sebagai anggota atau Lead pada proyek mana pun.</p>
     </div>
     @else
-    @php $currentDashUserId = auth()->id(); @endphp
+    @php
+        $currentDashUserId = auth()->id();
+        $projectCategories = $projects->pluck('category')->filter()->map(fn ($c) => trim((string) $c))->unique()->sort()->values();
+    @endphp
+
+    <!-- DOM Search & Filter Toolbar -->
+    <div class="card border shadow-sm rounded-4 bg-white p-3 mb-4">
+        <div class="row g-2 align-items-center">
+            <div class="col-12 col-lg-6">
+                <div class="input-group input-group-sm">
+                    <span class="input-group-text bg-white border-end-0 text-muted">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </span>
+                    <input type="text" class="form-control border-start-0 border-end-0 fs-7" id="searchKanbanProjectCards"
+                        placeholder="Cari proyek (kode, nama, kategori, PIC Dev, PIC User, Affected Team, atau task)..." autocomplete="off">
+                    <button type="button" class="btn btn-light border border-start-0 text-muted d-none" id="btnClearSearchKanbanProjectCards" title="Hapus pencarian">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <select class="form-select form-select-sm fs-7" id="filterKanbanProjectCategory">
+                    <option value="">Semua Kategori ({{ $projectCategories->count() }})</option>
+                    @foreach ($projectCategories as $cat)
+                        <option value="{{ strtolower($cat) }}">{{ $cat }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="col-6 col-lg-2">
+                <select class="form-select form-select-sm fs-7" id="filterKanbanProjectStatus">
+                    <option value="">Semua Status</option>
+                    <option value="todo">To Do</option>
+                    <option value="in-progress">In Progress</option>
+                    <option value="review">Review</option>
+                    <option value="completed">Completed</option>
+                </select>
+            </div>
+            <div class="col-12 col-lg-1 d-grid">
+                <button type="button" class="btn btn-sm btn-light border fs-7" id="btnResetKanbanProjectDomFilter" title="Reset Filter">
+                    <i class="fa-solid fa-rotate-left"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
     <div class="d-flex flex-column gap-4" id="kanbanProjectCardsGrid">
         @foreach ($projects as $prj)
         @php
@@ -254,12 +303,20 @@ $currentModule = 'workspace';
         ($prj->title ?? '') . ' ' .
         ($prj->code ?? '') . ' ' .
         ($prj->category ?? '') . ' ' .
+        ($prj->status ?? '') . ' ' .
+        ($prj->priority ?? '') . ' ' .
         ($prj->lead->name ?? '') . ' ' .
+        ($prj->pic_user ?? '') . ' ' .
+        ($prj->affected_team ?? '') . ' ' .
+        ($prj->description ?? '') . ' ' .
         $myTasks->pluck('title')->implode(' ') . ' ' .
         $myTasks->pluck('task_code')->implode(' ')
         );
         @endphp
-        <div class="kanban-project-card-col" data-search="{{ $searchBlob }}">
+        <div class="kanban-project-card-col"
+            data-search="{{ $searchBlob }}"
+            data-category="{{ strtolower(trim((string) ($prj->category ?? ''))) }}"
+            data-status="{{ strtolower(trim((string) ($prj->status ?? ''))) }}">
             <div class="card border rounded-4 shadow-sm bg-white overflow-hidden">
                 <div class="card-header bg-white border-bottom px-4 py-3">
                     <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3">
@@ -394,6 +451,16 @@ $currentModule = 'workspace';
             </div>
         </div>
         @endforeach
+    </div>
+    <div class="card border shadow-sm rounded-4 bg-white p-5 text-center d-none" id="kanbanProjectCardsEmpty">
+        <div class="rounded-circle bg-light border d-inline-flex align-items-center justify-content-center mx-auto mb-3" style="width: 56px; height: 56px;">
+            <i class="fa-solid fa-magnifying-glass fs-4 text-muted"></i>
+        </div>
+        <h6 class="fw-bold text-dark mb-1">Proyek tidak ditemukan</h6>
+        <p class="text-muted fs-8 mb-3">Tidak ada proyek yang cocok dengan kata kunci atau filter yang dipilih.</p>
+        <button type="button" class="btn btn-sm btn-outline-primary rounded-3 px-3" id="btnResetKanbanProjectDomFilterEmpty">
+            <i class="fa-solid fa-rotate-left me-1"></i> Tampilkan Semua Proyek
+        </button>
     </div>
     @endif
     @else
@@ -2751,15 +2818,63 @@ $currentModule = 'workspace';
             }
         });
 
-        $('#searchKanbanProjectCards').on('input', function() {
-            const q = ($(this).val() || '').trim().toLowerCase();
-            $('.kanban-project-card-col').each(function() {
-                const txt = ($(this).data('search') || '').toString();
-                $(this).toggle(q === '' || txt.includes(q));
+        function applyKanbanProjectDomFilter() {
+            const $cards = $('.kanban-project-card-col');
+            if (!$cards.length) return;
+
+            const q = ($('#searchKanbanProjectCards').val() || '').trim().toLowerCase();
+            const cat = ($('#filterKanbanProjectCategory').val() || '').trim().toLowerCase();
+            const st = ($('#filterKanbanProjectStatus').val() || '').trim().toLowerCase();
+
+            $('#btnClearSearchKanbanProjectCards').toggleClass('d-none', q === '');
+
+            let visibleCount = 0;
+            const totalCount = $cards.length;
+
+            $cards.each(function() {
+                const $el = $(this);
+                const txt = ($el.attr('data-search') || '').toString();
+                const elCat = ($el.attr('data-category') || '').toString();
+                const elSt = ($el.attr('data-status') || '').toString();
+
+                const matchQ = (q === '' || txt.includes(q));
+                const matchCat = (cat === '' || elCat === cat);
+                const matchSt = (st === '' || elSt === st);
+                const isVisible = matchQ && matchCat && matchSt;
+
+                $el.toggle(isVisible);
+                if (isVisible) visibleCount++;
             });
+
+            $('#kanbanProjectCountBadge').text('Menampilkan ' + visibleCount + ' dari ' + totalCount + ' proyek');
+            $('#kanbanProjectCardsEmpty').toggleClass('d-none', visibleCount > 0);
+        }
+
+        $('#searchKanbanProjectCards').on('input', applyKanbanProjectDomFilter);
+        $('#filterKanbanProjectCategory, #filterKanbanProjectStatus').on('change', applyKanbanProjectDomFilter);
+        $('#btnClearSearchKanbanProjectCards').on('click', function() {
+            $('#searchKanbanProjectCards').val('').trigger('focus');
+            applyKanbanProjectDomFilter();
+        });
+        $('#btnResetKanbanProjectDomFilter, #btnResetKanbanProjectDomFilterEmpty').on('click', function() {
+            $('#searchKanbanProjectCards').val('');
+            $('#filterKanbanProjectCategory').val('');
+            $('#filterKanbanProjectStatus').val('');
+            applyKanbanProjectDomFilter();
         });
 
         @if($selectedProject)
+        $('#btnExportProjectXlsx').on('click', function(e) {
+            e.preventDefault();
+            const baseUrl = "{{ route('workspace.kanban-task.export') }}";
+            const params = new URLSearchParams({
+                project_id: $('#filterProject').val() || "{{ $selectedProject->id }}",
+                search: $('#filterSearch').val() || '',
+                priority: $('#filterPriority').val() || ''
+            });
+            window.location.href = baseUrl + '?' + params.toString();
+        });
+
         initTaskDocumentationRepo();
         const initialTasksReq = loadTasksAsync();
         if (initialTasksReq && typeof initialTasksReq.always === 'function') {

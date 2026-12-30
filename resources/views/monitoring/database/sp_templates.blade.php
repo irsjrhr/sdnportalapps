@@ -36,7 +36,7 @@
                 <tr>
                     <th class="ps-4">Kode</th>
                     <th>Nama SP</th>
-                    <th>Database Terdaftar (Server &amp; Driver)</th>
+                    <th>Koneksi Server &amp; Syntax</th>
                     <th>Stored Procedure</th>
                     <th>Parameter</th>
                     <th class="pe-4 text-end">Aksi</th>
@@ -51,12 +51,22 @@
                     @endphp
                     <tr>
                         <td class="ps-4 font-monospace fw-bold text-primary">{{ $sp->code }}</td>
-                        <td class="fw-semibold text-dark">{{ $sp->name }}</td>
+                        <td class="fw-semibold text-dark">
+                            {{ $sp->name }}
+                            @if (($sp->execution_mode ?? 'table_stats') === 'action')
+                                <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle ms-1 fs-9">Action / Backup</span>
+                            @else
+                                <span class="badge bg-primary-subtle text-primary-emphasis border border-primary-subtle ms-1 fs-9">Table Stats</span>
+                            @endif
+                        </td>
                         <td>
-                            <span class="fw-bold font-monospace text-dark">{{ $dbSrc?->database_name ?? ($sp->sp_database ?: '-') }}</span>
-                            <div class="fs-9 text-muted mt-1">
-                                <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle">{{ $srv?->name ?? 'Default Server' }}</span>
-                                <span class="badge bg-light text-dark border font-monospace ms-1">{{ $drv }}</span>
+                            <span class="fw-bold text-dark">{{ $srv?->name ?? 'Default Server' }}</span>
+                            <span class="badge bg-light text-dark border font-monospace ms-1">{{ $drv }}</span>
+                            <div class="fs-9 text-muted font-monospace mt-1">
+                                {{ $srv?->sp_exec_syntax ?: $sp->exec_template }}
+                                @if ($sp->sp_database)
+                                    <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle ms-1">DB: {{ $sp->sp_database }}</span>
+                                @endif
                             </div>
                         </td>
                         <td class="font-monospace fs-8">{{ $sp->sp_name }}</td>
@@ -66,9 +76,9 @@
                                 @can('monitoring.database.update')
                                     <button type="button" class="btn btn-sm btn-light border btn-edit-sp-tpl"
                                         data-bs-toggle="modal" data-bs-target="#editSpTemplateModal"
-                                        data-id="{{ $sp->id }}" data-source-id="{{ $sp->database_source_id }}"
+                                        data-id="{{ $sp->id }}" data-server-id="{{ $srv?->id }}" data-sp-db="{{ $sp->sp_database }}"
                                         data-code="{{ $sp->code }}" data-name="{{ $sp->name }}"
-                                        data-sp="{{ $sp->sp_name }}" data-params="{{ $sp->sp_params }}" data-description="{{ $sp->description }}" title="Edit SP">
+                                        data-sp="{{ $sp->sp_name }}" data-params="{{ $sp->sp_params }}" data-exec-mode="{{ $sp->execution_mode ?? 'table_stats' }}" data-description="{{ $sp->description }}" title="Edit SP">
                                         <i class="fa-solid fa-pen"></i>
                                     </button>
                                 @endcan

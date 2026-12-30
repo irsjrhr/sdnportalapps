@@ -757,6 +757,8 @@
                                 'icon' => 'fa-solid fa-table-columns',
                                 'permission' => 'workspace.kanban-task.view',
                                 'has_submenu' => true,
+                                'searchable_submenu' => true,
+                                'search_placeholder' => 'Cari proyek / kode...',
                                 'open' => $isKanbanTaskActive,
                                 'active' => $isKanbanTaskActive,
                                 'submenu' => (function () use ($currentPage) {
@@ -766,6 +768,7 @@
                                             'url' => route('workspace.kanban-task'),
                                             'badge_class' => 'badge-ecommerce',
                                             'badge_icon' => 'fa-solid fa-layer-group',
+                                            'always_visible' => true,
                                             'active' =>
                                                 $currentPage === 'kanban-task' && !request()->filled('project_id'),
                                         ],
@@ -781,10 +784,11 @@
                                             fn($q) => $q->whereIn('id', $accessibleIds ?: [0]),
                                         )
                                             ->orderBy('title')
-                                            ->get(['id', 'title', 'badge_class', 'icon']);
+                                            ->get(['id', 'code', 'title', 'badge_class', 'icon']);
                                         foreach ($sidebarProjects as $prj) {
                                             $items[] = [
                                                 'title' => $prj->title,
+                                                'search_text' => strtolower(trim(($prj->code ?? '') . ' ' . ($prj->title ?? ''))),
                                                 'url' => route('workspace.kanban-task', ['project_id' => $prj->id]),
                                                 'badge_class' => $prj->badge_class ?: 'badge-company',
                                                 'badge_icon' => $prj->icon ?: 'fa-solid fa-folder-open',
@@ -1226,27 +1230,73 @@
                                         </span>
                                         <i class="fa-solid fa-chevron-down submenu-arrow fs-8 text-muted"></i>
                                     </a>
-                                    <ul class="submenu list-unstyled ps-4 my-1">
-                                        @foreach ($visibleSubmenu as $sub)
-                                            <li class="py-1">
-                                                <a href="{{ $sub['url'] }}"
-                                                    class="submenu-link {{ !empty($sub['view']) ? 'nav-view-link' : '' }} d-flex align-items-center gap-2 px-2 py-1.5 {{ !empty($sub['active']) ? 'active text-dark fw-bold' : 'text-secondary' }} text-decoration-none rounded fs-7"
-                                                    @if (!empty($sub['view'])) data-view="{{ $sub['view'] }}" @endif
-                                                    @if (!empty($sub['subview'])) data-subview="{{ $sub['subview'] }}" @endif>
-                                                    @if (!empty($sub['badge_class']))
-                                                        <span class="badge-icon-sm {{ $sub['badge_class'] }}"><i
-                                                                class="{{ $sub['badge_icon'] ?? 'fa-solid fa-folder' }}"></i></span>
-                                                    @elseif (!empty($sub['icon']))
-                                                        <i class="{{ $sub['icon'] }} text-center"
-                                                            style="width: 16px;"></i>
-                                                    @else
-                                                        <i class="fa-regular fa-circle-dot fs-9 text-muted opacity-75 text-center"
-                                                            style="width: 16px;"></i>
-                                                    @endif
-                                                    <span>{{ $sub['title'] }}</span>
-                                                </a>
+                                    <ul class="submenu list-unstyled my-1">
+                                        @if (!empty($item['searchable_submenu']))
+                                            <li class="pb-1.5">
+                                                <div class="sidebar-submenu-search-wrap" onclick="event.stopPropagation();">
+                                                    <i class="fa-solid fa-magnifying-glass text-muted flex-shrink-0" style="font-size: 10.5px;"></i>
+                                                    <input type="text"
+                                                        class="sidebar-submenu-search"
+                                                        placeholder="{{ $item['search_placeholder'] ?? 'Cari...' }}"
+                                                        autocomplete="off">
+                                                    <button type="button"
+                                                        class="sidebar-submenu-search-clear d-none"
+                                                        title="Hapus pencarian">
+                                                        <i class="fa-solid fa-xmark"></i>
+                                                    </button>
+                                                </div>
                                             </li>
-                                        @endforeach
+                                            <li>
+                                                <ul class="list-unstyled m-0 sidebar-submenu-scroll">
+                                                    @foreach ($visibleSubmenu as $sub)
+                                                        <li class="py-0.5 sidebar-submenu-item"
+                                                            data-always-visible="{{ !empty($sub['always_visible']) ? '1' : '0' }}"
+                                                            data-submenu-search="{{ $sub['search_text'] ?? strtolower($sub['title'] ?? '') }}">
+                                                            <a href="{{ $sub['url'] }}"
+                                                                class="submenu-link {{ !empty($sub['view']) ? 'nav-view-link' : '' }} d-flex align-items-center gap-2 {{ !empty($sub['active']) ? 'active text-dark fw-bold' : 'text-secondary' }} text-decoration-none"
+                                                                @if (!empty($sub['view'])) data-view="{{ $sub['view'] }}" @endif
+                                                                @if (!empty($sub['subview'])) data-subview="{{ $sub['subview'] }}" @endif>
+                                                                @if (!empty($sub['badge_class']))
+                                                                    <span class="badge-icon-sm flex-shrink-0 {{ $sub['badge_class'] }}"><i
+                                                                            class="{{ $sub['badge_icon'] ?? 'fa-solid fa-folder' }}"></i></span>
+                                                                @elseif (!empty($sub['icon']))
+                                                                    <i class="{{ $sub['icon'] }} text-center flex-shrink-0"
+                                                                        style="width: 16px;"></i>
+                                                                @else
+                                                                    <i class="fa-regular fa-circle-dot fs-9 text-muted opacity-75 text-center flex-shrink-0"
+                                                                        style="width: 16px;"></i>
+                                                                @endif
+                                                                <span class="text-truncate" title="{{ $sub['title'] }}">{{ $sub['title'] }}</span>
+                                                            </a>
+                                                        </li>
+                                                    @endforeach
+                                                    <li class="py-2 px-2 text-muted fs-8 d-none sidebar-submenu-empty">
+                                                        <i class="fa-regular fa-circle-xmark me-1"></i>Proyek tidak ditemukan
+                                                    </li>
+                                                </ul>
+                                            </li>
+                                        @else
+                                            @foreach ($visibleSubmenu as $sub)
+                                                <li class="py-0.5">
+                                                    <a href="{{ $sub['url'] }}"
+                                                        class="submenu-link {{ !empty($sub['view']) ? 'nav-view-link' : '' }} d-flex align-items-center gap-2 {{ !empty($sub['active']) ? 'active text-dark fw-bold' : 'text-secondary' }} text-decoration-none"
+                                                        @if (!empty($sub['view'])) data-view="{{ $sub['view'] }}" @endif
+                                                        @if (!empty($sub['subview'])) data-subview="{{ $sub['subview'] }}" @endif>
+                                                        @if (!empty($sub['badge_class']))
+                                                            <span class="badge-icon-sm flex-shrink-0 {{ $sub['badge_class'] }}"><i
+                                                                    class="{{ $sub['badge_icon'] ?? 'fa-solid fa-folder' }}"></i></span>
+                                                        @elseif (!empty($sub['icon']))
+                                                            <i class="{{ $sub['icon'] }} text-center flex-shrink-0"
+                                                                style="width: 16px;"></i>
+                                                        @else
+                                                            <i class="fa-regular fa-circle-dot fs-9 text-muted opacity-75 text-center flex-shrink-0"
+                                                                style="width: 16px;"></i>
+                                                        @endif
+                                                        <span class="text-truncate" title="{{ $sub['title'] }}">{{ $sub['title'] }}</span>
+                                                    </a>
+                                                </li>
+                                            @endforeach
+                                        @endif
                                     </ul>
                                 </li>
                             @else
@@ -1330,3 +1380,46 @@
         @endif
     </div>
 </aside>
+
+<script>
+(function () {
+    document.querySelectorAll('.sidebar-submenu-search').forEach(function (input) {
+        const submenu = input.closest('.submenu');
+        if (!submenu) return;
+        const clearBtn = submenu.querySelector('.sidebar-submenu-search-clear');
+        const items = submenu.querySelectorAll('.sidebar-submenu-item');
+        const emptyEl = submenu.querySelector('.sidebar-submenu-empty');
+
+        function filterSubmenu() {
+            const q = (input.value || '').trim().toLowerCase();
+            if (clearBtn) clearBtn.classList.toggle('d-none', q === '');
+
+            let matchedProjects = 0;
+            items.forEach(function (li) {
+                const alwaysVisible = li.getAttribute('data-always-visible') === '1';
+                if (alwaysVisible) {
+                    li.style.display = q === '' ? '' : 'none';
+                    return;
+                }
+                const haystack = (li.getAttribute('data-submenu-search') || '').toLowerCase();
+                const show = (q === '' || haystack.includes(q));
+                li.style.display = show ? '' : 'none';
+                if (show) matchedProjects++;
+            });
+
+            if (emptyEl) {
+                emptyEl.classList.toggle('d-none', q === '' || matchedProjects > 0);
+            }
+        }
+
+        input.addEventListener('input', filterSubmenu);
+        if (clearBtn) {
+            clearBtn.addEventListener('click', function () {
+                input.value = '';
+                input.focus();
+                filterSubmenu();
+            });
+        }
+    });
+})();
+</script>

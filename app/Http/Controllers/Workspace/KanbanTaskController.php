@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Workspace;
 
+use App\Exports\Workspace\KanbanProjectTaskXlsxExport;
 use App\Http\Controllers\Controller;
 use App\Models\Rbac\User;
 use App\Models\Workspace\WorkspaceDocument;
@@ -44,6 +45,44 @@ class KanbanTaskController extends Controller
             'projectRoles' => $res['data']['projectRoles'] ?? collect(),
             'selectedProjectId' => $selectedProjectId,
         ]);
+    }
+
+    /**
+     * Mengekspor 1 proyek pada Kanban Task ke Excel (.xlsx) 3 sheet:
+     * Project Summary & Governance, Kanban Tasks, Team & Documents.
+     * @route GET /workspace/kanban-task/export (workspace.kanban-task.export)
+     */
+    public function exportProject(Request $request): BinaryFileResponse|RedirectResponse
+    {
+        $res = TaskFacade::execute(
+            'export_project_data',
+            $request->only(['project_id', 'search', 'priority']),
+            recordLog: false
+        );
+
+        if (! ($res['success'] ?? false) || empty($res['data']['project'])) {
+            return redirect()
+                ->route('workspace.kanban-task', ['project_id' => $request->query('project_id')])
+                ->with('error', $res['message'] ?? 'Gagal mengekspor data proyek.');
+        }
+
+        $project = $res['data']['project'];
+        $tasks = $res['data']['tasks'] ?? collect();
+        $members = $res['data']['members'] ?? collect();
+        $documents = $res['data']['documents'] ?? collect();
+
+        $xlsxPath = KanbanProjectTaskXlsxExport::generate($project, $tasks, $members, $documents, [
+            'generated_at' => now()->format('d M Y H:i:s'),
+            'search' => (string) ($res['data']['search'] ?? ''),
+            'priority' => (string) ($res['data']['priority'] ?? ''),
+        ]);
+
+        $safeCode = preg_replace('/[^A-Za-z0-9_-]+/', '_', (string) ($project->code ?: ('PRJ_' . $project->id))) ?: 'project';
+        $filename = strtolower($safeCode) . '_kanban_export_' . now()->format('Ymd_His') . '.xlsx';
+
+        return response()->download($xlsxPath, $filename, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ])->deleteFileAfterSend(true);
     }
 
     /**

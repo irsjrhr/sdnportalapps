@@ -78,6 +78,12 @@ $currentModule = 'workspace';
                 <i class="fa-solid fa-rotate-left"></i>
             </button>
         </form>
+        <a href="{{ route('workspace.kanban-project.export') }}"
+            id="btnExportProjectsXlsx"
+            class="btn btn-outline-success px-3 py-2 fw-semibold rounded-3 d-flex align-items-center gap-2 shadow-xs"
+            title="Export Daftar Proyek ke Excel (.xlsx) — 2 Sheet (Portfolio &amp; Governance + Summary &amp; Docs Links)">
+            <i class="fa-solid fa-file-excel"></i> Export Excel
+        </a>
         @can('workspace.kanban-project.create')
         <button class="btn btn-primary px-3 py-2 fw-semibold rounded-3 d-flex align-items-center gap-2 shadow-sm" data-bs-toggle="modal" data-bs-target="#addProjectModal">
             <i class="fa-solid fa-plus"></i> Add Project
@@ -222,6 +228,14 @@ $currentModule = 'workspace';
                         </select>
                     </div>
                     <div class="col-md-6">
+                        <label class="form-label fw-semibold fs-7">Affected Team</label>
+                        <input type="text" name="affected_team" class="form-control" placeholder="e.g. Finance, Warehouse, HR">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold fs-7">PIC User (Business Owner)</label>
+                        <input type="text" name="pic_user" class="form-control" placeholder="e.g. Head of Warehouse / Nama PIC">
+                    </div>
+                    <div class="col-md-6">
                         <label class="form-label fw-semibold fs-7">Start Date</label>
                         <input type="date" name="start_date" class="form-control">
                     </div>
@@ -230,8 +244,20 @@ $currentModule = 'workspace';
                         <input type="date" name="due_date" class="form-control">
                     </div>
                     <div class="col-12">
-                        <label class="form-label fw-semibold fs-7">Description</label>
+                        <label class="form-label fw-semibold fs-7">Description / Note</label>
                         <textarea name="description" class="form-control" rows="2"></textarea>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold fs-7">Workaround</label>
+                        <textarea name="workaround" class="form-control" rows="2" placeholder="Solusi sementara selama pengembangan..."></textarea>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold fs-7">Action Plan</label>
+                        <textarea name="action_plan" class="form-control" rows="2" placeholder="Ringkasan rencana aksi implementasi..."></textarea>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label fw-semibold fs-7">Historical Data</label>
+                        <textarea name="historical_data" class="form-control" rows="2" placeholder="Catatan kebutuhan migrasi / retensi data historis..."></textarea>
                     </div>
                 </div>
             </div>
@@ -299,6 +325,14 @@ $currentModule = 'workspace';
                         </select>
                     </div>
                     <div class="col-md-6">
+                        <label class="form-label fw-semibold fs-7">Affected Team</label>
+                        <input type="text" name="affected_team" id="editProjectAffectedTeam" class="form-control" placeholder="e.g. Finance, Warehouse, HR">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold fs-7">PIC User (Business Owner)</label>
+                        <input type="text" name="pic_user" id="editProjectPicUser" class="form-control" placeholder="e.g. Head of Warehouse / Nama PIC">
+                    </div>
+                    <div class="col-md-6">
                         <label class="form-label fw-semibold fs-7">Start Date</label>
                         <input type="date" name="start_date" id="editProjectStartDate" class="form-control">
                     </div>
@@ -307,8 +341,20 @@ $currentModule = 'workspace';
                         <input type="date" name="due_date" id="editProjectDueDate" class="form-control">
                     </div>
                     <div class="col-12">
-                        <label class="form-label fw-semibold fs-7">Description</label>
+                        <label class="form-label fw-semibold fs-7">Description / Note</label>
                         <textarea name="description" id="editProjectDescription" class="form-control" rows="2"></textarea>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold fs-7">Workaround</label>
+                        <textarea name="workaround" id="editProjectWorkaround" class="form-control" rows="2"></textarea>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold fs-7">Action Plan</label>
+                        <textarea name="action_plan" id="editProjectActionPlan" class="form-control" rows="2"></textarea>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label fw-semibold fs-7">Historical Data</label>
+                        <textarea name="historical_data" id="editProjectHistoricalData" class="form-control" rows="2"></textarea>
                     </div>
                 </div>
             </div>
@@ -456,6 +502,11 @@ $currentModule = 'workspace';
                         data-status="${escapeHtml(p.status)}"
                         data-priority="${escapeHtml(p.priority)}"
                         data-lead-id="${p.lead_user_id || ''}"
+                        data-affected-team="${escapeHtml(p.affected_team || '')}"
+                        data-pic-user="${escapeHtml(p.pic_user || '')}"
+                        data-workaround="${escapeHtml(p.workaround || '')}"
+                        data-action-plan="${escapeHtml(p.action_plan || '')}"
+                        data-historical-data="${escapeHtml(p.historical_data || '')}"
                         data-start-date="${p.start_date || ''}"
                         data-due-date="${p.due_date || ''}"
                         data-description="${escapeHtml(p.description === '-' ? '' : p.description)}"
@@ -1077,8 +1128,14 @@ $currentModule = 'workspace';
             $('#editProjectStatus').val($(this).data('status'));
             $('#editProjectPriority').val($(this).data('priority'));
             $('#editProjectLeadId').val($(this).data('lead-id') || '');
+            $('#editProjectAffectedTeam').val($(this).data('affected-team') || '');
+            $('#editProjectPicUser').val($(this).data('pic-user') || '');
+            $('#editProjectWorkaround').val($(this).data('workaround') || '');
+            $('#editProjectActionPlan').val($(this).data('action-plan') || '');
+            $('#editProjectHistoricalData').val($(this).data('historical-data') || '');
             $('#editProjectStartDate').val($(this).data('start-date') || '');
             $('#editProjectDueDate').val($(this).data('due-date') || '');
+            $('#editProjectDescription').val($(this).data('description') || '');
         });
 
         $(document).on('click', '.btn-delete-project-impact', function() {
@@ -1202,6 +1259,16 @@ $currentModule = 'workspace';
                 }
             }
         }
+
+        $('#btnExportProjectsXlsx').on('click', function(e) {
+            e.preventDefault();
+            const baseUrl = "{{ route('workspace.kanban-project.export') }}";
+            const params = new URLSearchParams({
+                search: $('#filterSearch').val() || '',
+                priority: $('#filterPriority').val() || ''
+            });
+            window.location.href = baseUrl + '?' + params.toString();
+        });
 
         const initialReq = loadProjectsAsync();
         if (initialReq && typeof initialReq.always === 'function') {

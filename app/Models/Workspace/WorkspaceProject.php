@@ -27,6 +27,11 @@ class WorkspaceProject extends Model
         'progress',
         'priority',
         'lead_user_id',
+        'affected_team',
+        'pic_user',
+        'workaround',
+        'action_plan',
+        'historical_data',
         'start_date',
         'due_date',
     ];

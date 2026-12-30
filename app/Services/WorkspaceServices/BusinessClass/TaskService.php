@@ -6,7 +6,9 @@ namespace App\Services\WorkspaceServices\BusinessClass;
 
 use App\Models\Logging\LogModel;
 use App\Models\Rbac\User;
+use App\Models\Workspace\WorkspaceDocument;
 use App\Models\Workspace\WorkspaceProject;
+use App\Models\Workspace\WorkspaceProjectModelHasRole;
 use App\Models\Workspace\WorkspaceProjectRole;
 use App\Models\Workspace\WorkspaceTask;
 use App\Services\Core\Pattern\BaseBusinessService;
@@ -551,5 +553,77 @@ class TaskService extends BaseBusinessService
         $task->update($attributes);
 
         return ResponseContract::success_ok("Jadwal task '{$task->task_code}' berhasil diperbarui.", $task);
+    }
+
+    /**
+     * Mengambil data lengkap 1 proyek (Summary & Governance, Tasks terfilter, Team, Documents) untuk export Excel 3-sheet.
+     */
+    public function export_project_data(): array
+    {
+        $projectId = (int) $this->getPayloadValue('project_id', 0);
+        if ($projectId <= 0) {
+            return ResponseContract::bad_request('Parameter project_id wajib diisi untuk export proyek.');
+        }
+
+        $authUser = auth()->user();
+        if ($authUser) {
+            $accessibleIds = app(ProjectAuthorizationService::class)->getAccessibleProjectIds($authUser);
+            if ($accessibleIds !== null && ! in_array($projectId, $accessibleIds, true)) {
+                return ResponseContract::forbidden('Anda tidak memiliki akses ke proyek ini.');
+            }
+        }
+
+        $project = WorkspaceProject::with('lead:id,name,email')->find($projectId);
+        if (! $project) {
+            return ResponseContract::not_found('Proyek tidak ditemukan.');
+        }
+
+        $search = trim((string) $this->getPayloadValue('search', ''));
+        $priority = trim((string) $this->getPayloadValue('priority', ''));
+
+        $tasksQuery = WorkspaceTask::with(['assignee:id,name,email', 'slaTier:id,name'])
+            ->where('project_id', $projectId);
+
+        if ($search !== '') {
+            $like = '%' . $search . '%';
+            $tasksQuery->where(function ($q) use ($like) {
+                $q->where('title', 'like', $like)
+                    ->orWhere('task_code', 'like', $like)
+                    ->orWhere('description', 'like', $like);
+            });
+        }
+
+        if ($priority !== '') {
+            $tasksQuery->where('priority', $priority);
+        }
+
+        $tasks = $tasksQuery
+            ->orderBy('sort_order')
+            ->orderByDesc('id')
+            ->get();
+
+        $members = Schema::connection('db_workspace')->hasTable('workspace_project_model_has_role')
+            ? WorkspaceProjectModelHasRole::with(['role:id,name', 'user:id,name,email'])
+                ->where('project_id', $projectId)
+                ->where('model_type', User::class)
+                ->orderBy('id')
+                ->get()
+            : collect();
+
+        $documents = Schema::connection('db_workspace')->hasTable('workspace_documents')
+            ? WorkspaceDocument::with(['documentType:id,slug,name', 'author:id,name'])
+                ->where('project_id', $projectId)
+                ->orderByDesc('updated_at')
+                ->get()
+            : collect();
+
+        return ResponseContract::success_ok('Data export proyek siap.', [
+            'project' => $project,
+            'tasks' => $tasks,
+            'members' => $members,
+            'documents' => $documents,
+            'search' => $search,
+            'priority' => $priority,
+        ]);
     }
 }

@@ -88,6 +88,7 @@ Route::middleware('auth')->group(function () {
 
         // Kanban Project
         Route::get('/kanban-project', [KanbanProjectController::class, 'index'])->can('workspace.kanban-project.view')->name('workspace.kanban-project');
+        Route::get('/kanban-project/export', [KanbanProjectController::class, 'export'])->can('workspace.kanban-project.view')->name('workspace.kanban-project.export');
         Route::get('/kanban-project/kanban-board-async', [KanbanProjectController::class, 'kanbanBoardAsync'])
             ->can('workspace.kanban-project.kanban-board.view')
             ->name('workspace.kanban-project.kanban-board.async');
@@ -109,6 +110,7 @@ Route::middleware('auth')->group(function () {
 
         // Kanban Task
         Route::get('/kanban-task', [KanbanTaskController::class, 'index'])->can('workspace.kanban-task.view')->name('workspace.kanban-task');
+        Route::get('/kanban-task/export', [KanbanTaskController::class, 'exportProject'])->can('workspace.kanban-task.view')->name('workspace.kanban-task.export');
         Route::get('/kanban-task/documents/{document}/download', [KanbanTaskController::class, 'downloadDocument'])->can('workspace.kanban-task.view')->name('workspace.kanban-task.documents.download');
         Route::get('/kanban-task/documents/{document}/preview', [KanbanTaskController::class, 'previewDocument'])->name('workspace.kanban-task.documents.preview');
         Route::get('/kanban-task/kanban-board-async', [KanbanTaskController::class, 'kanbanBoardAsync'])

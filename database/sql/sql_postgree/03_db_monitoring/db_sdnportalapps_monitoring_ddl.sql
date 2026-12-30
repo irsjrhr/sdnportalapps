@@ -291,7 +291,14 @@ BEGIN
     END IF;
 END $$;
 
--- 6. Fungsi PostgreSQL ekuivalen: public.sp_get_pg_table_statistics
+-- 6. Fungsi PostgreSQL terpusat (1 SP di db_sdn_monitoring): public.sp_get_pg_table_statistics
+--    Mendukung:
+--      - 1 database  : SELECT * FROM public.sp_get_pg_table_statistics('db_sdn_cardstock');
+--      - Banyak DB   : SELECT * FROM public.sp_get_pg_table_statistics('db_sdnportalapps|db_sdn_cardstock|db_sdn_workspace|db_sdn_monitoring|db_sdn_logging');
+--      - Semua DB    : SELECT * FROM public.sp_get_pg_table_statistics(NULL); atau 'ALL'
+--    Menggunakan ekstensi dblink + Foreign Server 'pg_local_monitoring' (tanpa hardcode password di SQL).
+CREATE EXTENSION IF NOT EXISTS dblink;
+
 CREATE OR REPLACE FUNCTION public.sp_get_pg_table_statistics(p_database_name TEXT DEFAULT NULL)
 RETURNS TABLE (
     database_name   TEXT,
@@ -304,18 +311,115 @@ RETURNS TABLE (
     index_space_mb  DECIMAL(10,2),
     unused_space_mb DECIMAL(18,2)
 )
-LANGUAGE sql
+LANGUAGE plpgsql
+SECURITY DEFINER
 AS $$
-    SELECT
-        COALESCE(NULLIF(TRIM(p_database_name), ''), current_database()::TEXT) AS database_name,
-        st.schemaname::TEXT AS schema_name,
-        st.relname::TEXT AS table_name,
-        COALESCE(st.n_live_tup, 0)::BIGINT AS total_rows,
-        ROUND((pg_total_relation_size(st.relid) / 1048576.0)::NUMERIC, 2)::DECIMAL(18,2) AS total_space_mb,
-        ROUND((pg_total_relation_size(st.relid) / 1048576.0)::NUMERIC, 2)::DECIMAL(18,2) AS used_space_mb,
-        ROUND((pg_relation_size(st.relid) / 1048576.0)::NUMERIC, 2)::DECIMAL(10,2) AS data_space_mb,
-        ROUND((pg_indexes_size(st.relid) / 1048576.0)::NUMERIC, 2)::DECIMAL(10,2) AS index_space_mb,
-        0.00::DECIMAL(18,2) AS unused_space_mb
-    FROM pg_stat_user_tables st
-    ORDER BY pg_total_relation_size(st.relid) DESC;
+DECLARE
+    v_input       TEXT := TRIM(COALESCE(p_database_name, ''));
+    v_db          TEXT;
+    v_base_opts   TEXT := '';
+    v_conn_str    TEXT;
+    v_remote_sql  TEXT;
+    v_opt         TEXT;
+    v_key         TEXT;
+    v_val         TEXT;
+    v_srv_opts    TEXT[];
+    v_um_opts     TEXT[];
+    v_target_dbs  TEXT[];
+BEGIN
+    -- 1. Tentukan daftar database target
+    IF v_input = '' OR UPPER(v_input) = 'ALL' THEN
+        SELECT ARRAY_AGG(datname ORDER BY datname)
+        INTO v_target_dbs
+        FROM pg_database
+        WHERE datistemplate = FALSE
+          AND datallowconn  = TRUE
+          AND datname <> 'postgres';
+    ELSE
+        SELECT ARRAY_AGG(DISTINCT cleaned)
+        INTO v_target_dbs
+        FROM (
+            SELECT TRIM(item) AS cleaned
+            FROM UNNEST(STRING_TO_ARRAY(REPLACE(REPLACE(REPLACE(v_input, E'\r', '|'), E'\n', '|'), ',', '|'), '|')) AS item
+        ) s
+        WHERE cleaned <> '';
+    END IF;
+
+    IF v_target_dbs IS NULL OR ARRAY_LENGTH(v_target_dbs, 1) IS NULL THEN
+        RAISE EXCEPTION 'Parameter database tidak boleh kosong.';
+    END IF;
+
+    -- 2. Ambil opsi koneksi dari Foreign Server 'pg_local_monitoring' + User Mapping (jika tersedia)
+    SELECT fs.srvoptions, um.umoptions
+    INTO v_srv_opts, v_um_opts
+    FROM pg_foreign_server fs
+    LEFT JOIN pg_user_mappings um
+           ON um.srvid = fs.oid
+          AND um.usename = CURRENT_USER
+    WHERE fs.srvname = 'pg_local_monitoring'
+    LIMIT 1;
+
+    FOREACH v_opt IN ARRAY COALESCE(v_srv_opts, ARRAY[]::TEXT[]) || COALESCE(v_um_opts, ARRAY[]::TEXT[])
+    LOOP
+        v_key := SPLIT_PART(v_opt, '=', 1);
+        v_val := SUBSTRING(v_opt FROM POSITION('=' IN v_opt) + 1);
+        IF v_key IN ('host', 'port', 'user', 'password', 'sslmode') AND v_val <> '' THEN
+            v_base_opts := v_base_opts || v_key || '=''' || REPLACE(REPLACE(v_val, '\', '\\'), '''', '\''') || ''' ';
+        END IF;
+    END LOOP;
+
+    -- 3. Iterasi setiap database target
+    FOREACH v_db IN ARRAY v_target_dbs
+    LOOP
+        IF NOT EXISTS (SELECT 1 FROM pg_database WHERE datname = v_db) THEN
+            RAISE EXCEPTION 'Database tidak ditemukan: %', v_db;
+        END IF;
+
+        IF v_db = current_database() THEN
+            RETURN QUERY
+            SELECT
+                v_db::TEXT AS database_name,
+                st.schemaname::TEXT AS schema_name,
+                st.relname::TEXT AS table_name,
+                COALESCE(st.n_live_tup, 0)::BIGINT AS total_rows,
+                ROUND((pg_total_relation_size(st.relid) / 1048576.0)::NUMERIC, 2)::DECIMAL(18,2) AS total_space_mb,
+                ROUND((pg_total_relation_size(st.relid) / 1048576.0)::NUMERIC, 2)::DECIMAL(18,2) AS used_space_mb,
+                ROUND((pg_relation_size(st.relid) / 1048576.0)::NUMERIC, 2)::DECIMAL(10,2) AS data_space_mb,
+                ROUND((pg_indexes_size(st.relid) / 1048576.0)::NUMERIC, 2)::DECIMAL(10,2) AS index_space_mb,
+                0.00::DECIMAL(18,2) AS unused_space_mb
+            FROM pg_stat_user_tables st
+            ORDER BY pg_total_relation_size(st.relid) DESC;
+        ELSE
+            v_conn_str := v_base_opts || 'dbname=''' || REPLACE(v_db, '''', '\''') || '''';
+            v_remote_sql := $q$
+                SELECT
+                    current_database()::TEXT AS database_name,
+                    st.schemaname::TEXT AS schema_name,
+                    st.relname::TEXT AS table_name,
+                    COALESCE(st.n_live_tup, 0)::BIGINT AS total_rows,
+                    ROUND((pg_total_relation_size(st.relid) / 1048576.0)::NUMERIC, 2)::DECIMAL(18,2) AS total_space_mb,
+                    ROUND((pg_total_relation_size(st.relid) / 1048576.0)::NUMERIC, 2)::DECIMAL(18,2) AS used_space_mb,
+                    ROUND((pg_relation_size(st.relid) / 1048576.0)::NUMERIC, 2)::DECIMAL(10,2) AS data_space_mb,
+                    ROUND((pg_indexes_size(st.relid) / 1048576.0)::NUMERIC, 2)::DECIMAL(10,2) AS index_space_mb,
+                    0.00::DECIMAL(18,2) AS unused_space_mb
+                FROM pg_stat_user_tables st
+                ORDER BY pg_total_relation_size(st.relid) DESC
+            $q$;
+
+            RETURN QUERY
+            SELECT *
+            FROM dblink(v_conn_str, v_remote_sql) AS t(
+                database_name   TEXT,
+                schema_name     TEXT,
+                table_name      TEXT,
+                total_rows      BIGINT,
+                total_space_mb  DECIMAL(18,2),
+                used_space_mb   DECIMAL(18,2),
+                data_space_mb   DECIMAL(10,2),
+                index_space_mb  DECIMAL(10,2),
+                unused_space_mb DECIMAL(18,2)
+            );
+        END IF;
+    END LOOP;
+END;
 $$;

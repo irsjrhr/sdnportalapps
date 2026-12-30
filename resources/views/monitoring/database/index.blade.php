@@ -351,7 +351,7 @@ $currentModule = 'monitoring';
                     <div class="row g-2">
                         <div class="col-md-6">
                             <label class="form-label fs-7 fw-semibold">Driver PDO <span class="text-danger">*</span></label>
-                            <select name="driver" class="form-select fs-7" required>
+                            <select name="driver" id="addServerDriver" class="form-select fs-7" required>
                                 <option value="sqlsrv">sqlsrv (SQL Server)</option>
                                 <option value="mysql">mysql (MySQL / MariaDB)</option>
                                 <option value="pgsql">pgsql (PostgreSQL)</option>
@@ -361,6 +361,11 @@ $currentModule = 'monitoring';
                             <label class="form-label fs-7 fw-semibold">Laravel Connection (Fallback)</label>
                             <input type="text" name="connection_name" class="form-control fs-7 font-monospace" placeholder="opsional">
                         </div>
+                    </div>
+                    <div>
+                        <label class="form-label fs-7 fw-semibold">Syntax Eksekusi SP <span class="text-danger">*</span></label>
+                        <input type="text" name="sp_exec_syntax" id="addServerSyntax" class="form-control fs-7 font-monospace" value="EXEC {sp_name} {params}" placeholder="EXEC {sp_name} {params}" required>
+                        <div class="form-text fs-8">Gunakan placeholder <code>{sp_name}</code> dan <code>{params}</code>. Syntax ini otomatis dipakai saat menambah &amp; menjalankan SP pada koneksi ini.</div>
                     </div>
                     <div class="border rounded-3 p-3 bg-light">
                         <div class="fs-8 fw-bold text-uppercase text-muted mb-2"><i class="fa-solid fa-plug text-info me-1"></i>Koneksi Server Dinamis</div>
@@ -417,17 +422,28 @@ $currentModule = 'monitoring';
                         </div>
                     </div>
                     <div>
-                        <label class="form-label fs-7 fw-semibold">Database Terdaftar <span class="text-danger">*</span></label>
-                        <select name="database_source_id" class="form-select fs-7" required>
-                            @foreach (($sources ?? collect()) as $src)
+                        <label class="form-label fs-7 fw-semibold">Koneksi Server <span class="text-danger">*</span></label>
+                        <select name="database_server_id" id="addSpServerId" class="form-select fs-7" required>
+                            <option value="">-- Pilih Koneksi Server --</option>
+                            @foreach (($servers ?? collect()) as $srv)
                             @php
-                            $srvName = $src->server?->name ?? 'Default Server';
-                            $srvDrv = strtoupper($src->server?->driver ?? 'sqlsrv');
+                            $srvDrv = strtoupper($srv->driver ?? 'sqlsrv');
+                            $srvSyntax = $srv->sp_exec_syntax ?: match(strtolower($srv->driver ?? 'sqlsrv')) {
+                                'pgsql' => 'SELECT * FROM {sp_name}({params})',
+                                'mysql' => 'CALL {sp_name}({params})',
+                                default => 'EXEC {sp_name} {params}',
+                            };
                             @endphp
-                            <option value="{{ $src->id }}">{{ $src->database_name }} ({{ $srvName }} — {{ $srvDrv }})</option>
+                            <option value="{{ $srv->id }}" data-syntax="{{ $srvSyntax }}">{{ $srv->name }} ({{ $srvDrv }}) — {{ $srv->db_host ?: ($srv->connection_name ?: 'Default') }}</option>
                             @endforeach
                         </select>
-                        <div class="form-text fs-8">Koneksi &amp; syntax eksekusi (<code>EXEC</code> / <code>CALL</code> / <code>SELECT * FROM</code>) otomatis mengikuti server milik database ini.</div>
+                        <div class="form-text fs-8">
+                            Syntax dari koneksi terpilih: <code id="addSpSyntaxPreview">Pilih koneksi terlebih dahulu</code>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="form-label fs-7 fw-semibold">Database Lokasi SP (Opsional)</label>
+                        <input type="text" name="sp_database" class="form-control fs-7 font-monospace" placeholder="Kosongkan jika mengikuti database target (mis. master / db_sdnportalapps)">
                     </div>
                     <div>
                         <label class="form-label fs-7 fw-semibold">Nama Stored Procedure <span class="text-danger">*</span></label>
@@ -437,6 +453,14 @@ $currentModule = 'monitoring';
                         <label class="form-label fs-7 fw-semibold">Parameter SP</label>
                         <input type="text" name="sp_params" class="form-control fs-7 font-monospace" value="DatabaseName" placeholder="DatabaseName, SchemaName, MinSpaceMB (kosongkan jika positional)">
                         <div class="form-text fs-8">Isi karakter biasa saja (tanpa <code>@</code>). Jika parameter lebih dari satu, pisahkan dengan tanda koma (<code>,</code>), misal: <code>DatabaseName, SchemaName</code>. Format eksekusi otomatis disesuaikan dengan driver koneksi milik database.</div>
+                    </div>
+                    <div>
+                        <label class="form-label fs-7 fw-semibold">Mode Eksekusi SP</label>
+                        <select name="execution_mode" class="form-select fs-7">
+                            <option value="table_stats" selected>Koleksi Statistik Tabel (Simpan ke Inventory)</option>
+                            <option value="action">Aksi / Backup Database (Tanpa Timpa Inventory)</option>
+                        </select>
+                        <div class="form-text fs-8">Pilih <strong>Aksi / Backup Database</strong> untuk SP seperti <code>public.sp_backup_pg_database</code> atau <code>dbo.SP_Backup_Database</code> agar tidak menghapus data statistik tabel.</div>
                     </div>
                     <div>
                         <label class="form-label fs-7 fw-semibold">Deskripsi SP (Opsional)</label>
@@ -549,6 +573,11 @@ $currentModule = 'monitoring';
                             <input type="text" name="connection_name" id="editServerConn" class="form-control fs-7 font-monospace">
                         </div>
                     </div>
+                    <div>
+                        <label class="form-label fs-7 fw-semibold">Syntax Eksekusi SP <span class="text-danger">*</span></label>
+                        <input type="text" name="sp_exec_syntax" id="editServerSyntax" class="form-control fs-7 font-monospace" placeholder="EXEC {sp_name} {params}" required>
+                        <div class="form-text fs-8">Placeholder: <code>{sp_name}</code> dan <code>{params}</code>. Disimpan di database &amp; otomatis dipakai oleh seluruh SP pada koneksi ini.</div>
+                    </div>
                     <div class="border rounded-3 p-3 bg-light">
                         <div class="fs-8 fw-bold text-uppercase text-muted mb-2"><i class="fa-solid fa-plug text-info me-1"></i>Koneksi Server Dinamis</div>
                         <div class="row g-2 mb-2">
@@ -604,17 +633,28 @@ $currentModule = 'monitoring';
                         </div>
                     </div>
                     <div>
-                        <label class="form-label fs-7 fw-semibold">Database Terdaftar <span class="text-danger">*</span></label>
-                        <select name="database_source_id" id="editSpSourceId" class="form-select fs-7" required>
-                            @foreach (($sources ?? collect()) as $src)
+                        <label class="form-label fs-7 fw-semibold">Koneksi Server <span class="text-danger">*</span></label>
+                        <select name="database_server_id" id="editSpServerId" class="form-select fs-7" required>
+                            <option value="">-- Pilih Koneksi Server --</option>
+                            @foreach (($servers ?? collect()) as $srv)
                             @php
-                            $srvName = $src->server?->name ?? 'Default Server';
-                            $srvDrv = strtoupper($src->server?->driver ?? 'sqlsrv');
+                            $srvDrv = strtoupper($srv->driver ?? 'sqlsrv');
+                            $srvSyntax = $srv->sp_exec_syntax ?: match(strtolower($srv->driver ?? 'sqlsrv')) {
+                                'pgsql' => 'SELECT * FROM {sp_name}({params})',
+                                'mysql' => 'CALL {sp_name}({params})',
+                                default => 'EXEC {sp_name} {params}',
+                            };
                             @endphp
-                            <option value="{{ $src->id }}">{{ $src->database_name }} ({{ $srvName }} — {{ $srvDrv }})</option>
+                            <option value="{{ $srv->id }}" data-syntax="{{ $srvSyntax }}">{{ $srv->name }} ({{ $srvDrv }}) — {{ $srv->db_host ?: ($srv->connection_name ?: 'Default') }}</option>
                             @endforeach
                         </select>
-                        <div class="form-text fs-8">Syntax eksekusi otomatis diklasifikasikan berdasarkan driver server milik database ini.</div>
+                        <div class="form-text fs-8">
+                            Syntax dari koneksi terpilih: <code id="editSpSyntaxPreview">-</code>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="form-label fs-7 fw-semibold">Database Lokasi SP (Opsional)</label>
+                        <input type="text" name="sp_database" id="editSpDatabase" class="form-control fs-7 font-monospace" placeholder="Kosongkan jika mengikuti database target">
                     </div>
                     <div>
                         <label class="form-label fs-7 fw-semibold">Nama Stored Procedure <span class="text-danger">*</span></label>
@@ -624,6 +664,13 @@ $currentModule = 'monitoring';
                         <label class="form-label fs-7 fw-semibold">Parameter SP</label>
                         <input type="text" name="sp_params" id="editSpParams" class="form-control fs-7 font-monospace" placeholder="DatabaseName, SchemaName, MinSpaceMB">
                         <div class="form-text fs-8">Isi karakter biasa saja (tanpa <code>@</code>). Jika parameter lebih dari satu, pisahkan dengan tanda koma (<code>,</code>), misal: <code>DatabaseName, SchemaName</code>. Otomatis dikonversi sesuai driver koneksi saat dijalankan.</div>
+                    </div>
+                    <div>
+                        <label class="form-label fs-7 fw-semibold">Mode Eksekusi SP</label>
+                        <select name="execution_mode" id="editSpExecMode" class="form-select fs-7">
+                            <option value="table_stats">Koleksi Statistik Tabel (Simpan ke Inventory)</option>
+                            <option value="action">Aksi / Backup Database (Tanpa Timpa Inventory)</option>
+                        </select>
                     </div>
                     <div>
                         <label class="form-label fs-7 fw-semibold">Deskripsi SP (Opsional)</label>
@@ -1105,13 +1152,43 @@ $currentModule = 'monitoring';
             $('#editSourcePass').val('');
         });
 
+        const defaultSyntaxByDriver = {
+            sqlsrv: 'EXEC {sp_name} {params}',
+            pgsql: 'SELECT * FROM {sp_name}({params})',
+            mysql: 'CALL {sp_name}({params})'
+        };
+
+        $('#addServerDriver').on('change', function() {
+            const drv = $(this).val() || 'sqlsrv';
+            $('#addServerSyntax').val(defaultSyntaxByDriver[drv] || defaultSyntaxByDriver.sqlsrv);
+        });
+
+        $('#editServerDriver').on('change', function() {
+            const drv = $(this).val() || 'sqlsrv';
+            if (!$('#editServerSyntax').val().trim() || Object.values(defaultSyntaxByDriver).includes($('#editServerSyntax').val().trim())) {
+                $('#editServerSyntax').val(defaultSyntaxByDriver[drv] || defaultSyntaxByDriver.sqlsrv);
+            }
+        });
+
+        $('#addSpServerId').on('change', function() {
+            const syntax = $(this).find(':selected').data('syntax') || 'Pilih koneksi terlebih dahulu';
+            $('#addSpSyntaxPreview').text(syntax);
+        });
+
+        $('#editSpServerId').on('change', function() {
+            const syntax = $(this).find(':selected').data('syntax') || '-';
+            $('#editSpSyntaxPreview').text(syntax);
+        });
+
         $(document).on('click', '.btn-edit-server', function() {
             const btn = $(this);
+            const drv = btn.data('driver') || 'sqlsrv';
             $('#editServerForm').attr('action', "{{ url('monitoring/api-data/database/servers') }}/" + btn.data('id'));
             $('#editServerCode').val(btn.data('code'));
             $('#editServerName').val(btn.data('name'));
-            $('#editServerDriver').val(btn.data('driver') || 'sqlsrv');
+            $('#editServerDriver').val(drv);
             $('#editServerConn').val(btn.data('conn'));
+            $('#editServerSyntax').val(btn.data('syntax') || defaultSyntaxByDriver[drv] || defaultSyntaxByDriver.sqlsrv);
             $('#editServerHost').val(btn.data('host'));
             $('#editServerPort').val(btn.data('port'));
             $('#editServerUser').val(btn.data('user'));
@@ -1121,11 +1198,13 @@ $currentModule = 'monitoring';
         $(document).on('click', '.btn-edit-sp-tpl', function() {
             const btn = $(this);
             $('#editSpTemplateForm').attr('action', "{{ url('monitoring/api-data/database/sp-templates') }}/" + btn.data('id'));
-            $('#editSpSourceId').val(btn.data('source-id'));
+            $('#editSpServerId').val(btn.data('server-id') || '').trigger('change');
+            $('#editSpDatabase').val(btn.data('sp-db') || '');
             $('#editSpCode').val(btn.data('code'));
             $('#editSpName').val(btn.data('name'));
             $('#editSpProc').val(btn.data('sp'));
             $('#editSpParams').val(btn.data('params'));
+            $('#editSpExecMode').val(btn.data('exec-mode') || 'table_stats');
             $('#editSpDescription').val(btn.data('description') || '');
         });
 

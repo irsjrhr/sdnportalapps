@@ -674,6 +674,13 @@ class MonitoringDatabaseService extends BaseBusinessService
                 return ResponseContract::bad_request("Gagal menjalankan SP untuk '{$source->database_name}': {$res['message']}");
             }
 
+            if (($res['mode'] ?? 'table_stats') === 'action') {
+                return ResponseContract::success_ok(
+                    $res['message'] ?: "SP aksi '{$res['sp_name']}' berhasil dijalankan untuk '{$source->database_name}'.",
+                    ['source' => $source->fresh(['server', 'spTemplate']), 'result' => $res['rows'] ?? []]
+                );
+            }
+
             return ResponseContract::success_ok(
                 "SP berhasil dijalankan untuk '{$source->database_name}' ({$res['count']} tabel diperbarui).",
                 ['source' => $source->fresh(['server', 'spTemplate'])]
@@ -711,7 +718,57 @@ class MonitoringDatabaseService extends BaseBusinessService
 
         $sources = $sourcesQuery->get();
         if ($sources->isEmpty()) {
+            if ($overrideSp && ($overrideSp->database_server_id || $overrideSp->database_source_id)) {
+                $paramNames = $this->parseSpParamNames($overrideSp->sp_params);
+                $firstArg = $paramNames !== [] ? trim((string) ($spArgs[$paramNames[0]] ?? '')) : '';
+                $transientSource = new MonitoringDatabaseSource([
+                    'database_server_id' => $overrideSp->databaseSource?->database_server_id ?? $overrideSp->database_server_id,
+                    'database_name' => $firstArg !== '' ? $firstArg : ($overrideSp->sp_database ?: ''),
+                ]);
+                $res = $this->executeSpForSource($transientSource, $overrideSp, $spArgs);
+                if (! $res['success']) {
+                    return ResponseContract::bad_request("Gagal menjalankan SP '{$overrideSp->sp_name}': {$res['message']}");
+                }
+
+                if (($res['mode'] ?? 'table_stats') === 'action') {
+                    return ResponseContract::success_ok(
+                        $res['message'] ?: "SP aksi '{$overrideSp->sp_name}' berhasil dijalankan.",
+                        ['result' => $res['rows'] ?? []]
+                    );
+                }
+
+                return ResponseContract::success_ok(
+                    "SP '{$overrideSp->sp_name}' berhasil dijalankan ({$res['count']} tabel diperbarui)."
+                );
+            }
+
             return ResponseContract::bad_request('Belum ada database yang didaftarkan pada server terkait untuk disinkronkan.');
+        }
+
+        if ($overrideSp) {
+            $paramNames = $this->parseSpParamNames($overrideSp->sp_params);
+            $firstArg = $paramNames !== [] ? trim((string) ($spArgs[$paramNames[0]] ?? '')) : '';
+            $isAction = ($overrideSp->execution_mode ?? 'table_stats') === 'action';
+            $isMultiOrAllArg = $firstArg !== '' && (str_contains($firstArg, '|') || str_contains($firstArg, ',') || strtoupper($firstArg) === 'ALL');
+
+            if ($isAction || $isMultiOrAllArg) {
+                $targetSource = $sources->first();
+                $res = $this->executeSpForSource($targetSource, $overrideSp, $spArgs);
+                if (! $res['success']) {
+                    return ResponseContract::bad_request("Gagal menjalankan SP '{$overrideSp->sp_name}': {$res['message']}");
+                }
+
+                if ($isAction) {
+                    return ResponseContract::success_ok(
+                        $res['message'] ?: "SP aksi '{$overrideSp->sp_name}' berhasil dijalankan.",
+                        ['result' => $res['rows'] ?? []]
+                    );
+                }
+
+                return ResponseContract::success_ok(
+                    "SP '{$overrideSp->sp_name}' berhasil dijalankan ({$res['count']} tabel diperbarui)."
+                );
+            }
         }
 
         $totalTables = 0;
@@ -761,15 +818,19 @@ class MonitoringDatabaseService extends BaseBusinessService
             return ResponseContract::bad_request('Tabel monitoring_database_servers belum tersedia. Jalankan SQL DDL 07_monitoring terlebih dahulu.');
         }
 
+        $driver = strtolower(trim((string) $this->getPayloadValue('driver', 'sqlsrv')));
+        $customSyntax = trim((string) $this->getPayloadValue('sp_exec_syntax', ''));
+
         $server = MonitoringDatabaseServer::create([
             'code' => strtolower(trim((string) $this->getPayloadValue('code'))),
             'name' => trim((string) $this->getPayloadValue('name')),
-            'driver' => strtolower(trim((string) $this->getPayloadValue('driver', 'sqlsrv'))),
+            'driver' => $driver,
             'db_host' => $this->getPayloadValue('db_host') ? trim((string) $this->getPayloadValue('db_host')) : null,
             'db_port' => $this->getPayloadValue('db_port') ? (int) $this->getPayloadValue('db_port') : null,
             'db_username' => $this->getPayloadValue('db_username') ? trim((string) $this->getPayloadValue('db_username')) : null,
             'db_password' => $this->getPayloadValue('db_password') ?: null,
             'connection_name' => $this->getPayloadValue('connection_name') ? trim((string) $this->getPayloadValue('connection_name')) : null,
+            'sp_exec_syntax' => $customSyntax !== '' ? $customSyntax : $this->defaultSyntaxForDriver($driver),
             'is_active' => true,
         ]);
 
@@ -783,14 +844,18 @@ class MonitoringDatabaseService extends BaseBusinessService
             return ResponseContract::not_found('Server database tidak ditemukan.');
         }
 
+        $driver = strtolower(trim((string) $this->getPayloadValue('driver', $server->driver ?? 'sqlsrv')));
+        $customSyntax = trim((string) $this->getPayloadValue('sp_exec_syntax', (string) ($server->sp_exec_syntax ?? '')));
+
         $updateData = [
             'code' => strtolower(trim((string) $this->getPayloadValue('code', $server->code))),
             'name' => trim((string) $this->getPayloadValue('name', $server->name)),
-            'driver' => strtolower(trim((string) $this->getPayloadValue('driver', $server->driver ?? 'sqlsrv'))),
+            'driver' => $driver,
             'db_host' => $this->getPayloadValue('db_host') ? trim((string) $this->getPayloadValue('db_host')) : null,
             'db_port' => $this->getPayloadValue('db_port') ? (int) $this->getPayloadValue('db_port') : null,
             'db_username' => $this->getPayloadValue('db_username') ? trim((string) $this->getPayloadValue('db_username')) : null,
             'connection_name' => $this->getPayloadValue('connection_name') ? trim((string) $this->getPayloadValue('connection_name')) : null,
+            'sp_exec_syntax' => $customSyntax !== '' ? $customSyntax : $this->defaultSyntaxForDriver($driver),
         ];
 
         $newPassword = $this->getPayloadValue('db_password');
@@ -827,15 +892,18 @@ class MonitoringDatabaseService extends BaseBusinessService
             return ResponseContract::bad_request('Tabel monitoring_database_sp_templates belum tersedia. Jalankan SQL DDL 07_monitoring terlebih dahulu.');
         }
 
+        $serverId = $this->getPayloadValue('database_server_id');
         $dbSourceId = $this->getPayloadValue('database_source_id');
         $dbSource = $dbSourceId && $schema->hasTable('monitoring_database_sources')
             ? MonitoringDatabaseSource::with('server')->find((int) $dbSourceId)
             : null;
-        $server = $dbSource?->server;
+        $server = $serverId && $schema->hasTable('monitoring_database_servers')
+            ? MonitoringDatabaseServer::find((int) $serverId)
+            : $dbSource?->server;
         $driver = strtolower(trim((string) ($server?->driver ?: $this->getPayloadValue('driver', 'sqlsrv'))));
         $spName = trim((string) $this->getPayloadValue('sp_name'));
         $spParams = $this->normalizeSpParam($this->getPayloadValue('sp_params', ''));
-        $spDatabase = $dbSource?->database_name ?: trim((string) $this->getPayloadValue('sp_database', ''));
+        $spDatabase = trim((string) $this->getPayloadValue('sp_database', '')) ?: ($dbSource?->database_name ?? '');
         $description = trim((string) $this->getPayloadValue('description', ''));
 
         $payload = [
@@ -847,9 +915,13 @@ class MonitoringDatabaseService extends BaseBusinessService
             'sp_database' => $spDatabase !== '' ? $spDatabase : null,
             'sp_name' => $spName,
             'sp_params' => $spParams,
-            'exec_template' => $this->buildSpExecutionSql($driver, $spName, $spParams),
+            'exec_template' => $this->buildSpExecutionSql($driver, $spName, $spParams, null, $server?->sp_exec_syntax),
             'is_active' => true,
         ];
+        if ($schema->hasColumn('monitoring_database_sp_templates', 'execution_mode')) {
+            $mode = trim((string) $this->getPayloadValue('execution_mode', 'table_stats'));
+            $payload['execution_mode'] = in_array($mode, ['table_stats', 'action'], true) ? $mode : 'table_stats';
+        }
         if ($schema->hasColumn('monitoring_database_sp_templates', 'description')) {
             $payload['description'] = $description !== '' ? $description : null;
         }
@@ -867,15 +939,21 @@ class MonitoringDatabaseService extends BaseBusinessService
             return ResponseContract::not_found('SP Template tidak ditemukan.');
         }
 
+        $serverId = $this->getPayloadValue('database_server_id');
         $dbSourceId = $this->getPayloadValue('database_source_id');
         $dbSource = $dbSourceId && $schema->hasTable('monitoring_database_sources')
             ? MonitoringDatabaseSource::with('server')->find((int) $dbSourceId)
             : $tpl->databaseSource;
-        $server = $dbSource?->server ?? $tpl->server;
+        $server = $serverId && $schema->hasTable('monitoring_database_servers')
+            ? MonitoringDatabaseServer::find((int) $serverId)
+            : ($dbSource?->server ?? $tpl->server);
         $driver = strtolower(trim((string) ($server?->driver ?: $this->getPayloadValue('driver', $tpl->driver ?? 'sqlsrv'))));
         $spName = trim((string) $this->getPayloadValue('sp_name', $tpl->sp_name));
         $spParams = $this->normalizeSpParam($this->getPayloadValue('sp_params', (string) ($tpl->sp_params ?? '')));
-        $spDatabase = $dbSource?->database_name ?: trim((string) $this->getPayloadValue('sp_database', (string) ($tpl->sp_database ?? '')));
+        $spDatabase = trim((string) $this->getPayloadValue('sp_database', (string) ($tpl->sp_database ?? '')));
+        if ($spDatabase === '' && $dbSource) {
+            $spDatabase = (string) $dbSource->database_name;
+        }
         $description = trim((string) $this->getPayloadValue('description', (string) ($tpl->description ?? '')));
 
         $payload = [
@@ -887,8 +965,12 @@ class MonitoringDatabaseService extends BaseBusinessService
             'sp_database' => $spDatabase !== '' ? $spDatabase : null,
             'sp_name' => $spName,
             'sp_params' => $spParams,
-            'exec_template' => $this->buildSpExecutionSql($driver, $spName, $spParams),
+            'exec_template' => $this->buildSpExecutionSql($driver, $spName, $spParams, null, $server?->sp_exec_syntax),
         ];
+        if ($schema->hasColumn('monitoring_database_sp_templates', 'execution_mode')) {
+            $mode = trim((string) $this->getPayloadValue('execution_mode', (string) ($tpl->execution_mode ?? 'table_stats')));
+            $payload['execution_mode'] = in_array($mode, ['table_stats', 'action'], true) ? $mode : 'table_stats';
+        }
         if ($schema->hasColumn('monitoring_database_sp_templates', 'description')) {
             $payload['description'] = $description !== '' ? $description : null;
         }
@@ -930,7 +1012,16 @@ class MonitoringDatabaseService extends BaseBusinessService
         return $parts !== [] ? implode(', ', $parts) : null;
     }
 
-    private function resolveSpExecutionPlan(string $driver, string $spName, ?string $spParams, string $defaultDbName, array $spArgs = [], ?string $legacyTemplate = null): array
+    private function defaultSyntaxForDriver(string $driver): string
+    {
+        return match (strtolower(trim($driver))) {
+            'pgsql' => 'SELECT * FROM {sp_name}({params})',
+            'mysql' => 'CALL {sp_name}({params})',
+            default => 'EXEC {sp_name} {params}',
+        };
+    }
+
+    private function resolveSpExecutionPlan(string $driver, string $spName, ?string $spParams, string $defaultDbName, array $spArgs = [], ?string $legacyTemplate = null, ?string $serverSyntax = null): array
     {
         $driver = strtolower($driver);
         $paramNames = $this->parseSpParamNames($spParams);
@@ -948,19 +1039,35 @@ class MonitoringDatabaseService extends BaseBusinessService
                 }
             }
 
-            $placeholders = implode(', ', array_fill(0, count($bindings), '?'));
-            if ($driver === 'mysql') {
-                return ["CALL {$spName}({$placeholders})", $bindings];
-            }
-            if ($driver === 'pgsql') {
-                return ["SELECT * FROM {$spName}({$placeholders})", $bindings];
+            $paramExpr = ($driver === 'mysql' || $driver === 'pgsql')
+                ? implode(', ', array_fill(0, count($bindings), '?'))
+                : implode(', ', array_map(fn (string $p) => "@{$p} = ?", $paramNames));
+
+            $syntax = trim((string) ($serverSyntax ?? ''));
+            if ($syntax !== '' && str_contains($syntax, '{sp_name}')) {
+                $sql = str_replace(['{sp_name}', '{params}'], [$spName, $paramExpr], $syntax);
+
+                return [trim($sql), $bindings];
             }
 
-            $namedAssignments = implode(', ', array_map(fn (string $p) => "@{$p} = ?", $paramNames));
-            return ["EXEC {$spName} {$namedAssignments}", $bindings];
+            if ($driver === 'mysql') {
+                return ["CALL {$spName}({$paramExpr})", $bindings];
+            }
+            if ($driver === 'pgsql') {
+                return ["SELECT * FROM {$spName}({$paramExpr})", $bindings];
+            }
+
+            return ["EXEC {$spName} {$paramExpr}", $bindings];
         }
 
         $bindings = [$defaultDbName];
+        $syntax = trim((string) ($serverSyntax ?? ''));
+        if ($syntax !== '' && str_contains($syntax, '{sp_name}')) {
+            $sql = str_replace(['{sp_name}', '{params}'], [$spName, '?'], $syntax);
+
+            return [trim($sql), $bindings];
+        }
+
         if ($driver === 'mysql') {
             return ["CALL {$spName}(?)", $bindings];
         }
@@ -977,9 +1084,9 @@ class MonitoringDatabaseService extends BaseBusinessService
         return ["EXEC {$spName} ?", $bindings];
     }
 
-    private function buildSpExecutionSql(string $driver, string $spName, ?string $spParams, ?string $legacyTemplate = null): string
+    private function buildSpExecutionSql(string $driver, string $spName, ?string $spParams, ?string $legacyTemplate = null, ?string $serverSyntax = null): string
     {
-        [$sql] = $this->resolveSpExecutionPlan($driver, $spName, $spParams, '', [], $legacyTemplate);
+        [$sql] = $this->resolveSpExecutionPlan($driver, $spName, $spParams, '', [], $legacyTemplate, $serverSyntax);
 
         return $sql;
     }
@@ -1091,13 +1198,45 @@ class MonitoringDatabaseService extends BaseBusinessService
             return ['success' => false, 'count' => 0, 'message' => $msg, 'sp_name' => $spName];
         }
 
-        [$sql, $bindings] = $this->resolveSpExecutionPlan($driver, $spName, $spParams, $source->database_name, $spArgs, $legacyTpl);
+        [$sql, $bindings] = $this->resolveSpExecutionPlan($driver, $spName, $spParams, $source->database_name, $spArgs, $legacyTpl, $server?->sp_exec_syntax);
 
         $conn = DB::connection($connName);
         $metaConn = DB::connection('db_monitoring');
+        $executionMode = (string) ($spTemplate?->execution_mode ?? 'table_stats');
 
         try {
             $rows = $conn->select($sql, $bindings);
+
+            if ($executionMode === 'action') {
+                $firstRow = $rows[0] ?? null;
+                $rowStatus = strtoupper(trim((string) ($firstRow->status ?? 'SUCCESS')));
+                $rowMessage = trim((string) ($firstRow->message ?? ''));
+                $artifactPath = trim((string) ($firstRow->backup_file ?? ($firstRow->backup_schema ?? '')));
+                $isOk = ! in_array($rowStatus, ['FAILED', 'ERROR'], true);
+
+                $finalMsg = $rowMessage !== ''
+                    ? $rowMessage
+                    : ($isOk
+                        ? ("SP aksi {$spName} berhasil dijalankan" . ($artifactPath !== '' ? " ({$artifactPath})." : '.'))
+                        : "SP aksi {$spName} gagal dijalankan.");
+
+                if ($source->exists) {
+                    $source->update([
+                        'last_synced_at' => now()->format('Y-m-d H:i:s'),
+                        'last_sync_status' => $isOk ? 'synced' : 'failed',
+                        'last_sync_message' => mb_substr($finalMsg, 0, 480),
+                    ]);
+                }
+
+                return [
+                    'success' => $isOk,
+                    'mode' => 'action',
+                    'count' => count($rows),
+                    'message' => $finalMsg,
+                    'sp_name' => $spName,
+                    'rows' => $rows,
+                ];
+            }
 
             $now = now()->format('Y-m-d H:i:s');
             $firstBindingDbs = array_values(array_filter(array_map(
@@ -1182,7 +1321,7 @@ class MonitoringDatabaseService extends BaseBusinessService
                 ]);
             }
 
-            if ($matchedSources->isEmpty() && in_array($source->database_name, $targetDbNames, true)) {
+            if ($matchedSources->isEmpty() && $source->exists && in_array($source->database_name, $targetDbNames, true)) {
                 $source->update([
                     'last_synced_at' => $now,
                     'last_sync_status' => 'synced',
@@ -1193,12 +1332,14 @@ class MonitoringDatabaseService extends BaseBusinessService
             return ['success' => true, 'count' => $count, 'message' => 'OK', 'sp_name' => $spName];
         } catch (Throwable $e) {
             $msg = mb_substr($e->getMessage(), 0, 480);
-            $source->update([
-                'last_sync_status' => 'failed',
-                'last_sync_message' => $msg,
-            ]);
+            if ($source->exists) {
+                $source->update([
+                    'last_sync_status' => 'failed',
+                    'last_sync_message' => $msg,
+                ]);
+            }
 
-            return ['success' => false, 'count' => 0, 'message' => $msg, 'sp_name' => $spName];
+            return ['success' => false, 'mode' => $executionMode, 'count' => 0, 'message' => $msg, 'sp_name' => $spName];
         }
     }
 

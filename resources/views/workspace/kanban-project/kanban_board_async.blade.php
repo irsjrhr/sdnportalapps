@@ -73,6 +73,11 @@
                                         data-status="{{ $prj->status }}"
                                         data-priority="{{ $prj->priority }}"
                                         data-lead-id="{{ $prj->lead_user_id ?? '' }}"
+                                        data-affected-team="{{ $prj->affected_team ?? '' }}"
+                                        data-pic-user="{{ $prj->pic_user ?? '' }}"
+                                        data-workaround="{{ $prj->workaround ?? '' }}"
+                                        data-action-plan="{{ $prj->action_plan ?? '' }}"
+                                        data-historical-data="{{ $prj->historical_data ?? '' }}"
                                         data-start-date="{{ $prj->start_date?->format('Y-m-d') ?? '' }}"
                                         data-due-date="{{ $prj->due_date?->format('Y-m-d') ?? '' }}"
                                         data-description="{{ $prj->description ?? '' }}"
@@ -127,6 +132,11 @@
             'progress' => (int) ($prj->progress ?? 0),
             'lead_user_id' => $prj->lead_user_id,
             'lead_name' => $prj->lead->name ?? '-',
+            'affected_team' => $prj->affected_team ?? '',
+            'pic_user' => $prj->pic_user ?? '',
+            'workaround' => $prj->workaround ?? '',
+            'action_plan' => $prj->action_plan ?? '',
+            'historical_data' => $prj->historical_data ?? '',
             'start_date' => $prj->start_date?->format('Y-m-d'),
             'due_date' => $prj->due_date?->format('Y-m-d'),
             'tasks_count' => (int) ($prj->tasks_count ?? 0),

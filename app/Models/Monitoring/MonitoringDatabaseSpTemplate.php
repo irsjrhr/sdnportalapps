@@ -24,6 +24,7 @@ class MonitoringDatabaseSpTemplate extends Model
         'sp_name',
         'sp_params',
         'exec_template',
+        'execution_mode',
         'description',
         'is_active',
     ];

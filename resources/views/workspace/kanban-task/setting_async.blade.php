@@ -69,9 +69,36 @@
                         </div>
                     </div>
 
-                    <div class="mb-4">
-                        <label class="form-label fs-7 fw-semibold text-dark">Description</label>
+                    <div class="row g-3 mb-3">
+                        <div class="col-12 col-sm-6">
+                            <label class="form-label fs-7 fw-semibold text-dark">Affected Team</label>
+                            <input type="text" name="affected_team" class="form-control fs-7 {{ $canManageSetting ? '' : 'bg-light' }}" value="{{ $project->affected_team ?? '' }}" placeholder="Contoh: Finance, Warehouse, HR" {{ $canManageSetting ? '' : 'readonly' }}>
+                        </div>
+                        <div class="col-12 col-sm-6">
+                            <label class="form-label fs-7 fw-semibold text-dark">PIC User (Business Owner)</label>
+                            <input type="text" name="pic_user" class="form-control fs-7 {{ $canManageSetting ? '' : 'bg-light' }}" value="{{ $project->pic_user ?? '' }}" placeholder="Contoh: Head of Warehouse / Nama PIC" {{ $canManageSetting ? '' : 'readonly' }}>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fs-7 fw-semibold text-dark">Description / Note</label>
                         <textarea name="description" class="form-control fs-7 {{ $canManageSetting ? '' : 'bg-light' }}" rows="3" {{ $canManageSetting ? '' : 'readonly' }}>{{ $project->description ?? '' }}</textarea>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-12 col-sm-6">
+                            <label class="form-label fs-7 fw-semibold text-dark">Workaround</label>
+                            <textarea name="workaround" class="form-control fs-7 {{ $canManageSetting ? '' : 'bg-light' }}" rows="2" placeholder="Solusi sementara selama pengembangan..." {{ $canManageSetting ? '' : 'readonly' }}>{{ $project->workaround ?? '' }}</textarea>
+                        </div>
+                        <div class="col-12 col-sm-6">
+                            <label class="form-label fs-7 fw-semibold text-dark">Action Plan</label>
+                            <textarea name="action_plan" class="form-control fs-7 {{ $canManageSetting ? '' : 'bg-light' }}" rows="2" placeholder="Ringkasan rencana aksi implementasi..." {{ $canManageSetting ? '' : 'readonly' }}>{{ $project->action_plan ?? '' }}</textarea>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fs-7 fw-semibold text-dark">Historical Data</label>
+                        <textarea name="historical_data" class="form-control fs-7 {{ $canManageSetting ? '' : 'bg-light' }}" rows="2" placeholder="Catatan kebutuhan migrasi / retensi data historis..." {{ $canManageSetting ? '' : 'readonly' }}>{{ $project->historical_data ?? '' }}</textarea>
                     </div>
 
                     <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 border-top pt-3 mt-auto">

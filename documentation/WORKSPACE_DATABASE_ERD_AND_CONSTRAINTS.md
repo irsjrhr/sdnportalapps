@@ -1,6 +1,6 @@
-# ERD & Daftar Constraint Relasi Workspace (`db_sdnportalapps`)
+# ERD & Daftar Constraint Relasi Workspace (`db_sdn_workspace` / `db_workspace`)
 
-Dokumen ini memetakan **20 tabel aktif** modul **Workspace** beserta relasi Entity-Relationship Diagram (Mermaid) dan seluruh constraint database (`PRIMARY KEY`, `UNIQUE`, `FOREIGN KEY`, `CHECK`, `ON DELETE`) serta penjagaan bisnis di Observer.
+Dokumen ini memetakan **20 tabel aktif** modul **Workspace** pada database domain `db_sdn_workspace` (koneksi `db_workspace`) beserta relasi Entity-Relationship Diagram (Mermaid) dan seluruh constraint database (`PRIMARY KEY`, `UNIQUE`, `FOREIGN KEY`, `CHECK`, `ON DELETE`) serta penjagaan bisnis di Observer. *(Relasi ke `users` pada `db_core` bersifat logical cross-DB tanpa physical FK.)*
 
 ---
 
@@ -70,7 +70,7 @@ erDiagram
 
 | No | Tabel | Primary Key & Unique Constraint | Foreign Key & `ON DELETE` | Observer / Business Guard |
 | :---: | :--- | :--- | :--- | :--- |
-| 1 | `workspace_projects` | `PK_workspace_projects (id)`, `UQ_workspace_projects_code (code)` | `lead_user_id -> users(id)` (`SET NULL`) | `WorkspaceProjectObserver`: tidak memblokir task (`CASCADE`), namun membersihkan `workspace_project_boards` & `workspace_messages.task_id` sebelum delete |
+| 1 | `workspace_projects` | `PK_workspace_projects (id)`, `UQ_workspace_projects_code (code)` | `lead_user_id -> db_core.users(id)` (logical cross-DB); mencakup kolom governance `affected_team`, `pic_user`, `workaround`, `action_plan`, `historical_data` | `WorkspaceProjectObserver`: tidak memblokir task (`CASCADE`), namun membersihkan `workspace_project_boards` & `workspace_messages.task_id` sebelum delete |
 | 2 | `workspace_project_tasks` | `PK_workspace_project_tasks (id)`, `UQ_workspace_project_tasks_code (task_code)` | `project_id -> workspace_projects(id)` (`CASCADE`), `sla_tier_id -> workspace_sla_tiers(id)` (`NO ACTION`), `assignee_id -> users(id)` (`SET NULL`) | `WorkspaceTaskObserver`: sinkronisasi `sla_tier_id` ↔ `priority` & audit CRUD task |
 | 3 | `workspace_sla_tiers` | `PK_workspace_sla_tiers (id)`, `UQ_workspace_sla_tiers_code_active (code WHERE deleted_at IS NULL)` | — (Master SLA Independen / Global + Template) | `WorkspaceSlaTierObserver`: Soft Delete (`validateDeleteSoft()` blokir hapus jika masih dipakai `workspace_project_sla_tier` / `workspace_project_tasks` aktif) |
 | 4 | `workspace_project_sla_tier` | `PK_workspace_project_sla_tier (id)`, `UQ_workspace_sla_proj_tier_active (project_id, sla_tier_id WHERE deleted_at IS NULL)` | `project_id -> workspace_projects(id)` (`CASCADE`), `sla_tier_id -> workspace_sla_tiers(id)` (`NO ACTION`) | `WorkspaceSlaPolicyObserver`: override opsional per `(project_id, sla_tier_id)` dengan Soft Delete; fallback ke `workspace_sla_tiers` |

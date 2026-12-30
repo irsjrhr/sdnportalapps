@@ -22,6 +22,7 @@ class MonitoringDatabaseServer extends Model
         'db_username',
         'db_password',
         'connection_name',
+        'sp_exec_syntax',
         'is_active',
     ];
 

@@ -34,6 +34,11 @@
                         <tr>
                             <td class="ps-4">
                                 <span class="fw-bold text-dark">{{ $sp->name }}</span>
+                                @if (($sp->execution_mode ?? 'table_stats') === 'action')
+                                    <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle ms-1 fs-9">Action / Backup</span>
+                                @else
+                                    <span class="badge bg-primary-subtle text-primary-emphasis border border-primary-subtle ms-1 fs-9">Table Stats</span>
+                                @endif
                                 <div class="fs-9 font-monospace text-muted">{{ $sp->code }}</div>
                                 @if(!empty($sp->description))
                                     <div class="fs-8 text-muted mt-1">{{ \Illuminate\Support\Str::limit($sp->description, 90) }}</div>
@@ -69,9 +74,9 @@
                                     @can('monitoring.database.update')
                                         <button type="button" class="btn btn-sm btn-light border btn-edit-sp-tpl"
                                             data-bs-toggle="modal" data-bs-target="#editSpTemplateModal"
-                                            data-id="{{ $sp->id }}" data-source-id="{{ $sp->database_source_id }}"
+                                            data-id="{{ $sp->id }}" data-server-id="{{ $srv?->id }}" data-sp-db="{{ $sp->sp_database }}"
                                             data-code="{{ $sp->code }}" data-name="{{ $sp->name }}"
-                                            data-sp="{{ $sp->sp_name }}" data-params="{{ $sp->sp_params }}" data-description="{{ $sp->description }}" title="Edit Konfig SP">
+                                            data-sp="{{ $sp->sp_name }}" data-params="{{ $sp->sp_params }}" data-exec-mode="{{ $sp->execution_mode ?? 'table_stats' }}" data-description="{{ $sp->description }}" title="Edit Konfig SP">
                                             <i class="fa-solid fa-pen"></i>
                                         </button>
                                     @endcan

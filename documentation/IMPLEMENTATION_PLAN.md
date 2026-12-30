@@ -56,3 +56,19 @@ Dokumen ini menjadi panduan implementasi bertahap dari kondisi mockup + autentik
    - Feature test untuk alur Login (lokal & mock LDAP), Forgot Password OTP, RBAC middleware, serta CRUD inti Workspace/Master.
 2. **Hardening & Go-Live**
    - Pastikan `APP_DEBUG=false`, SMTP mailer aktif untuk OTP produksi, `SESSION_DRIVER` & `CACHE_STORE` optimal, serta backup terjadwal pada `db_sdnportalapps`.
+
+---
+
+## Pembaruan Terbaru (Desember 2026 — `dev_microservices`)
+- **Per-Domain Database Configuration**: Pemisahan variabel `.env` `PGSQL_DB_*_LOCAL` & `PGSQL_DB_*_SERVER`, penerapan ke 5 blok domain (`db_core`, `db_cardstock`, `db_workspace`, `db_monitoring`, `db_logging`), serta penghapusan nested fallback di `config/database.php`.
+- **Monitoring Database SP & Backup Engine**:
+  - Kolom `sp_exec_syntax` pada `monitoring_database_servers` (`2026_01_01_070003`) & pemilihan koneksi server langsung pada Konfig SP Template.
+  - Kolom `execution_mode` (`table_stats` vs `action`) + Dual-Engine Backup SP (`public.sp_backup_pg_database`, `public.sp_backup_pg_schema_snapshot`, `dbo.SP_Backup_Database`, migration `2026_01_01_070004`).
+  - SP terpusat `public.sp_get_pg_table_statistics` berbasis `dblink` + Foreign Server `pg_local_monitoring` di `db_sdn_monitoring` (mendukung 1 DB, multi-DB, dan `ALL`) serta fallback eksekusi SP saat `monitoring_database_sources` kosong.
+- **Workspace Project Governance & Seeder 83 Aplikasi SDN**:
+  - Penambahan 5 kolom governance (`affected_team`, `pic_user`, `workaround`, `action_plan`, `historical_data`) pada `workspace_projects` (`2026_01_01_020004` + `WorkspaceProjectGovernanceSeeder` + integrasi form Tambah/Edit/Project Setting).
+  - Dual-Engine seeder `SdnApplicationListProjectSeeder` (83 proyek `SDN-APP-001`..`083` dari `MASTER RAW DATA/ETL PROJECT/SDN_Application_List(Re-develop Portal & db).csv`).
+- **Workspace Excel Export & DOM Search UX**:
+  - **Export Excel 3-Sheet** per proyek pada header **Kanban Task** (`GET /workspace/kanban-task/export` → `KanbanProjectTaskXlsxExport`) dengan native hyperlink ke halaman viewer dokumentasi.
+  - **Export Excel 2-Sheet** portofolio proyek pada header **Kanban Project** (`GET /workspace/kanban-project/export` → `KanbanProjectsListXlsxExport`) dengan native hyperlink ke Kanban Board & dokumentasi.
+  - **DOM Search & Filter** pada daftar kartu proyek Kanban Task serta **Sidebar Submenu Search + Compact Layout** di `sidebar.blade.php` & `layout.css`.

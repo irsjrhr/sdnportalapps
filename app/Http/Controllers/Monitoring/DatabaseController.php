@@ -316,6 +316,7 @@ class DatabaseController extends Controller
                 'db_username' => 'nullable|string|max:120',
                 'db_password' => 'nullable|string|max:255',
                 'connection_name' => 'nullable|string|max:80',
+                'sp_exec_syntax' => 'nullable|string|max:255',
             ]);
 
             $res = MonitoringDatabaseFacade::execute('store_server', $validated);
@@ -340,6 +341,7 @@ class DatabaseController extends Controller
                 'db_username' => 'nullable|string|max:120',
                 'db_password' => 'nullable|string|max:255',
                 'connection_name' => 'nullable|string|max:80',
+                'sp_exec_syntax' => 'nullable|string|max:255',
             ]);
             $validated['id'] = $id;
 
@@ -371,11 +373,14 @@ class DatabaseController extends Controller
     {
         try {
             $validated = $request->validate([
-                'database_source_id' => 'required|integer|exists:db_monitoring.monitoring_database_sources,id',
+                'database_server_id' => 'required|integer|exists:db_monitoring.monitoring_database_servers,id',
+                'database_source_id' => 'nullable|integer|exists:db_monitoring.monitoring_database_sources,id',
+                'sp_database' => 'nullable|string|max:128',
                 'code' => 'required|string|max:50',
                 'name' => 'required|string|max:100',
                 'sp_name' => 'required|string|max:150',
                 'sp_params' => 'nullable|string|max:200',
+                'execution_mode' => 'nullable|in:table_stats,action',
                 'description' => 'nullable|string',
             ]);
 
@@ -393,11 +398,14 @@ class DatabaseController extends Controller
     {
         try {
             $validated = $request->validate([
-                'database_source_id' => 'required|integer|exists:db_monitoring.monitoring_database_sources,id',
+                'database_server_id' => 'required|integer|exists:db_monitoring.monitoring_database_servers,id',
+                'database_source_id' => 'nullable|integer|exists:db_monitoring.monitoring_database_sources,id',
+                'sp_database' => 'nullable|string|max:128',
                 'code' => 'required|string|max:50',
                 'name' => 'required|string|max:100',
                 'sp_name' => 'required|string|max:150',
                 'sp_params' => 'nullable|string|max:200',
+                'execution_mode' => 'nullable|in:table_stats,action',
                 'description' => 'nullable|string',
             ]);
             $validated['id'] = $id;

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Workspace;
 
+use App\Exports\Workspace\KanbanProjectsListXlsxExport;
 use App\Http\Controllers\Controller;
 use App\Models\Workspace\WorkspaceProject;
 use App\Services\WorkspaceServices\FaceCade\ProjectFacade;
@@ -11,6 +12,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class KanbanProjectController extends Controller
 {
@@ -28,6 +30,40 @@ class KanbanProjectController extends Controller
         $users = $res['data']['users'] ?? collect();
 
         return view('workspace.kanban-project.index', compact('users'));
+    }
+
+    /**
+     * Mengekspor daftar proyek (terfilter) pada Kanban Project ke Excel (.xlsx) 2 sheet:
+     * Projects Portfolio & Governance + Summary & Docs Links.
+     * @route GET /workspace/kanban-project/export (workspace.kanban-project.export)
+     */
+    public function export(Request $request): BinaryFileResponse|RedirectResponse
+    {
+        $res = ProjectFacade::execute(
+            'export_data',
+            $request->only(['search', 'status', 'priority']),
+            recordLog: false
+        );
+
+        if (! ($res['success'] ?? false)) {
+            return redirect()
+                ->route('workspace.kanban-project')
+                ->with('error', $res['message'] ?? 'Gagal mengekspor daftar proyek.');
+        }
+
+        $projects = $res['data']['projects'] ?? collect();
+        $xlsxPath = KanbanProjectsListXlsxExport::generate($projects, [
+            'generated_at' => now()->format('d M Y H:i:s'),
+            'search' => (string) ($res['data']['search'] ?? ''),
+            'status' => (string) ($res['data']['status'] ?? ''),
+            'priority' => (string) ($res['data']['priority'] ?? ''),
+        ]);
+
+        $filename = 'kanban_projects_portfolio_' . now()->format('Ymd_His') . '.xlsx';
+
+        return response()->download($xlsxPath, $filename, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ])->deleteFileAfterSend(true);
     }
 
     /**
@@ -118,6 +154,11 @@ class KanbanProjectController extends Controller
             'status' => 'required|in:todo,in-progress,review,completed',
             'priority' => 'required|in:Urgent,High,Medium,Normal',
             'lead_user_id' => 'nullable|integer|exists:db_core.users,id',
+            'affected_team' => 'nullable|string|max:255',
+            'pic_user' => 'nullable|string|max:150',
+            'workaround' => 'nullable|string',
+            'action_plan' => 'nullable|string',
+            'historical_data' => 'nullable|string',
             'start_date' => 'nullable|date',
             'due_date' => 'nullable|date',
         ]);
@@ -152,6 +193,11 @@ class KanbanProjectController extends Controller
             'priority' => 'required|in:Urgent,High,Medium,Normal',
             'progress' => 'nullable|integer|min:0|max:100',
             'lead_user_id' => 'nullable|integer|exists:db_core.users,id',
+            'affected_team' => 'nullable|string|max:255',
+            'pic_user' => 'nullable|string|max:150',
+            'workaround' => 'nullable|string',
+            'action_plan' => 'nullable|string',
+            'historical_data' => 'nullable|string',
             'start_date' => 'nullable|date',
             'due_date' => 'nullable|date',
         ]);

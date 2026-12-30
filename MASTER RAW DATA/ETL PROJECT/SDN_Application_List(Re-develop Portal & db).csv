@@ -1,0 +1,141 @@
+No,Type,System Name,PIC DEV,Affected Team,PIC USER, Workaround,Action Plan,Sequence,Target Development,Dev Status,Historical Data,Note,Reference Requirement
+1,Web Portal,GT Tracking,Rifky & Shandy,"Operational Cabang (SPV, BM, AR Admin), Commercial HO, Claim HO",Lia,Menggunakan worksheet manual yang sedang disiapkan oleh tim OPEX.,Redevelopment ,2,W1 Feb 27,pipeline,Not Available,,https://sinarmasdn.sharepoint.com/:w:/s/it/cQpmDeUFOv1yS5nkQlxVOqEiEgUD79HT3XrAzEF2zV5GwyVccQ
+2,Web Portal,Forecast,William,"Operational Cabang (BM, BLC), DSP",Fliq,Menggunakan manual worksheet. Untuk data histroy bisa menggunakan data export forecasting yang sudah di download oleh user.,Redevelopment ,3,W1 Feb 27,pipeline,Not Available,,https://sinarmasdn.sharepoint.com/:w:/s/it/cQoK50WL9RDMSoKHqFfRtE4mEgUDVo5IYoUeMmlcMGwjD5vsVg
+3,Web Portal,OCR,Yoseph,AP,Suratno,"Temporary site sudah dapat digunakan oleh user per, 23 Des 26",Redevelopment ,1,W2 Jan 27,In Progress,Not Available,Jika diperlukan adanya history data user dapat melakukan upload JSON,
+4,Web Portal,Validin,William,MDM,Kresna,,Redevelopment ,0,29 Des 26,Done,"Available
+(last 22 Des 26)",,
+5,Web Portal,Ways Of Working,Yoseph,Sales,Dariel,,Redevelopment ,0,30 Des 26,In Progress,Not Available,Perlu upload data karyawan. Data akan diprovide oleh Mas Jun (Done),
+6,Web Portal,HRIS (Upload Payroll),Rifky,HR,Emilia,"Jurnal manual yang akan dilakukan oleh Bu Anie (Accounting) , HR yang akan provide data. ",Redevelopment ,2,W1 Feb 27,pipeline,Not Available,"Perlu ada diskusi dengan tim HR, Accounting & IT untuk membahasa workaround upload journal payroll (Done)",
+7,Web Portal,Credit Limit Request,Rifky,"Operational Cabang (SPV, BM)",Hayatul,Menggunakan fitur Credit Limit Request Zesthub,Menggunakan Fitur Zesthub,x,x,x,,,
+8,Web Portal,Principal Reports (DCR),Rifky,"Principal, Commecial",Mike,Menggunakan report manual yang akan dikirim melalui email oleh tim commercial,Redevelopment ,0,29 Des 26,Testing,Available,30/12/26: Testing by Com Admin,
+9,Web Portal,SIAP,Irshandy,HR,Gufron,,Redevelopment ,0,31 Des 2026,In Progress,Not Available,,
+10,Web Portal,Visitor Logbook,William,SDN  & External,Rakhil,Menggunakan manual email (check email Rakhil),Redevelopment ,1,W2 Jan 27,Done,Not Available,"30/12/26: Testing by OPEX
+30/12/26: Done. Notify Users",visit.sdn.id
+11,Web Portal,Employee Master (Sales team),Rifky,War Room,Dariel,Create salesman langsung di Zesthub (Manual Generate Salesman ID Sent by War Room),Redevelopment ,1,W2 Jan 27,pipeline,Not Available,,
+12,Web Portal,Credit Risk Profiling Tools,Rifky,Credit Risk,Hayatul,,Redevelopment ,3,TBD,,Not Available,Mengikuti timeline project credit profiling Phase 2,
+13,Web Portal,Sales Target,Syafi'i,War Room,Dariel,,Redevelopment ,2,W3 Jan 27,pipeline,,,
+14,Tools,Ticketing Tools,Yoseph / Ari,CBS,Charles / Dwiki,,Redevelopment ,1,W2 Jan 27,pipeline,Not Available,,
+15,Integration System,"Principal interface ULI / JTI
++ Penyesuaian JSON PO, field Note di isi dengan Nomor SO/ Shipment/Invoice",Rifky,"Finance , Acccounting",Frisna,"ULI: download dari SND kemudian upload langsung ke Zesthub ( Menu: )
+JTI: download dari sharepoint kemudian upload langsung ke Zesthub ( Menu: )",Redevelopment ,0,31 Des 2026,In Progress,Not Available,,
+16,Integration System,ASW SFA Integration,William,"Sales, Commercial",Agustian,,Redevelopment ,1,TBC,,,,
+17,Integration System,ASW Report Interface,Rifky,"Sales, Commercial",Agustian,,Redevelopment ,1,,,,"Setelah data ZRDBill, Master Data Zesthub sudah ada di database yang baru.",
+18,Get Data,Mst Branch (Zesthub),Yoseph,ALL,Dariel,,Redevelopment ,,,,,,
+19,Get Data,Mst customer Ship to (Zesthub),Yoseph,ALL,Dariel,,Redevelopment ,,,,,,
+20,Get Data,Mst customer sold to (Zesthub),Yoseph,ALL,Dariel,,Redevelopment ,,,,,,
+21,Get Data,Mst product (Zesthub),Yoseph,ALL,Dariel,,Redevelopment ,,,,,,
+22,Get Data,Mst product conversion (Zesthub),Yoseph,ALL,Dariel,,Redevelopment ,,,,,,
+23,Get Data,Mst_principal (Zesthub),Yoseph,ALL,Dariel,,Redevelopment ,,,,,,
+24,Get Data,Report Customer Visit (Zesthub),Yoseph,ALL,Dariel,,Redevelopment ,,,,,,
+25,Get Data,ZH ZDR Bill Order (Zesthub),Yoseph,ALL,Dariel,,Redevelopment ,,,,,,
+26,Get Data,ZH ZDR Billing (Zesthub),Yoseph,ALL,Dariel,,Redevelopment ,,,,,,
+27,Get Data,ZH ZDR Sales (Zesthub),Yoseph,ALL,Dariel,,Redevelopment ,,,,,,
+28,Get Data,Billing Target New (Webportal),Yoseph,ALL,Dariel,,Redevelopment ,,,,,,
+29,Get Data,Dim Date (Webportal),Yoseph,ALL,Dariel,,Redevelopment ,,,,,,
+30,Get Data,Fact Sales ULI (Webportal),Yoseph,ALL,Dariel,,Redevelopment ,,,,,,
+31,Get Data,Mst_employee (Webportal),Yoseph,ALL,Dariel,,Redevelopment ,,,,,,
+32,Get Data,PJP Route (Webportal),Yoseph,ALL,Dariel,,Redevelopment ,,,,,,
+33,Get Data,PJP Route Assignment (Webportal),Yoseph,ALL,Dariel,,Redevelopment ,,,,,,
+34,Get Data,Mst Target salesman (portal sdn),Yoseph,ALL,Dariel,,Redevelopment ,,,,,,
+35,Get Data,PBT Summary (portal sdn),Yoseph,ALL,Dariel,,Redevelopment ,,,,,,
+36,Get Data,JTI LDO (FTP),Yoseph,ALL,Dariel,,Redevelopment ,,,,,,
+37,Get Data,JTI Product (Dump Data),Yoseph,ALL,Dariel,,Redevelopment ,,,,,,
+38,Get Data,Target Budget Midline (Dump Data),Yoseph,ALL,Dariel,,Redevelopment ,,,,,,
+39,Get Data,Target Budget Topline (Dump Data),Yoseph,ALL,Dariel,,Redevelopment ,,,,,,
+40,Get Data,Fact Sales Business (),Yoseph,ALL,Dariel,,Redevelopment ,,,,,,
+41,Dashboard,PBT,Yoseph,ALL,Nabil,,Redevelopment ,2,W1 Feb 27,,,,
+42,Dashboard,Sales Return,William,Logistic,Agus Lauw,,Redevelopment ,2,,,,,
+43,Dashboard,POD Return,William,Logistic,Agus Lauw,,Redevelopment ,2,,,,,
+44,Dashboard,Collection,William,Finance Cabang,Ulil,,Redevelopment ,1,,,,,
+45,Dashboard,Employee Activity (Salesman & Driver),Yoseph,Sales & Logistic,Dariel / Agus Lauw,,Redevelopment ,2,,,,,
+46,Dashboard,Sales Performance,Yoseph,Sales,Dariel,,Redevelopment ,2,,,,,
+47,Dashboard,Driver Activity,Yoseph,Logistic,Agus Lauw,,Redevelopment ,2,,,,,
+48,Dashboard,Vehicle Monitoring,Yoseph,Logistic,Agus Lauw,,Redevelopment ,2,,,,,
+49,Dashboard,CBS Ph1,William,"Finance, CBS",Charles / Dwiki,,Redevelopment ,2,,,,,
+50,Report,"NOO Archieve (FOTO KTP, NPWP, Outlet, Faktur Kompetitor)",Rifky,Sales,Dariel,,x,x,,,Not Available,,
+51,Report,History Report Billing (SAP),Rifky,Sales,Dariel,,x,x,,,Not Available,,
+52,Report,History Report Billing (Zesthub),Rifky,Sales,Dariel,Tarik ulang dari report robotic Zesthub,Redevelopment ,3,,,Available,,
+53,Report,History Report Sales (MIX & Non-Mix),Rifky,Sales,Dariel,Tarik ulang dari report robotic Zesthub,Redevelopment ,3,,,Available,,
+54,Report,Data PJP Salesman Mix,Rifky,Sales,Dariel,Upload manual,Redevelopment ,3,,,,,
+55,Report,Report Customer Visit Mix,Rifky,Sales,Dariel,Tarik ulang dari report robotic Zesthub,Redevelopment ,3,,,,,
+56,Report,Report CIT,Rifky,Finance Cabang,Ulil,Stream ulang data dari Zesthub,Redevelopment ,1,,,,,
+57,Report,Report COH,Rifky,Finance Cabang,Ulil,Stream ulang data dari Zesthub,Redevelopment ,1,,,,,
+58,Report,Download Report JTI,Rifky,Finance,Frisna,"Data current month bisa ditarik ulang dari FTP JTI.
+Historical tidak bisa ditarik dari FTP, karena ada auto cleanising data di FTP ? Month",Redevelopment ,3,,,,,
+59,Stream Data,Stream SDN - COH,Yoseph,ALL,Theo,,"Dev SDN : Create db & table
+Dev Zesthub : Remaping target server & change db model to PostgreSQL",1,"SDN : 30 Dec 26
+ZH: TBC",In Progress,Available,Data history dapat diminta di stream ulang dari Zesthub,
+60,Stream Data,Stream SDN - CIT,Yoseph,ALL,Theo,,"Dev SDN : Create db & table
+Dev Zesthub : Remaping target server & change db model to PostgreSQL",1,"SDN : 30 Dec 26
+ZH: TBC",In Progress,Available,Data history dapat diminta di stream ulang dari Zesthub,
+61,Stream Data,Stream SDN - POD,Yoseph,ALL,Theo,,"Dev SDN : Create db & table
+Dev Zesthub : Remaping target server & change db model to PostgreSQL",1,"SDN : 30 Dec 26
+ZH: TBC",In Progress,Available,Data history dapat diminta di stream ulang dari Zesthub,
+62,Stream Data,Stream SDN - Shipment,Yoseph,ALL,Theo,,"Dev SDN : Create db & table
+Dev Zesthub : Remaping target server & change db model to PostgreSQL",1,"SDN : 30 Dec 26
+ZH: TBC",In Progress,Available,Data history dapat diminta di stream ulang dari Zesthub,
+63,Stream Data,Stream SDN - Sales Return,Yoseph,ALL,Theo,,"Dev SDN : Create db & table
+Dev Zesthub : Remaping target server & change db model to PostgreSQL",1,"SDN : 30 Dec 26
+ZH: TBC",In Progress,Available,Data history dapat diminta di stream ulang dari Zesthub,
+64,Stream Data,Stream SDN - GR Sales Return,Yoseph,ALL,Theo,,"Dev SDN : Create db & table
+Dev Zesthub : Remaping target server & change db model to PostgreSQL",1,"SDN : 30 Dec 26
+ZH: TBC",In Progress,Available,Data history dapat diminta di stream ulang dari Zesthub,
+65,Stream Data,Stream SDN - GR POD Return,Yoseph,ALL,Theo,,"Dev SDN : Create db & table
+Dev Zesthub : Remaping target server & change db model to PostgreSQL",1,"SDN : 30 Dec 26
+ZH: TBC",In Progress,Available,Data history dapat diminta di stream ulang dari Zesthub,
+66,Stream Data,Stream SDN - GR PO Trade,Yoseph,ALL,Theo,,"Dev SDN : Create db & table
+Dev Zesthub : Remaping target server & change db model to PostgreSQL",1,"SDN : 30 Dec 26
+ZH: TBC",In Progress,Available,Data history dapat diminta di stream ulang dari Zesthub,
+67,Stream Data,Stream SDN - GR STO,Yoseph,ALL,Theo,,"Dev SDN : Create db & table
+Dev Zesthub : Remaping target server & change db model to PostgreSQL",1,"SDN : 30 Dec 26
+ZH: TBC",In Progress,Available,Data history dapat diminta di stream ulang dari Zesthub,
+68,Stream Data,Stream SDN - Order Status,Yoseph,ALL,Theo,,"Dev SDN : Create db & table
+Dev Zesthub : Remaping target server & change db model to PostgreSQL",1,"SDN : 30 Dec 26
+ZH: TBC",In Progress,Available,Data history dapat diminta di stream ulang dari Zesthub,
+69,Stream Data,Stream SDN - Sales Order,Yoseph,ALL,Theo,,"Dev SDN : Create db & table
+Dev Zesthub : Remaping target server & change db model to PostgreSQL",1,"SDN : 30 Dec 26
+ZH: TBC",In Progress,Available,Data history dapat diminta di stream ulang dari Zesthub,
+70,Stream Data,Stream SDN - Billing,Yoseph,ALL,Theo,,"Dev SDN : Create db & table
+Dev Zesthub : Remaping target server & change db model to PostgreSQL",1,"SDN : 30 Dec 26
+ZH: TBC",In Progress,Available,Data history dapat diminta di stream ulang dari Zesthub,
+71,Stream Data,Stream SDN - Billing Reversal,Yoseph,ALL,Theo,,"Dev SDN : Create db & table
+Dev Zesthub : Remaping target server & change db model to PostgreSQL",1,"SDN : 30 Dec 26
+ZH: TBC",In Progress,Available,Data history dapat diminta di stream ulang dari Zesthub,
+72,Stream Data,Stream SDN - Billing Non Mix,Yoseph,ALL,Theo,,"Dev SDN : Create db & table
+Dev Zesthub : Remaping target server & change db model to PostgreSQL",1,"SDN : 30 Dec 26
+ZH: TBC",In Progress,Available,Data history dapat diminta di stream ulang dari Zesthub,
+73,Stream Data,Stream SDN - Billing Rev Non Mix,Yoseph,ALL,Theo,,"Dev SDN : Create db & table
+Dev Zesthub : Remaping target server & change db model to PostgreSQL",1,"SDN : 30 Dec 26
+ZH: TBC",In Progress,Available,Data history dapat diminta di stream ulang dari Zesthub,
+74,Stream Data,Stream SDN - Credit Note,Yoseph,ALL,Theo,,"Dev SDN : Create db & table
+Dev Zesthub : Remaping target server & change db model to PostgreSQL",1,"SDN : 30 Dec 26
+ZH: TBC",In Progress,Available,Data history dapat diminta di stream ulang dari Zesthub,
+75,Stream Data,Stream SDN - Credit Note Reversal,Yoseph,ALL,Theo,,"Dev SDN : Create db & table
+Dev Zesthub : Remaping target server & change db model to PostgreSQL",1,"SDN : 30 Dec 26
+ZH: TBC",In Progress,Available,Data history dapat diminta di stream ulang dari Zesthub,
+76,Stream Data,Stream SDN - Credit Note Non Mix,Yoseph,ALL,Theo,,"Dev SDN : Create db & table
+Dev Zesthub : Remaping target server & change db model to PostgreSQL",1,"SDN : 30 Dec 26
+ZH: TBC",In Progress,Available,Data history dapat diminta di stream ulang dari Zesthub,
+77,Stream Data,Stream SDN - Credit Note Reversal Non Mix,Yoseph,ALL,Theo,,"Dev SDN : Create db & table
+Dev Zesthub : Remaping target server & change db model to PostgreSQL",1,"SDN : 30 Dec 26
+ZH: TBC",In Progress,Available,Data history dapat diminta di stream ulang dari Zesthub,
+78,Stream Data,DCR-SoDoGiBill,Yoseph,ALL,Theo,,"Dev SDN : Create db & table
+Dev Zesthub : Remaping target server & change db model to PostgreSQL",1,"SDN : 30 Dec 26
+ZH: TBC",In Progress,Available,Data history dapat diminta di stream ulang dari Zesthub,
+79,Stream Data,DCR-BillOrder,Yoseph,ALL,Theo,,"Dev SDN : Create db & table
+Dev Zesthub : Remaping target server & change db model to PostgreSQL",1,"SDN : 30 Dec 26
+ZH: TBC",In Progress,Available,Data history dapat diminta di stream ulang dari Zesthub,
+80,Stream Data,DCR-StockBalance,Yoseph,ALL,Theo,,"Dev SDN : Create db & table
+Dev Zesthub : Remaping target server & change db model to PostgreSQL",1,"SDN : 30 Dec 26
+ZH: TBC",In Progress,Available,Data history dapat diminta di stream ulang dari Zesthub,
+81,Stream Data,DCR-SLAReport,Yoseph,ALL,Theo,,"Dev SDN : Create db & table
+Dev Zesthub : Remaping target server & change db model to PostgreSQL",1,"SDN : 30 Dec 26
+ZH: TBC",In Progress,Available,Data history dapat diminta di stream ulang dari Zesthub,
+82,Stream Data,DCR-NearExpired,Yoseph,ALL,Theo,,"Dev SDN : Create db & table
+Dev Zesthub : Remaping target server & change db model to PostgreSQL",1,"SDN : 30 Dec 26
+ZH: TBC",In Progress,Available,Data history dapat diminta di stream ulang dari Zesthub,
+83,Stream Data,DCR-SalesAcievement,Yoseph,ALL,Theo,,"Dev SDN : Create db & table
+Dev Zesthub : Remaping target server & change db model to PostgreSQL",1,"SDN : 30 Dec 26
+ZH: TBC",In Progress,Available,Data history dapat diminta di stream ulang dari Zesthub,
+,,,,,,,,,,,,,
+,,,, , ,,,,,,,,

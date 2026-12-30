@@ -60,3 +60,16 @@ Setiap modul memiliki folder controller, model, observer, service, dan view ters
   - `config/app.php` menetapkan `timezone => env('APP_TIMEZONE', 'Asia/Jakarta')` dan `locale => env('APP_LOCALE', 'id')`, serta `AppServiceProvider::boot()` memanggil `Carbon::setLocale(...)` & `CarbonImmutable::setLocale(...)` sehingga seluruh fitur/modul/App konsisten memakai waktu WIB dan format Indonesia secara default.
   - Gunakan helper terpusat `App\Support\DateTime\AppDateTime` (`now()`, `today()`, `parse()`, `formatDate()`, `formatDateTime()`, `formatTimeWithZone()`, `zoneLabel()`) untuk seluruh pengolahan/format tanggal & zona waktu (`WIB`/`WITA`/`WIT`) agar tidak perlu hardcode `'Asia/Jakarta'` berulang di berbagai service/controller.
   - Untuk model yang menyimpan kolom PostgreSQL `TIMESTAMPTZ`, pasang `protected $dateFormat = 'Y-m-d H:i:sP';` agar Eloquent selalu mengirim offset timezone eksplisit ke database.
+
+## 10. Per-Domain Database Config, Monitoring SP & Workspace Governance Export
+- **Config Database Per Domain (`config/database.php` & `.env`)**:
+  - Setiap koneksi domain (`db_core`, `db_cardstock`, `db_workspace`, `db_monitoring`, `db_logging`) membaca variabel env domain-nya secara langsung tanpa fallback nested `env('PGSQL_DB_*')` di `config/database.php`.
+  - Di `.env`, kredensial PostgreSQL dipisahkan menjadi blok `PGSQL_DB_*_LOCAL` dan `PGSQL_DB_*_SERVER`, lalu blok per-domain mereferensikan `${PGSQL_DB_*_LOCAL}` atau `${PGSQL_DB_*_SERVER}`.
+- **Monitoring Database SP (`db_monitoring`)**:
+  - Syntax eksekusi SP disimpan per koneksi server pada kolom `monitoring_database_servers.sp_exec_syntax` (`EXEC {sp_name} {params}`, `CALL {sp_name}({params})`, `SELECT * FROM {sp_name}({params})`).
+  - Template SP mendukung `execution_mode`: `table_stats` (menyimpan hasil ke `monitoring_databases`) dan `action` (menjalankan SP aksi/backup seperti `public.sp_backup_pg_database` / `dbo.SP_Backup_Database` tanpa menimpa statistik tabel).
+  - Untuk PostgreSQL, `public.sp_get_pg_table_statistics` terpusat di `db_sdn_monitoring` menggunakan ekstensi `dblink` + Foreign Server `pg_local_monitoring` (tanpa hardcode password di SQL).
+- **Workspace Project Governance, DOM Search & Native XLSX Export**:
+  - `workspace_projects` memiliki 5 kolom governance tambahan (`affected_team`, `pic_user`, `workaround`, `action_plan`, `historical_data`) yang dikelola Dual-Engine (migration `020004` + seeder `WorkspaceProjectGovernanceSeeder` & `SdnApplicationListProjectSeeder`).
+  - Export Excel menggunakan generator OpenXML native (`App\Exports\Workspace\KanbanProjectTaskXlsxExport` 3-sheet & `KanbanProjectsListXlsxExport` 2-sheet) lengkap dengan native hyperlink ke halaman viewer dokumen & board proyek.
+  - Pencarian cepat daftar proyek pada **Kanban Task** dan **Sidebar submenu Kanban Task** menggunakan pure client-side DOM search (tanpa AJAX request).

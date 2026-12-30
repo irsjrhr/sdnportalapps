@@ -36,6 +36,7 @@
                     <th class="ps-4">Kode</th>
                     <th>Nama Server</th>
                     <th>Driver PDO</th>
+                    <th>Syntax SP</th>
                     <th>Host &amp; Port</th>
                     <th>Username / Fallback</th>
                     <th class="text-end">Database Terhubung</th>
@@ -48,6 +49,7 @@
                         <td class="ps-4 font-monospace fw-bold text-primary">{{ $srv->code }}</td>
                         <td class="fw-semibold text-dark">{{ $srv->name }}</td>
                         <td><span class="badge bg-light text-dark border font-monospace">{{ strtoupper($srv->driver ?? 'sqlsrv') }}</span></td>
+                        <td class="font-monospace fs-8 text-success">{{ $srv->sp_exec_syntax ?: '-' }}</td>
                         <td class="font-monospace fs-8">
                             @if ($srv->db_host)
                                 <span class="text-dark">{{ $srv->db_host }}{{ $srv->db_port ? ':' . $srv->db_port : '' }}</span>
@@ -66,7 +68,7 @@
                                         data-bs-toggle="modal" data-bs-target="#editServerModal"
                                         data-id="{{ $srv->id }}" data-code="{{ $srv->code }}"
                                         data-name="{{ $srv->name }}" data-driver="{{ $srv->driver ?? 'sqlsrv' }}"
-                                        data-conn="{{ $srv->connection_name }}" data-host="{{ $srv->db_host }}"
+                                        data-conn="{{ $srv->connection_name }}" data-syntax="{{ $srv->sp_exec_syntax }}" data-host="{{ $srv->db_host }}"
                                         data-port="{{ $srv->db_port }}" data-user="{{ $srv->db_username }}" title="Edit Server">
                                         <i class="fa-solid fa-pen"></i>
                                     </button>
@@ -81,7 +83,7 @@
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="7" class="text-center py-5 text-muted">Belum ada server database. Klik <strong>Tambah Server</strong> untuk membuat konfigurasi koneksi.</td></tr>
+                    <tr><td colspan="8" class="text-center py-5 text-muted">Belum ada server database. Klik <strong>Tambah Server</strong> untuk membuat konfigurasi koneksi.</td></tr>
                 @endforelse
             </tbody>
         </table>

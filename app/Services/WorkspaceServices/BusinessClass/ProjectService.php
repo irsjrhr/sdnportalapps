@@ -80,6 +80,57 @@ class ProjectService extends BaseBusinessService
     }
 
     /**
+     * Mengambil daftar proyek lengkap (termasuk governance, jumlah task, dan daftar dokumen) untuk export Excel.
+     */
+    public function export_data(): array
+    {
+        $search = trim((string) $this->getPayloadValue('search', ''));
+        $status = trim((string) $this->getPayloadValue('status', ''));
+        $priority = trim((string) $this->getPayloadValue('priority', ''));
+
+        $accessibleIds = app(ProjectAuthorizationService::class)->getAccessibleProjectIds(auth()->user());
+
+        $query = WorkspaceProject::with([
+            'lead:id,name,email',
+            'documents' => fn ($q) => $q->with('documentType:id,slug,name')->orderByDesc('updated_at'),
+        ])
+            ->withCount([
+                'tasks',
+                'tasks as done_tasks_count' => fn ($q) => $q->where('status', 'completed'),
+                'documents',
+            ])
+            ->when($accessibleIds !== null, fn ($q) => $q->whereIn('id', $accessibleIds ?: [0]))
+            ->orderBy('code')
+            ->orderBy('id');
+
+        if ($search !== '') {
+            $query->where(function ($q) use ($search) {
+                $q->where('title', 'like', "%{$search}%")
+                    ->orWhere('code', 'like', "%{$search}%")
+                    ->orWhere('category', 'like', "%{$search}%")
+                    ->orWhere('domain', 'like', "%{$search}%")
+                    ->orWhere('affected_team', 'like', "%{$search}%")
+                    ->orWhere('pic_user', 'like', "%{$search}%");
+            });
+        }
+
+        if ($status !== '' && $status !== 'all') {
+            $query->where('status', $status);
+        }
+
+        if ($priority !== '' && $priority !== 'all') {
+            $query->where('priority', $priority);
+        }
+
+        return ResponseContract::success_ok('Data export daftar proyek siap.', [
+            'projects' => $query->get(),
+            'search' => $search,
+            'status' => $status,
+            'priority' => $priority,
+        ]);
+    }
+
+    /**
      * Payload Requirements:
      * - title (string)
      * - code (?string)
@@ -103,6 +154,11 @@ class ProjectService extends BaseBusinessService
             'progress' => (int) $this->getPayloadValue('progress', 0),
             'priority' => (string) $this->getPayloadValue('priority', 'Normal'),
             'lead_user_id' => $this->getPayloadValue('lead_user_id') ?: null,
+            'affected_team' => $this->getPayloadValue('affected_team') ?: null,
+            'pic_user' => $this->getPayloadValue('pic_user') ?: null,
+            'workaround' => $this->getPayloadValue('workaround') ?: null,
+            'action_plan' => $this->getPayloadValue('action_plan') ?: null,
+            'historical_data' => $this->getPayloadValue('historical_data') ?: null,
             'start_date' => $this->getPayloadValue('start_date') ?: null,
             'due_date' => $this->getPayloadValue('due_date') ?: null,
         ]);
@@ -132,6 +188,11 @@ class ProjectService extends BaseBusinessService
             'priority' => (string) $this->getPayloadValue('priority', $project->priority),
             'progress' => (int) $this->getPayloadValue('progress', $project->progress),
             'lead_user_id' => $this->getPayloadValue('lead_user_id') ?: null,
+            'affected_team' => $this->getPayloadValue('affected_team', $project->affected_team) ?: null,
+            'pic_user' => $this->getPayloadValue('pic_user', $project->pic_user) ?: null,
+            'workaround' => $this->getPayloadValue('workaround', $project->workaround) ?: null,
+            'action_plan' => $this->getPayloadValue('action_plan', $project->action_plan) ?: null,
+            'historical_data' => $this->getPayloadValue('historical_data', $project->historical_data) ?: null,
             'start_date' => $this->getPayloadValue('start_date') ?: null,
             'due_date' => $this->getPayloadValue('due_date') ?: null,
         ]);

@@ -75,3 +75,12 @@
 7. **Arsitektur Cardstock (Waves 1–5 Live DB, Tanpa `SoftDeletes` & Tanpa Draft/Status Ganda)**:
    - Master Cardstock (`/master/cardstock/{items,categories,opening-balances}`) & Operasional Cardstock (`/cardstock/{scanner,dashboard,scans}`) berjalan penuh pada `App\Services\CardstockServices\` (`CardstockScopeService`, `SkuMaster`, `KategoriKegiatan`, `OpeningBalance`, `CountingPicker`, `ScanManagement`, `CardstockReport`).
    - Alur Scanner menggunakan **1× Konfirmasi langsung valid** (`CountingPickerService::quickCommit`, tanpa kolom `status`/draft di `cardstock_counting_headers`), **Riwayat Scan Operator** Read-Only khusus Hari Ini, **Manage Data Scan** Grouped Per Cabang (Edit Qty/UoM optimistic lock `version` + Void/Aktifkan via `is_voided`), dan **Dashboard Inventory** 6 KPI Horizontal Overflow Slider + Grouped Per SKU (`Kar/Pack/Pcs`) + Export CSV anti formula-injection, keduanya dengan Flatpickr Calendar default Hari Ini & 6 filter submit-only identik.
+
+## 10. Monitoring Database SP Engine & Workspace Export Architecture
+- **Dynamic Server-Bound SP Execution (`MonitoringDatabaseService`)**:
+  - `monitoring_database_servers.sp_exec_syntax` menyimpan pola pemanggilan SP per koneksi server; `monitoring_database_sp_templates` berelasi langsung ke `database_server_id` dan memiliki `execution_mode` (`table_stats` | `action`).
+  - `public.sp_get_pg_table_statistics` di `db_sdn_monitoring` memakai `dblink` + `pg_foreign_server` (`pg_local_monitoring`) untuk menarik statistik 1 DB, multi-DB (`|`/`,`), atau `ALL` dari 1 SP terpusat; `public.sp_backup_pg_database` & `dbo.SP_Backup_Database` menangani backup database dalam mode `action`.
+- **Workspace Project Governance & Native OpenXML Multi-Sheet Export**:
+  - `workspace_projects` diperluas dengan `affected_team`, `pic_user`, `workaround`, `action_plan`, `historical_data` (serta seeder 83 proyek `SDN-APP-001`..`083` dari `SDN_Application_List`).
+  - Export dinamis langsung dari database live via `TaskFacade::execute('export_project_data')` → `KanbanProjectTaskXlsxExport` (3 sheet: Summary & Governance, Kanban Tasks, Team & Documents + hyperlink viewer dokumen) dan `ProjectFacade::execute('export_data')` → `KanbanProjectsListXlsxExport` (2 sheet: Projects Portfolio + hyperlink Kanban Board, Summary & Docs + hyperlink viewer dokumen).
+  - Sidebar submenu **Kanban Task** (`sidebar.blade.php` + `layout.css`) & daftar kartu proyek Kanban Task memakai DOM search instan dengan kontainer scroll vertikal & truncation anti-overflow.
